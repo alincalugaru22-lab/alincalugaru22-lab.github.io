@@ -137,6 +137,7 @@
     });
   }
   async function detectCountry() {
+    if (getManualStore() !== 'auto') return;
     try {
       const cached = sessionStorage.getItem('aac-amazon-country');
       if (cached) { countryCode = cached; return; }
@@ -155,10 +156,12 @@
   }
   async function init() {
     addStyle();
-    await detectCountry();
+    countryCode = String(navigator.language || '').toLowerCase().startsWith('fr') ? 'FR' : '';
     store = getStore();
     enhanceBookPage();
     addStorePanel();
+    applyStore();
+    await detectCountry();
     applyStore();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
