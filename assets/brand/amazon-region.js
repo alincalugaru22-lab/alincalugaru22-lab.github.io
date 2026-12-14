@@ -40,24 +40,50 @@
     const matches = candidates.filter(item => n.includes(item.alias) || item.alias.includes(n)).sort((a,b) => b.alias.length - a.alias.length);
     return matches[0]?.book || null;
   }
-  function getManualStore() { try { return localStorage.getItem('aac-amazon-store') || 'auto'; } catch (_) { return 'auto'; } }
+  const markets = {"us": ["United States", "com"], "gb": ["United Kingdom", "co.uk"], "ca": ["Canada", "ca"], "au": ["Australia", "com.au"], "ie": ["Ireland", "ie"], "in": ["India", "in"], "sg": ["Singapore", "sg"], "za": ["South Africa", "co.za"], "be": ["Belgium", "com.be"], "br": ["Brazil", "com.br"], "eg": ["Egypt", "eg"], "fr": ["France", "fr"], "de": ["Germany", "de"], "it": ["Italy", "it"], "jp": ["Japan", "co.jp"], "mx": ["Mexico", "com.mx"], "nl": ["Netherlands", "nl"], "pl": ["Poland", "pl"], "sa": ["Saudi Arabia", "sa"], "es": ["Spain", "es"], "se": ["Sweden", "se"], "tr": ["Türkiye", "com.tr"], "ae": ["United Arab Emirates", "ae"]};
+  const hasStore = key => Object.prototype.hasOwnProperty.call(markets, key);
+  // Suggested marketplaces only. No assumption of shipping or stock.
+  const neighbors = {
+    NZ:'au', AT:'de', LU:'de', CH:'de', LI:'de', PT:'es', MT:'gb',
+    GG:'gb', JE:'gb', IM:'gb', GI:'gb', FK:'gb', CY:'gb'
+  };
+  function browserCountry(locale) {
+    const parts = String(locale || '').replace(/_/g,'-').split('-');
+    const region = parts.slice(1).find(p => /^[a-z]{2}$/i.test(p));
+    if (region) return region.toUpperCase();
+    return ({fr:'FR',de:'DE',es:'ES',it:'IT',nl:'NL',pl:'PL',ja:'JP',sv:'SE',tr:'TR'})[parts[0]] || '';
+  }
+  let memoryStore = '';
+  function getManualStore() {
+    if (memoryStore) return memoryStore;
+    try {
+      const key = localStorage.getItem('aac-amazon-store');
+      return hasStore(key) ? key : 'auto';
+    } catch (_) { return 'auto'; }
+  }
   let countryCode = '';
   let store = 'us';
   function getStore() {
     const manual = getManualStore();
-    if (manual === 'us' || manual === 'fr') return manual;
-    return countryCode === 'FR' ? 'fr' : 'us';
+    if (hasStore(manual)) return manual;
+    const cc = countryCode.toLowerCase();
+    if (hasStore(cc)) return cc;
+    return neighbors[countryCode] || 'us';
   }
-  function productUrl(book, edition, selectedStore) {
-    if (edition.searchOnly) {
-      return 'https://www.amazon.' + (selectedStore === 'fr' ? 'fr' : 'com') + '/s?k=' + encodeURIComponent(book.title + ' Alin Alex Calugaru');
-    }
-    if (selectedStore === 'fr') {
-      if (edition.frAsin) return 'https://www.amazon.fr/dp/' + edition.frAsin;
-      const query = book.title + ' Alin Alex Calugaru' + (edition.format ? ' ' + edition.format : '');
-      return 'https://www.amazon.fr/s?k=' + encodeURIComponent(query);
-    }
-    return 'https://www.amazon.com/dp/' + edition.asin;
+  function directId(edition,market) {
+    if (edition.searchOnly) return '';
+    if (market === 'us') return edition.asin;
+    return market === 'fr' ? edition.frAsin : '';
+  }
+  function labelFor(edition,market) {
+    return (directId(edition,market) ? '' : 'Find on ') + 'Amazon.' + markets[market][1];
+  }
+  function productUrl(book,edition,market) {
+    const prefix = 'https://www.amazon.' + markets[market][1];
+    const id = directId(edition,market);
+    if (id) return prefix + '/dp/' + encodeURIComponent(id);
+    const format = ['us','gb','ca','ie','au','sg','za','in'].includes(market) && edition.format ? ' ' + edition.format : '';
+    return prefix + '/s?k=' + encodeURIComponent(book.title + ' Alin Alex Calugaru' + format);
   }
   function addStyle() {
     if (document.getElementById('aac-amazon-region-style')) return;
@@ -72,13 +98,15 @@
     if (!main) return;
     const panel = existing || document.createElement('div');
     panel.id = 'aac-amazon-store-panel';
-    if (!existing) panel.innerHTML = '<label for="aac-amazon-store-select">Amazon store</label><select id="aac-amazon-store-select" aria-label="Choose Amazon store"><option value="auto">Automatic — detect country</option><option value="us">United States — Amazon.com</option><option value="fr">France — Amazon.fr</option></select><span id="aac-amazon-store-status" aria-live="polite">Detecting your country…</span>';
+    if (!existing) panel.innerHTML = '<label for="aac-amazon-store-select">Amazon store</label><select id="aac-amazon-store-select" aria-label="Choose Amazon store"><option value="auto">Automatic — detect country</option><option value="us">United States — Amazon.com</option><option value="gb">United Kingdom — Amazon.co.uk</option><option value="ca">Canada — Amazon.ca</option><option value="au">Australia — Amazon.com.au</option><option value="ie">Ireland — Amazon.ie</option><option value="in">India — Amazon.in</option><option value="sg">Singapore — Amazon.sg</option><option value="za">South Africa — Amazon.co.za</option><option value="be">Belgium — Amazon.com.be</option><option value="br">Brazil — Amazon.com.br</option><option value="eg">Egypt — Amazon.eg</option><option value="fr">France — Amazon.fr</option><option value="de">Germany — Amazon.de</option><option value="it">Italy — Amazon.it</option><option value="jp">Japan — Amazon.co.jp</option><option value="mx">Mexico — Amazon.com.mx</option><option value="nl">Netherlands — Amazon.nl</option><option value="pl">Poland — Amazon.pl</option><option value="sa">Saudi Arabia — Amazon.sa</option><option value="es">Spain — Amazon.es</option><option value="se">Sweden — Amazon.se</option><option value="tr">Türkiye — Amazon.com.tr</option><option value="ae">United Arab Emirates — Amazon.ae</option></select><span id="aac-amazon-store-status" aria-live="polite">Detecting your country…</span>';
     if (!existing) main.insertBefore(panel, main.firstChild);
     const select = panel.querySelector('select');
     select.value = getManualStore();
     select.addEventListener('change', () => {
+      memoryStore = hasStore(select.value) ? select.value : 'auto';
       try { if (select.value === 'auto') localStorage.removeItem('aac-amazon-store'); else localStorage.setItem('aac-amazon-store', select.value); } catch (_) {}
       applyStore();
+      if (memoryStore === 'auto') detectCountry().then(applyStore);
     });
   }
   function makeLink(book, edition, selectedStore) {
@@ -89,7 +117,7 @@
     a.href = productUrl(book, edition, selectedStore);
     a.dataset.aacAmazonBook = book.key;
     a.dataset.aacAmazonEdition = edition.asin || 'search';
-    const label = selectedStore === 'fr' ? (edition.frAsin ? 'Amazon.fr' : 'Find on Amazon.fr') : (edition.searchOnly ? 'Find on Amazon.com' : 'Amazon.com');
+    const label = labelFor(edition, selectedStore);
     a.textContent = (edition.format ? edition.format + ' · ' : '') + label;
     return a;
   }
@@ -113,7 +141,7 @@
       const edition = book?.editions.find(item => (item.asin || 'search') === a.dataset.aacAmazonEdition);
       if (!book || !edition) return;
       a.href = productUrl(book, edition, store);
-      const label = store === 'fr' ? (edition.frAsin ? 'Amazon.fr' : 'Find on Amazon.fr') : (edition.searchOnly ? 'Find on Amazon.com' : 'Amazon.com');
+      const label = labelFor(edition, store);
       a.textContent = (edition.format ? edition.format + ' · ' : '') + label;
     });
     const panel = document.getElementById('aac-amazon-store-panel');
@@ -121,8 +149,8 @@
       const select = panel.querySelector('select');
       if (select && select.value !== getManualStore()) select.value = getManualStore();
       const status = panel.querySelector('#aac-amazon-store-status');
-      const country = countryCode === 'FR' ? 'France' : countryCode === 'US' ? 'United States' : countryCode ? countryCode : 'location unavailable';
-      status.textContent = getManualStore() === 'auto' ? 'Automatic selection: ' + (store === 'fr' ? 'Amazon.fr' : 'Amazon.com') + ' · ' + country : 'Manual selection: ' + (store === 'fr' ? 'Amazon.fr' : 'Amazon.com');
+      const country = countryCode || 'default';
+      status.textContent = getManualStore() === 'auto' ? 'Automatic selection: ' + ('Amazon.' + markets[store][1]) + ' · ' + country : 'Manual selection: ' + ('Amazon.' + markets[store][1]);
     }
   }
   function enhanceBookPage() {
@@ -145,7 +173,7 @@
     if (getManualStore() !== 'auto') return;
     try {
       const cached = sessionStorage.getItem('aac-amazon-country');
-      if (cached) { countryCode = cached; return; }
+      if (/^[A-Z]{2}$/.test(cached || '')) { countryCode = cached; return; }
     } catch (_) {}
     try {
       const controller = new AbortController();
@@ -155,13 +183,13 @@
       if (!response.ok) throw new Error('Country lookup unavailable');
       const data = await response.json();
       countryCode = String(data.country || data.country_code || '').trim().toUpperCase();
-      if (countryCode) { try { sessionStorage.setItem('aac-amazon-country', countryCode); } catch (_) {} return; }
+      if (/^[A-Z]{2}$/.test(countryCode)) { try { sessionStorage.setItem('aac-amazon-country', countryCode); } catch (_) {} return; }
     } catch (_) {}
-    countryCode = String(navigator.language || '').toLowerCase().startsWith('fr') ? 'FR' : '';
+    countryCode = browserCountry(navigator.language);
   }
   async function init() {
     addStyle();
-    countryCode = String(navigator.language || '').toLowerCase().startsWith('fr') ? 'FR' : '';
+    countryCode = browserCountry(navigator.language);
     store = getStore();
     enhanceBookPage();
     addStorePanel();
