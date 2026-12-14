@@ -127,7 +127,7 @@
     if (!holder) {
       holder = document.createElement('div');
       holder.className = 'aac-amazon-links';
-      const before = container.querySelector('section');
+      const before = container.querySelector('section,details,button');
       if (before) container.insertBefore(holder, before); else container.appendChild(holder);
     }
     holder.textContent = '';
@@ -160,7 +160,7 @@
       const book = findBook(heading?.textContent || '');
       if (book) {
         detail.querySelectorAll('a[href*="amazon."],a[href*="amzn.eu"]').forEach(a => a.remove());
-        renderLinks(detail, book, store);
+        renderLinks(document.querySelector('.reader-shop') || detail, book, store);
       }
     }
     document.querySelectorAll('article.card,article.aac-amazon-release').forEach(card => {

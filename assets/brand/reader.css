@@ -1,0 +1,18 @@
+#reader-filter:not([hidden]),.reader-shop,.reader-shop .aac-amazon-links{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#reader-filter,.reader-shop{margin:12px 0 22px}
+#reader-filter label,#reader-filter output,.reader-shop,.card small{font:15px/1.5 system-ui,sans-serif}
+#reader-filter select,#reader-filter button,.reader-shop button,.reader-shop summary{background:#101b25;color:#edcb7f;border:1px solid #977d48;border-radius:6px;max-width:100%;padding:10px;cursor:pointer;font:inherit}
+#reader-filter select{display:block;width:100%}
+#reader-filter label{max-width:100%}
+#reader-filter{align-items:end!important}
+#reader-filter output{align-self:center}
+.reader-shop .button{margin:0}
+.reader-shop .aac-amazon-links{margin:0}
+.reader-shop details[open]{flex-basis:100%}
+.reader-shop blockquote{margin:14px 0;max-width:58ch;font:20px/1.6 Georgia,serif}
+.reader-shop summary{width:fit-content}
+.reader-shop button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid white}
+#share-result,.card,.reader-shop,h1,article{overflow-wrap:anywhere;min-width:0}
+.card .aac-amazon-button{max-width:100%;margin:0}
+.card[hidden]{display:none!important}
+@media(max-width:640px){.reader-shop .aac-amazon-button{flex:1 1 auto;padding:9px!important}.reader-shop{gap:7px}.reader-shop .aac-amazon-links{gap:6px}.card h2{font-size:18px}.card .aac-amazon-button{padding:8px 4px!important}.card img{height:auto;aspect-ratio:2/3;object-fit:contain}header{gap:12px}nav{gap:10px 14px;font-size:15px}main{padding-top:14px}h1{margin:14px 0;font-size:29px}#aac-amazon-store-panel{margin-bottom:10px}}
