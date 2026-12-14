@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const BOOKS = [
+    { key:'moki-christmas', title:'Moki & Pip — The Last Christmas Light', aliases:[], editions:[{searchOnly:true,format:'Hardcover'}] },
     { key:'lat-inside', title:'LATITUDE 91° — Inside or Outside?', aliases:['Latitude 91°: Inside or Outside?','Latitude 91° Inside or Outside?'], editions:[{asin:'B0HR9L4CBC',format:'Paperback'},{asin:'B0HQSDLXKF',format:'Hardcover'}] },
     { key:'nodia', title:'NODIA', aliases:['Nodia'], editions:[{asin:'B0HR2Z7FVL',format:'Paperback'},{asin:'B0HR5HL18G',format:'Hardcover'}] },
     { key:'vareth', title:'VARETH', aliases:['Vareth'], editions:[{asin:'B0HRZBKD93',format:'Paperback'},{asin:'B0HR2SBYJW',format:'Hardcover'}] },
@@ -48,6 +49,9 @@
     return countryCode === 'FR' ? 'fr' : 'us';
   }
   function productUrl(book, edition, selectedStore) {
+    if (edition.searchOnly) {
+      return 'https://www.amazon.' + (selectedStore === 'fr' ? 'fr' : 'com') + '/s?k=' + encodeURIComponent(book.title + ' Alin Alex Calugaru');
+    }
     if (selectedStore === 'fr') {
       if (edition.frAsin) return 'https://www.amazon.fr/dp/' + edition.frAsin;
       const query = book.title + ' Alin Alex Calugaru' + (edition.format ? ' ' + edition.format : '');
@@ -84,8 +88,8 @@
     a.rel = 'noopener noreferrer';
     a.href = productUrl(book, edition, selectedStore);
     a.dataset.aacAmazonBook = book.key;
-    a.dataset.aacAmazonEdition = edition.asin;
-    const label = selectedStore === 'fr' ? (edition.frAsin ? 'Amazon.fr' : 'Find on Amazon.fr') : 'Amazon.com';
+    a.dataset.aacAmazonEdition = edition.asin || 'search';
+    const label = selectedStore === 'fr' ? (edition.frAsin ? 'Amazon.fr' : 'Find on Amazon.fr') : (edition.searchOnly ? 'Find on Amazon.com' : 'Amazon.com');
     a.textContent = (edition.format ? edition.format + ' · ' : '') + label;
     return a;
   }
@@ -98,17 +102,18 @@
       const before = container.querySelector('section');
       if (before) container.insertBefore(holder, before); else container.appendChild(holder);
     }
-    holder.replaceChildren(...book.editions.map(edition => makeLink(book, edition, selectedStore)));
+    holder.textContent = '';
+    book.editions.forEach(edition => holder.appendChild(makeLink(book, edition, selectedStore)));
   }
   function applyStore() {
     store = getStore();
     document.documentElement.dataset.amazonStore = store;
     document.querySelectorAll('[data-aac-amazon-book]').forEach(a => {
       const book = BOOKS.find(item => item.key === a.dataset.aacAmazonBook);
-      const edition = book?.editions.find(item => item.asin === a.dataset.aacAmazonEdition);
+      const edition = book?.editions.find(item => (item.asin || 'search') === a.dataset.aacAmazonEdition);
       if (!book || !edition) return;
       a.href = productUrl(book, edition, store);
-      const label = store === 'fr' ? (edition.frAsin ? 'Amazon.fr' : 'Find on Amazon.fr') : 'Amazon.com';
+      const label = store === 'fr' ? (edition.frAsin ? 'Amazon.fr' : 'Find on Amazon.fr') : (edition.searchOnly ? 'Find on Amazon.com' : 'Amazon.com');
       a.textContent = (edition.format ? edition.format + ' · ' : '') + label;
     });
     const panel = document.getElementById('aac-amazon-store-panel');
