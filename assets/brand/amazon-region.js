@@ -67,13 +67,13 @@
     document.head.appendChild(style);
   }
   function addStorePanel() {
-    if (document.getElementById('aac-amazon-store-panel')) return;
+    const existing = document.getElementById('aac-amazon-store-panel');
     const main = document.querySelector('main');
     if (!main) return;
-    const panel = document.createElement('div');
+    const panel = existing || document.createElement('div');
     panel.id = 'aac-amazon-store-panel';
-    panel.innerHTML = '<label for="aac-amazon-store-select">Amazon store</label><select id="aac-amazon-store-select" aria-label="Choose Amazon store"><option value="auto">Automatic — detect country</option><option value="us">United States — Amazon.com</option><option value="fr">France — Amazon.fr</option></select><span id="aac-amazon-store-status" aria-live="polite">Detecting your country…</span>';
-    main.insertBefore(panel, main.firstChild);
+    if (!existing) panel.innerHTML = '<label for="aac-amazon-store-select">Amazon store</label><select id="aac-amazon-store-select" aria-label="Choose Amazon store"><option value="auto">Automatic — detect country</option><option value="us">United States — Amazon.com</option><option value="fr">France — Amazon.fr</option></select><span id="aac-amazon-store-status" aria-live="polite">Detecting your country…</span>';
+    if (!existing) main.insertBefore(panel, main.firstChild);
     const select = panel.querySelector('select');
     select.value = getManualStore();
     select.addEventListener('change', () => {
