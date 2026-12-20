@@ -3,12 +3,12 @@
  root.innerHTML=`<header class="ir-top"><button type="button" class="ir-back">Back to books</button><h2 id="ir-title"></h2></header>
  <div class="ir-reading-area">
    <div class="ir-opening-scene"><div class="ir-surround"></div><div class="ir-movie-viewport"><img class="ir-plate" data-src="./published/garden-closed-v51.webp" alt=""><video muted playsinline preload="none" data-poster="./published/garden-closed-v51.webp" aria-hidden="true"><source src="./published/garden-opening-v51.mp4" type="video/mp4"></video><div class="ir-jacket"><img alt=""></div><div class="opening-ink"><div class="opening-ink-left"></div><div class="opening-ink-right"></div></div></div></div>
-   <div class="physical-spread" tabindex="0" role="group" aria-label="Two-page book. Drag a page corner or use Previous and Next."><video class="ir-ambient" muted loop playsinline preload="none" aria-hidden="true" data-poster="./published/garden-open-v51.webp"><source src="./published/garden-ambient-v51.mp4" type="video/mp4"></video><canvas aria-hidden="true"></canvas><a class="ir-page-buy" target="_blank" rel="noopener noreferrer" hidden>Buy on Amazon</a><a class="ir-page-buy ir-page-google" target="_blank" rel="noopener noreferrer" hidden>eBook on Google Play</a></div>
+   <div class="physical-spread" tabindex="0" role="group" aria-label="Two-page book. Drag a page corner or use Previous and Next."><video class="ir-ambient" muted loop playsinline preload="none" aria-hidden="true" data-poster="./published/garden-open-v51.webp"><source src="./published/garden-ambient-v51.mp4" type="video/mp4"></video><canvas aria-hidden="true"></canvas><a class="ir-page-buy" href="/books/" target="_blank" rel="noopener noreferrer" hidden>Buy on Amazon</a><a class="ir-page-buy ir-page-google" href="/books/" target="_blank" rel="noopener noreferrer" hidden>eBook on Google Play</a></div>
    <p class="ir-unavailable" hidden>This reading preview is not available yet.</p>
  </div>
  <nav class="ir-nav" aria-label="Reading controls"><button class="ir-skip" type="button">Skip opening</button>
  <div class="ir-turn-controls"><button class="ir-prev" type="button">Previous</button><span class="ir-count" role="status"></span><button class="ir-next" type="button">Next</button></div>
- <div class="ir-options"><button class="ir-chapter" type="button">Read chapter</button><button class="ir-art-button" type="button">5 illustrated pages</button><button class="ir-resume" type="button" hidden>Resume reading</button><button class="ir-font" type="button" aria-label="Change text size">Text size</button><a class="ir-buy" target="_blank" rel="noopener noreferrer">Buy book</a></div></nav>
+ <div class="ir-options"><button class="ir-chapter" type="button">Read chapter</button><button class="ir-art-button" type="button">5 illustrated pages</button><button class="ir-resume" type="button" hidden>Resume reading</button><button class="ir-font" type="button" aria-label="Change text size">Text size</button><a class="ir-buy" href="/books/" target="_blank" rel="noopener noreferrer">Buy book</a></div></nav>
  <div class="book-light" aria-hidden="true"></div><div class="sr-only" aria-live="polite" id="ir-accessible"></div>`;
  document.body.append(root);
  const q=s=>root.querySelector(s),host=q('.physical-spread'),scene=q('.ir-opening-scene'),video=q('.ir-opening-scene video'),ambient=q('.ir-ambient'),jacket=q('.ir-jacket'),jacketImg=q('.ir-jacket img'),light=q('.book-light'),prev=q('.ir-prev'),next=q('.ir-next'),count=q('.ir-count'),chapterBtn=q('.ir-chapter'),artBtn=q('.ir-art-button'),fontBtn=q('.ir-font'),acc=q('#ir-accessible'),pageBuy=q('.ir-page-buy'),pageGoogle=q('.ir-page-google'),resumeBtn=q('.ir-resume');
@@ -123,7 +123,7 @@
  function syncPromo(){
    const show=root.open&&isPromoSpread()&&!engine.busy&&!!selected?.buy;
    pageBuy.hidden=!show;pageGoogle.hidden=!(show&&selected?.google_play);
-   if(pageGoogle.hidden)pageGoogle.removeAttribute('href');
+   if(pageGoogle.hidden)pageGoogle.href=selected?.google_play||'/books/';
    if(!show)return;
    const r=engine.size(),height=host.clientHeight,width=host.clientWidth;
    if(r.w<10||r.h<10){pageBuy.hidden=pageGoogle.hidden=true;return}
