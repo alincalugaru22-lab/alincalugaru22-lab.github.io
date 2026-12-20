@@ -1,0 +1,409 @@
+{
+  "volumeCount": 50,
+  "continentCount": 49,
+  "introductoryVolumes": 1,
+  "publishedCount": 9,
+  "terraOrderConfirmed": true,
+  "books": [
+    {
+      "slot": 1,
+      "volume": 1,
+      "title": "Latitude 91° — Inside or Outside?",
+      "world": "Introduction",
+      "slug": "latitude-91-inside-or-outside",
+      "published": true
+    },
+    {
+      "slot": 2,
+      "volume": 2,
+      "title": "Nodia",
+      "world": "Noderra",
+      "slug": "nodia",
+      "published": true
+    },
+    {
+      "slot": 3,
+      "volume": 3,
+      "title": "Vareth",
+      "world": "Noderra",
+      "slug": "vareth",
+      "published": true
+    },
+    {
+      "slot": 4,
+      "volume": 4,
+      "title": "Eradyn",
+      "world": "Noderra",
+      "slug": "eradyn",
+      "published": true
+    },
+    {
+      "slot": 5,
+      "volume": 5,
+      "title": "Zirat",
+      "world": "Noderra",
+      "slug": "zirat",
+      "published": true
+    },
+    {
+      "slot": 6,
+      "volume": 6,
+      "title": "Kryvan",
+      "world": "Noderra",
+      "slug": "kryvan",
+      "published": true
+    },
+    {
+      "slot": 7,
+      "volume": 7,
+      "title": "Thareon",
+      "world": "Noderra",
+      "slug": "thareon",
+      "published": true
+    },
+    {
+      "slot": 8,
+      "volume": 8,
+      "title": "Herythan",
+      "world": "Noderra",
+      "slug": "herythan",
+      "published": true
+    },
+    {
+      "slot": 9,
+      "volume": 9,
+      "title": "Karveth",
+      "world": "Vaelora",
+      "slug": "karveth",
+      "published": true
+    },
+    {
+      "slot": 10,
+      "volume": 10,
+      "title": "Atherion",
+      "world": "Vaelora",
+      "slug": "atherion",
+      "published": false
+    },
+    {
+      "slot": 11,
+      "volume": 11,
+      "title": "Elyndar",
+      "world": "Vaelora",
+      "slug": "elyndar",
+      "published": false
+    },
+    {
+      "slot": 12,
+      "volume": 12,
+      "title": "Lyranth",
+      "world": "Vaelora",
+      "slug": "lyranth",
+      "published": false
+    },
+    {
+      "slot": 13,
+      "volume": 13,
+      "title": "Oryndal",
+      "world": "Vaelora",
+      "slug": "oryndal",
+      "published": false
+    },
+    {
+      "slot": 14,
+      "volume": 14,
+      "title": "Ryvanth",
+      "world": "Vaelora",
+      "slug": "ryvanth",
+      "published": false
+    },
+    {
+      "slot": 15,
+      "volume": 15,
+      "title": "Nymeris",
+      "world": "Vaelora",
+      "slug": "nymeris",
+      "published": false
+    },
+    {
+      "slot": 16,
+      "volume": 16,
+      "title": "Veldris",
+      "world": "Oryndra",
+      "slug": "veldris",
+      "published": false
+    },
+    {
+      "slot": 17,
+      "volume": 17,
+      "title": "Estraven",
+      "world": "Oryndra",
+      "slug": "estraven",
+      "published": false
+    },
+    {
+      "slot": 18,
+      "volume": 18,
+      "title": "Soryth",
+      "world": "Oryndra",
+      "slug": "soryth",
+      "published": false
+    },
+    {
+      "slot": 19,
+      "volume": 19,
+      "title": "Arvendal",
+      "world": "Oryndra",
+      "slug": "arvendal",
+      "published": false
+    },
+    {
+      "slot": 20,
+      "volume": 20,
+      "title": "Rhevant",
+      "world": "Oryndra",
+      "slug": "rhevant",
+      "published": false
+    },
+    {
+      "slot": 21,
+      "volume": 21,
+      "title": "Othrys",
+      "world": "Oryndra",
+      "slug": "othrys",
+      "published": false
+    },
+    {
+      "slot": 22,
+      "volume": 22,
+      "title": "Neryval",
+      "world": "Oryndra",
+      "slug": "neryval",
+      "published": false
+    },
+    {
+      "slot": 23,
+      "volume": 23,
+      "title": "Istraven",
+      "world": "Thalyra",
+      "slug": "istraven",
+      "published": false
+    },
+    {
+      "slot": 24,
+      "volume": 24,
+      "title": "Lorynd",
+      "world": "Thalyra",
+      "slug": "lorynd",
+      "published": false
+    },
+    {
+      "slot": 25,
+      "volume": 25,
+      "title": "Ysendar",
+      "world": "Thalyra",
+      "slug": "ysendar",
+      "published": false
+    },
+    {
+      "slot": 26,
+      "volume": 26,
+      "title": "Teryvan",
+      "world": "Thalyra",
+      "slug": "teryvan",
+      "published": false
+    },
+    {
+      "slot": 27,
+      "volume": 27,
+      "title": "Haldorys",
+      "world": "Thalyra",
+      "slug": "haldorys",
+      "published": false
+    },
+    {
+      "slot": 28,
+      "volume": 28,
+      "title": "Azryn",
+      "world": "Thalyra",
+      "slug": "azryn",
+      "published": false
+    },
+    {
+      "slot": 29,
+      "volume": 29,
+      "title": "Ravendir",
+      "world": "Thalyra",
+      "slug": "ravendir",
+      "published": false
+    },
+    {
+      "slot": 30,
+      "volume": 30,
+      "title": "Astryon",
+      "world": "Aetherra",
+      "slug": "astryon",
+      "published": false
+    },
+    {
+      "slot": 31,
+      "volume": 31,
+      "title": "Eldrak",
+      "world": "Aetherra",
+      "slug": "eldrak",
+      "published": false
+    },
+    {
+      "slot": 32,
+      "volume": 32,
+      "title": "Tavoryn",
+      "world": "Aetherra",
+      "slug": "tavoryn",
+      "published": false
+    },
+    {
+      "slot": 33,
+      "volume": 33,
+      "title": "Hyrdel",
+      "world": "Aetherra",
+      "slug": "hyrdel",
+      "published": false
+    },
+    {
+      "slot": 34,
+      "volume": 34,
+      "title": "Yraveth",
+      "world": "Aetherra",
+      "slug": "yraveth",
+      "published": false
+    },
+    {
+      "slot": 35,
+      "volume": 35,
+      "title": "Rheskar",
+      "world": "Aetherra",
+      "slug": "rheskar",
+      "published": false
+    },
+    {
+      "slot": 36,
+      "volume": 36,
+      "title": "Nivalor",
+      "world": "Aetherra",
+      "slug": "nivalor",
+      "published": false
+    },
+    {
+      "slot": 37,
+      "volume": 37,
+      "title": "Zarvon",
+      "world": "Zerythra",
+      "slug": "zarvon",
+      "published": false
+    },
+    {
+      "slot": 38,
+      "volume": 38,
+      "title": "Orthal",
+      "world": "Zerythra",
+      "slug": "orthal",
+      "published": false
+    },
+    {
+      "slot": 39,
+      "volume": 39,
+      "title": "Ryndor",
+      "world": "Zerythra",
+      "slug": "ryndor",
+      "published": false
+    },
+    {
+      "slot": 40,
+      "volume": 40,
+      "title": "Ylvaris",
+      "world": "Zerythra",
+      "slug": "ylvaris",
+      "published": false
+    },
+    {
+      "slot": 41,
+      "volume": 41,
+      "title": "Nerath",
+      "world": "Zerythra",
+      "slug": "nerath",
+      "published": false
+    },
+    {
+      "slot": 42,
+      "volume": 42,
+      "title": "Tyravel",
+      "world": "Zerythra",
+      "slug": "tyravel",
+      "published": false
+    },
+    {
+      "slot": 43,
+      "volume": 43,
+      "title": "Halvoryn",
+      "world": "Zerythra",
+      "slug": "halvoryn",
+      "published": false
+    },
+    {
+      "slot": 44,
+      "volume": 44,
+      "title": "Europa",
+      "world": "Terra",
+      "slug": "europa",
+      "published": false
+    },
+    {
+      "slot": 45,
+      "volume": 45,
+      "title": "Lybia",
+      "world": "Terra",
+      "slug": "lybia",
+      "published": false
+    },
+    {
+      "slot": 46,
+      "volume": 46,
+      "title": "Asia",
+      "world": "Terra",
+      "slug": "asia",
+      "published": false
+    },
+    {
+      "slot": 47,
+      "volume": 47,
+      "title": "Turtle Island",
+      "world": "Terra",
+      "slug": "turtle-island",
+      "published": false
+    },
+    {
+      "slot": 48,
+      "volume": 48,
+      "title": "Abya Yala",
+      "world": "Terra",
+      "slug": "abya-yala",
+      "published": false
+    },
+    {
+      "slot": 49,
+      "volume": 49,
+      "title": "New Holland",
+      "world": "Terra",
+      "slug": "new-holland",
+      "published": false
+    },
+    {
+      "slot": 50,
+      "volume": 50,
+      "title": "Antarktikos",
+      "world": "Terra",
+      "slug": "antarktikos",
+      "published": false
+    }
+  ]
+}

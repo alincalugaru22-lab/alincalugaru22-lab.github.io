@@ -1,0 +1,54 @@
+(() => {
+ 'use strict';
+ const markets={us:['United States','com'],gb:['United Kingdom','co.uk'],ca:['Canada','ca'],au:['Australia','com.au'],ie:['Ireland','ie'],in:['India','in'],sg:['Singapore','sg'],za:['South Africa','co.za'],be:['Belgium','com.be'],br:['Brazil','com.br'],eg:['Egypt','eg'],fr:['France','fr'],de:['Germany','de'],it:['Italy','it'],jp:['Japan','co.jp'],mx:['Mexico','com.mx'],nl:['Netherlands','nl'],pl:['Poland','pl'],sa:['Saudi Arabia','sa'],es:['Spain','es'],se:['Sweden','se'],tr:['Türkiye','com.tr'],ae:['United Arab Emirates','ae']};
+ let selected='auto';try{const saved=sessionStorage.getItem('bnd-amazon-store');if(markets[saved]||saved==='original')selected=saved;}catch{}
+ const region=(navigator.language||'').split('-')[1]?.toLowerCase();
+ let autoMarket=markets[region]?region:({fr:'fr',de:'de',es:'es',it:'it',ja:'jp',pt:'br',nl:'nl',pl:'pl',sv:'se',tr:'tr'}[(navigator.language||'').split('-')[0]]||'us');
+ const original=new WeakMap();let scheduled=false;
+ function titleFor(a){
+  if(a.closest('#individual-reader'))return document.querySelector('#ir-title')?.textContent;
+  return a.closest('li')?.querySelector('.catalog-title')?.textContent || a.closest('.card')?.querySelector('h2')?.textContent || document.querySelector('main h1')?.textContent || '';
+ }
+ function apply(){
+  scheduled=false;
+  const market=selected==='auto'?autoMarket:selected;
+  document.querySelectorAll('a[href*="amazon."],a[href*="amzn.eu"]').forEach(a=>{
+   const href=a.getAttribute('href');let saved=original.get(a);
+   if(!saved || href!==saved.last){saved={url:href,label:a.textContent,last:href};original.set(a,saved);}
+   let next=saved.url,label=saved.label;
+   if(markets[market]){
+    const host='www.amazon.'+markets[market][1];const url=new URL(saved.url,location.href);const title=titleFor(a);
+    if(url.hostname!==host && url.hostname!==host.slice(4)){
+     if(!title)return;
+     next='https://'+host+'/s?k='+encodeURIComponent(title+' Alin Alex Calugaru');
+     label='Find on Amazon.'+markets[market][1];
+    }
+   }
+   saved.last=next;if(href!==next)a.setAttribute('href',next);
+   if(a.textContent!==label)a.textContent=label;
+  });
+  document.querySelectorAll('[data-amazon-store]').forEach(s=>{
+   if(s.value!==selected)s.value=selected;
+   const automatic=s.querySelector('option[value="auto"]');
+   if(automatic){const label='Auto · Amazon.'+markets[autoMarket][1];if(automatic.textContent!==label)automatic.textContent=label;}
+  });
+ }
+ function selector(){
+  const label=document.createElement('label');label.className='amazon-market';
+  const caption=document.createElement('span');caption.textContent='Amazon store';caption.title='Suggested from browser settings; choose another store if needed.';
+  const select=document.createElement('select');select.dataset.amazonStore='';select.setAttribute('aria-label','Choose Amazon store');
+  select.add(new Option('Automatic — your country','auto'));
+  select.add(new Option('Original edition link','original'));
+  for(const [key,[country,domain]] of Object.entries(markets))select.add(new Option(country+' — Amazon.'+domain,key));
+  select.value=selected;select.addEventListener('change',()=>{selected=select.value;try{sessionStorage.setItem('bnd-amazon-store',selected);}catch{}apply();});
+  label.append(caption,select);return label;
+ }
+ const catalogue=document.querySelector('#library-index .book-filters fieldset');
+ if(catalogue)catalogue.append(selector());
+ const options=document.querySelector('#individual-reader .ir-options');
+ if(options)options.append(selector());
+ if(!document.querySelector('#book')&&document.querySelector('a[href*="amazon."],a[href*="amzn.eu"]'))document.querySelector('main')?.prepend(selector());
+ const observer=new MutationObserver(()=>{if(!scheduled){scheduled=true;queueMicrotask(apply);}});
+ observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
+ apply();
+})();

@@ -1,0 +1,6 @@
+.amazon-market{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.5rem 0;font:1rem/1.3 Georgia,serif}.amazon-market select{max-width:100%;min-height:44px;padding:.4rem 1.8rem .4rem .6rem;border:1px solid #b8975a;border-radius:4px;background:#f6f1e7;color:#17283a;font:1rem Georgia,serif}.amazon-market select:focus-visible{outline:2px solid #b8975a;outline-offset:3px}#individual-reader .amazon-market{grid-column:1/-1;justify-content:center;margin:0;color:#fff3d4}#individual-reader .amazon-market select{max-width:min(65vw,300px);min-height:44px;background:#172820;color:#fff3d4}#individual-reader .amazon-market span{font-size:.875rem}
+@media(max-width:649px) and (orientation:portrait){
+ #individual-reader .amazon-market{display:grid;grid-template-columns:1fr;justify-items:stretch;gap:4px;width:100%;min-width:0}
+ #individual-reader .amazon-market span{text-align:center}
+ #individual-reader .amazon-market select{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+}

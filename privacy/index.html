@@ -2,26 +2,101 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Privacy Notice — Amazon Store Selection | Alin Alex Calugaru</title>
-<meta name="description" content="How this website selects the Amazon storefront using approximate country-level IP geolocation.">
-<meta name="robots" content="index,follow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#150e0b">
+<title>Privacy Policy — Alin Alex Călugăru</title>
+<meta name="description" content="How alinalexcalugaru.com handles the details you send through the contact form: what is collected, why, who receives it and your rights.">
 <link rel="canonical" href="https://alinalexcalugaru.com/privacy/">
-<link rel="stylesheet" href="/assets/brand/catalog.css">
-</head>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:Editorial;src:url(/assets/fonts/ad6a5c3f7d77.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{color-scheme:light;--ground:#150e0b;--paper:#f8f3e8;--ink:#2c2319;--navy:#17283a;--edge:#b49a70;--muted:#65594b;--line:#cbbfa9}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#352419 0%,var(--ground) 72%);color:var(--ink);font:1.0625rem/1.7 Georgia,serif;padding:max(1rem,env(safe-area-inset-top)) max(.75rem,env(safe-area-inset-right)) max(1.5rem,env(safe-area-inset-bottom)) max(.75rem,env(safe-area-inset-left))}
+.sheet{max-width:46rem;margin:0 auto;background:var(--paper);border:1px solid #bba475;border-radius:4px;box-shadow:0 12px 36px #0e09096b,inset 0 0 0 3px #f8f2e7}
+.top{display:flex;align-items:center;min-height:58px;padding:.35rem 1.2rem;background:#f7f0e2;border-bottom:1px solid #c5b18c66;border-radius:4px 4px 0 0}
+.top a{min-height:44px;display:inline-flex;align-items:center;color:#523d29;font:600 .95rem/1.1 Georgia,serif;text-decoration:none;border:1px solid #bdaa8766;border-radius:3px;padding:.2rem .75rem;background:#fdf8ed85}
+.top a:hover{background:#fffaf0;border-color:#a88b58}
+.top a:focus-visible,.body a:focus-visible{outline:2px solid #8a6b36;outline-offset:3px}
+.body{padding:clamp(1.25rem,5vw,2.5rem)}
+h1{margin:0 0 .4rem;font:700 clamp(1.9rem,7vw,2.7rem)/1.1 Editorial,Georgia,serif;letter-spacing:-.02em;color:#223649;overflow-wrap:break-word}
+h1::after{content:"";display:block;width:3.1rem;height:1px;margin:.7rem 0 0;background:var(--edge)}
+.updated{margin:.9rem 0 1.6rem;color:var(--muted);font-size:.9rem}
+h2{margin:2rem 0 .5rem;font:700 1.3rem/1.25 Editorial,Georgia,serif;color:#223649;letter-spacing:-.01em}
+p,ul{margin:.6rem 0}
+ul{padding-left:1.2rem}
+li{margin:.35rem 0}
+a{color:inherit;text-underline-offset:4px}
+.note{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line);color:var(--muted);font-size:.92rem}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(forced-colors:active){.sheet{border-color:CanvasText}}
+</style>
+<link rel="stylesheet" href="/ui/actions.css?v=62"><link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta property="og:image" content="https://alinalexcalugaru.com/og-image.jpg"><meta property="og:title" content="Privacy Policy — Books Never Die"><meta property="og:url" content="https://alinalexcalugaru.com/privacy/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://alinalexcalugaru.com/og-image.jpg"></head>
 <body>
-<header><a href="/" aria-label="Alin Alex Calugaru home"><img src="/assets/brand/aac-gold-192.png" alt="AAC — open book emblem"></a><div><strong>ALIN ALEX CALUGARU</strong><br><small>AUTHOR · CREATOR · DEVELOPER</small></div><nav aria-label="Main navigation"><a href="/">Home</a><a href="/about/">About the Author</a><a href="/books/">Published Books</a></nav></header>
-<main>
-<h1>Privacy Notice — Amazon Store Selection</h1>
-<p>This notice explains the limited country-detection feature used on this website to select the relevant Amazon storefront when a visitor chooses to view or buy a book.</p>
-<h2>Country detection</h2>
-<p>When a page containing Amazon purchase links loads, the visitor’s browser may request a country lookup from GeoJS (<a href="https://www.geojs.io/" target="_blank" rel="noopener noreferrer">geojs.io</a>). The request allows GeoJS to see the public IP address making the request and return a country code. This website uses that country code only to select the appropriate Amazon destination: the local marketplace is suggested when listed. In some other countries a nearby store is suggested, for example Amazon.com.au in New Zealand. Otherwise the default is Amazon.com. When the lookup fails, the browser language and region can provide a fallback.</p>
-<h2>Storage and choice</h2>
-<p>This website does not store the visitor’s IP address. The returned country code may be kept in the browser’s session storage for the current tab session. A visitor can override automatic selection using the Amazon store selector on a book page; that preference is stored locally in the browser until changed or cleared. If local storage is unavailable, the choice applies to the current page only.</p>
-<h2>Accuracy and external services</h2>
-<p>IP-based country detection is approximate and can be affected by VPNs, proxies, mobile networks, or internet service providers. The visitor can always choose any of the listed stores manually. When a visitor follows an Amazon link, Amazon’s own privacy terms and policies apply.</p>
-<p>GeoJS provides the lookup service under its own <a href="https://www.geojs.io/tos/" target="_blank" rel="noopener noreferrer">Terms of Service</a>. The website does not control GeoJS or Amazon’s independent data practices.</p>
+<main class="sheet">
+<div class="top"><a href="/#contact">Back to the site</a></div>
+<article class="body">
+<h1>Privacy Policy</h1>
+<p class="updated">Last updated: 20 December 2026</p>
+
+<p>This page explains what happens to the details you send me through the contact form on alinalexcalugaru.com. I keep it short on purpose.</p>
+
+<h2>Who is responsible</h2>
+<p>I am Alin Alex Călugăru, an author based in France, and I am the person responsible for the data you send through this site. You can reach me at <a href="mailto:alincalugaru22@gmail.com">alincalugaru22@gmail.com</a>.</p>
+
+<h2>What I collect, and why</h2>
+<p>When you use the contact form, I receive:</p>
+<ul>
+<li>your name and email address;</li>
+
+<li>the message you write;</li>
+
+
+</ul>
+<p>I use your name, email address and message only to read and answer your letter. This is based on my legitimate interest in replying to people who write to me, and on taking steps you ask for.</p>
+
+<p>Nothing is sold, rented or used for advertising.</p>
+
+<h2>Who receives your data</h2>
+<ul>
+<li>Your letter is prepared in your own email app. Completing the form does not send it to a form service. You decide whether to send the email.</li>
+<li><strong>Gmail</strong> (Google) hosts the inbox where your message arrives.</li>
+</ul>
+<p>I do not share your details with anyone else, except where the law requires it.</p>
+
+<h2>Website hosting and technical logs</h2><p>This website is hosted on GitHub Pages, operated by GitHub. To deliver and protect the website, GitHub processes technical connection data. GitHub states that visitors’ IP addresses are logged and stored for security purposes, whether or not a visitor is signed in to GitHub. I do not use these logs for advertising or visitor profiling.</p><p>For GitHub’s information about processing, retention and international transfers, see the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">GitHub Privacy Statement</a>. Website delivery and security support my legitimate interest in operating a secure author website.</p>
+<h2>Transfers outside the European Union</h2>
+<p>These providers may process data outside the EU, including in the United States. Such transfers are covered by the safeguards the providers use, such as the Standard Contractual Clauses approved by the European Commission.</p>
+
+<h2>How long I keep it</h2>
+<p>I keep your message and details for as long as needed to answer you, and for up to 24 months after our last exchange. You can ask me to delete your details at any time.</p>
+
+<h2>Your rights</h2>
+<p>You can ask me to:</p>
+<ul>
+<li>show you the data I hold about you;</li>
+<li>correct it or delete it;</li>
+<li>limit how I use it, or object to it;</li>
+<li>give you a copy you can reuse elsewhere;</li>
+
+</ul>
+<p>Write to <a href="mailto:alincalugaru22@gmail.com">alincalugaru22@gmail.com</a> and I will answer within one month. If you think I have handled your data badly, you can complain to the French data protection authority, the <a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">CNIL</a>, or to the authority in your own country.</p>
+
+<h2>Choosing an Amazon store</h2><p>The suggested Amazon store is based on your browser language and region settings, which do not necessarily match your location. You can choose a different store at any time. No IP-country lookup or location service is contacted. Your store selection stays in session storage in the current browser tab.</p><h2>Cookies and tracking</h2>
+<p>The reader remembers text size and reading position, the music controls remember your sound choice, and the Amazon selector remembers your chosen store, in session storage within the current browser tab. These functional settings are not sent to the author and normally disappear when the tab is closed. Reading still works if browser storage is blocked.</p><p>This site uses no analytics or advertising trackers. Its videos, images and fonts are hosted on the site itself.</p>
+<p>Links to Amazon, Google Play Books, Instagram and other sites lead to services with their own privacy policies, which I do not control.</p>
+
+<h2>Children</h2>
+<p>The contact form is not meant for children under 15. If a child has written to me, a parent can ask me to delete the message.</p>
+
+<h2>Changes</h2>
+<p>If I change this page, I will update the date at the top.</p>
+
+<p class="note">This page describes how the site works today. If you are unsure about anything, ask me before you send the form.</p>
+</article>
 </main>
-<footer>Books Never Die · Alin Alex Calugaru · <a href="/privacy/">Privacy notice</a></footer>
 </body>
 </html>

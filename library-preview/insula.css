@@ -1,0 +1,42 @@
+    @font-face{font-family:Flourish;src:url(/assets/fonts/354ae4ad5018.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+    .library-scene{position:relative;width:min(100vw,56.25svh);aspect-ratio:9/16;container-type:inline-size;overflow:hidden;font-family:Georgia,serif}
+    .island{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .books{margin:0;padding:0;list-style:none}
+    .book-face{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);display:grid;place-items:center;transform:translate(-50%,-50%);margin:0}
+    .book-face.is-projected{left:0;top:0;transform-origin:0 0}
+    .book-face .lettering{--size:var(--type);margin:0}
+    .book-face .line{line-height:.95}
+    .book-face--universe{--x:13.6%;--y:73.3%;--w:16%;--h:7%;--type:3.85cqw}
+    .book-face--published{--x:40.9%;--y:73.2%;--w:21%;--h:8%;--type:4.60cqw}
+    .book-face--books{--x:59.8%;--y:73.5%;--w:17%;--h:8%;--type:4.60cqw}
+    .book-face--soon{--x:86%;--y:73.3%;--w:17%;--h:7%;--type:4.15cqw}
+    .book-face--published .lettering{justify-self:end;margin-right:.16em}
+    .book-face--books .lettering{justify-self:start;margin-left:.11em}
+    .lettering::selection,.lettering *::selection{background:#e8c980;color:#251a10;-webkit-text-fill-color:#251a10}
+    @media (forced-colors:active){.book-face .lettering .line{color:CanvasText;background:Canvas;-webkit-text-fill-color:CanvasText}}
+
+.library-chapter{padding:0;background:#1a211e}
+.library-chapter .library-scene{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}
+.library-chapter .library-back{
+  position:absolute;z-index:2;bottom:max(.4rem,env(safe-area-inset-bottom));left:max(.54rem,env(safe-area-inset-left));
+  display:grid;place-items:center;min-height:44px;padding:.22rem .85rem;
+  color:#fff1d2;background:#1e1a15e0;border:1px solid #e6d3ad79;border-radius:4px;
+  font:500 .9rem/1.1 Georgia,serif;text-decoration:none
+}
+.catalogue-book{position:absolute;inset:66.2% 26% 18.6% 25.8%;color:inherit;text-decoration:none;cursor:pointer;border-radius:3px}
+.catalogue-book:focus-visible,.library-back:focus-visible{outline:2px solid #fef0bf;outline-offset:3px}
+.library-light{
+  position:absolute;inset:0;z-index:6;opacity:0;pointer-events:none;
+  background:radial-gradient(ellipse at var(--light-x,36%) var(--light-y,82%),#fffdf4 0%,#fffdf4 25%,#fff0cc 60%,#fff5df 100%);
+}
+.stage[data-library-transition] .library-light{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.library-light{display:none}}
+
+/* The clip and its fallback share the same 720 × 1280 framing. */
+.library-film{opacity:0;pointer-events:none;object-fit:fill}
+.library-film[data-ready]{opacity:1}
+.library-scene[data-layout="video"] .book-face--universe{--x:10.4%;--y:75.5%;--w:11%;--h:7%;--type:2.88cqw}
+.library-scene[data-layout="video"] .book-face--published{--x:26.3%;--y:75.1%;--w:12%;--h:6%;--type:2.90cqw}
+.library-scene[data-layout="video"] .book-face--books{--x:39.2%;--y:75.0%;--w:11%;--h:6%;--type:2.90cqw}
+.library-scene[data-layout="video"] .book-face--soon{--x:53%;--y:75.0%;--w:9%;--h:7%;--type:2.78cqw}
+.library-scene[data-layout="video"] .catalogue-book{inset:70.25% 51.3% 19.65% 18.9%}

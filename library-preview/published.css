@@ -1,0 +1,53 @@
+@font-face{
+  font-family:Library Titles;src:url(/assets/fonts/6ad304813675.woff2) format("woff2");
+  font-style:normal;font-weight:700;font-display:swap
+}
+.library-scene[data-layout="published"] .library-film{clip-path:inset(0 0 39.3541% 0)}
+.book-navigation{position:absolute;inset:0}
+.book-choice{
+  position:absolute;display:block;min-width:44px;min-height:44px;
+  color:#3e281b;box-shadow:none;text-decoration:none;
+  -webkit-tap-highlight-color:#d4a36a30;touch-action:manipulation;
+  border-radius:3px;cursor:pointer
+}
+.book-choice:focus-visible{outline:2px solid #fff3d4;outline-offset:2px}
+.book-choice--universe{
+  inset:66.8% 74.4% 16.25% 1.8%;color:#fff1cf;
+  --ink:#f6e5c4;--ink-lit:#fff6e2;--cue:#ffdc9b;--delay:.27s;--label-x:54%;--label-y:57%
+}
+.book-choice--published{
+  inset:66.15% 24.2% 16.35% 25.55%;
+  --ink:#492f20;--ink-lit:#29180f;--cue:#765129;--delay:0s
+}
+.book-choice--coming{
+  inset:66.8% 1.45% 16.35% 75.8%;
+  --ink:#492f20;--ink-lit:#29180f;--cue:#765129;--delay:.6s;--label-x:52%;--label-y:58%
+}
+.book-title{
+  position:absolute;top:var(--label-y);left:var(--label-x);transform:translate(-50%,-50%);
+  display:block;text-align:center;white-space:nowrap;line-height:.98;
+  font-family:Library Titles,Georgia,serif;font-weight:700;font-size:4.15cqw;letter-spacing:-.02em;
+  color:var(--ink);animation:library-ink 2.8s ease-in-out var(--delay) infinite
+}
+.book-choice--published .book-title{--label-y:12.3%;font-size:4.35cqw}
+.book-title--left{--label-x:26.65%}
+.book-title--right{--label-x:70.2%}
+.book-title::after{
+  content:"";position:absolute;inset:auto 0 -.19em;display:block;
+  height:max(1px,.055em);width:53%;margin-inline:auto;
+  background:var(--cue);opacity:.62;transform:scaleX(.62);
+  animation:library-cue 2.8s ease-in-out var(--delay) infinite
+}
+.book-choice:is(:hover,:focus-visible) .book-title{color:var(--ink-lit);animation:none}
+.book-choice:is(:hover,:focus-visible) .book-title::after{opacity:1;transform:scaleX(1);animation:none}
+@keyframes library-ink{0%,100%{color:var(--ink)}50%{color:var(--ink-lit)}}
+@keyframes library-cue{0%,100%{opacity:.5;transform:scaleX(.56)}50%{opacity:1;transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){
+  .book-title,.book-title::after{animation:none}
+  .book-title::after{opacity:.88;transform:scaleX(.82)}
+}
+@media (forced-colors:active){
+  .book-title{color:LinkText;background:Canvas;animation:none}
+  .book-title::after{background:LinkText;animation:none}
+}
+.library-scene[data-layout="published"] #library-tail[data-tail-active]{opacity:1}

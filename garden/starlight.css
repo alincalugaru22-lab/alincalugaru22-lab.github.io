@@ -1,0 +1,26 @@
+/* V6: the original gold spine inscriptions stay inside their raised bands. */
+.spine h1 {font-size:3.43cqw;letter-spacing:.04em;}
+.spine h1 span:nth-child(1){top:28.8%}
+.spine h1 span:nth-child(2){top:34.6%}
+.spine h1 span:nth-child(3){top:42.96%}
+/* The motto itself remains dark ink.  Light is an independent, decorative layer,
+   scaled to the original 720 x 1280 garden plate, below the text. */
+.motto-magic{position:absolute;inset:auto;left:0;top:0;width:100%;height:100%;pointer-events:none;user-select:none;isolation:isolate;overflow:clip;z-index:0;}
+.book-motto .quote-plane{z-index:1;}
+.motto-aura,.motto-page-light,.motto-dust{position:absolute;inset:0;pointer-events:none;}
+.motto-aura{background:radial-gradient(ellipse 31% 13.5% at 69.5% 42.8%,rgba(255,213,133,.35) 0%,rgba(248,192,103,.17) 37%,rgba(255,200,105,.065) 63%,transparent 100%);opacity:.83;animation:book-breath 12s ease-in-out infinite;}
+.motto-page-light{clip-path:polygon(51.5% 39.4%,55.5% 38.05%,64.8% 37.6%,70.4% 37.9%,73.4% 38.8%,76% 38.05%,82.5% 37.9%,89.1% 38.4%,94.1% 39%,89% 51%,83.9% 50.8%,77.2% 49.75%,71.6% 49.55%,67.5% 50.1%,65.2% 50.4%,62.3% 49.55%,58.7% 48.9%,52% 48.7%,43.5% 48.6%);background:radial-gradient(ellipse 28% 7.7% at 68.3% 45.3%,rgba(255,229,169,.48) 0%,rgba(255,218,141,.30) 38%,rgba(255,211,130,.09) 75%,transparent 100%);opacity:.72;animation:book-pages-breath 12s ease-in-out infinite;}
+/* Dust is a sparse, small, soft point of light: no icons, flares or confetti. */
+.stardust{--drift:var(--dx);position:absolute;left:var(--x);top:var(--y);width:calc(var(--size) * .32cqw);height:calc(var(--size) * .32cqw);min-width:1px;min-height:1px;border-radius:50%;background:#ffefb9;box-shadow:0 0 3px 1px #ffda8baa,0 0 7px 1px #ffb84d50;opacity:0;transform:translate(0,0) scale(.5);animation:dust-rise var(--time) linear var(--delay) infinite;}
+.stardust:nth-child(4n){background:#fff8dc;box-shadow:0 0 2px 1px #ffe4a5ba,0 0 7px 1px #ffd38355;}
+@keyframes book-breath{0%,100%{opacity:.68}50%{opacity:.96}}
+@keyframes book-pages-breath{0%,100%{opacity:.61}50%{opacity:.83}}
+@keyframes dust-rise{0%{opacity:0;transform:translate(0,0) scale(.45)}17%{opacity:.30}48%{opacity:.86;transform:translate(calc(var(--dx) * .48),calc(var(--rise) * -.86)) scale(1)}67%{opacity:.62}86%{opacity:.21}100%{opacity:0;transform:translate(var(--dx),calc(var(--rise) * -1.65)) scale(.65)}}
+.world-choices:is([hidden],[inert],[data-static-motto]) .motto-magic *{animation-play-state:paused;}
+@media(prefers-reduced-motion:reduce){.motto-dust{display:none}.motto-aura,.motto-page-light{animation:none!important;opacity:.67}}
+@media(forced-colors:active){.motto-magic{display:none}}
+
+/* Full-page layout: four generous, centered lines projected on the actual leaf. */
+.quote-plane--left{--type:3.22cqw;--qx:57.5%;--qy:43.7%;--qw:22%;--qh:10.1%;--qr:-2deg;}
+.quote-plane--left .quote-lines{line-height:1.43;letter-spacing:-.012em;}
+.quote-plane--right{--qr:2.4deg;}

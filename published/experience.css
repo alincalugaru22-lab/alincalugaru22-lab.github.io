@@ -1,0 +1,201 @@
+/* Opening footage and the interactive spread are separate states. A warm
+   transition bridges the source video's cropped left leaf to the full book. */
+.stage[data-view="published"]{width:min(100vw,1040px);height:100svh;aspect-ratio:auto}
+.stage[data-scene-transition="published"] .scene-veil{background:#2a1c11}
+#library.published-chapter{padding:0;background:#53402b url('/published/garden-table.webp') center/cover no-repeat;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;color:#fff4d7;isolation:isolate}
+#library[data-book-state="closed"],#library[data-book-state="opening"]{background:#53402b url('/published/portrait-backdrop.webp') center/cover no-repeat}
+.published-header,.published-footer{position:relative;z-index:5;padding:clamp(10px,2.4cqw,20px);display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(#1b160d70,transparent)}
+.published-footer{background:linear-gradient(transparent,#1b160d80);display:grid;justify-content:stretch;align-content:center;text-align:center;padding-bottom:max(15px,env(safe-area-inset-bottom))}
+.published-header a,.published-footer button,#individual-reader button,#individual-reader a{min-height:44px;background:#251c12eb;color:#fff1d2;border:1px solid #c9ab73;border-radius:4px;padding:.55rem .85rem;font:500 clamp(14px,3.8vw,16px)/1.2 Georgia,serif;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 6px #160e0855}
+.published-footer button:disabled,#individual-reader button:disabled{opacity:.42;cursor:default}
+.published-header a:focus-visible,.published-footer button:focus-visible,.published-footer a:focus-visible,#individual-reader button:focus-visible,#individual-reader a:focus-visible,.physical-spread:focus-visible{outline:2px solid #fff4bf;outline-offset:3px}
+.published-space{min-height:0;display:grid;place-items:center;container-type:size;position:relative}
+.published-scene{position:relative;width:min(100%,103.0303cqh);aspect-ratio:1020/990;container-type:inline-size;isolation:isolate;overflow:visible}
+.published-surround{position:absolute;pointer-events:none;z-index:-1;left:-17.156863%;right:-17.156863%;top:-40.50505%;bottom:-70.80808%;background:url('/published/surround-closed.webp') center/100% 100%}
+.published-plate{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}
+.published-open,.published-ambient,.published-turn,.published-page{display:none!important}
+.published-film{z-index:1;opacity:0}
+#library[data-book-state="opening"] .published-film[data-ready]{opacity:1}
+.published-inscription{position:absolute;z-index:3;top:0;left:0;width:53.6%;height:80.8%;transform-origin:0 0;text-align:center;pointer-events:none;color:#73471d;line-height:1;text-shadow:0 1px 1px #fff1c8b0}
+.published-inscription__name{display:block;position:absolute;top:17%;left:0;right:0;font:700 2.85cqw/1.1 Editorial,Georgia,serif;letter-spacing:.015em}
+.published-inscription__title{display:block;position:absolute;top:28%;left:0;right:0;font:700 6cqw/.98 Editorial,Georgia,serif;letter-spacing:.015em;color:#855522}
+.published-open-hit{position:absolute;z-index:4;inset:2% 20% 12% 18%;border:0;background:transparent;cursor:pointer}
+#library:not([data-book-state="closed"]) .published-open-hit{display:none}
+#library[data-book-state="open"] .published-scene{display:none}
+.physical-spread{position:relative;display:block;width:min(98%,146cqh,940px);aspect-ratio:1.37;max-height:100%;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate;overflow:visible;outline:none}
+.physical-spread canvas{width:100%;height:100%;display:block;pointer-events:none}
+#published-spread{display:none}
+#library[data-book-state="open"] #published-spread{display:block}
+.published-opening-actions{display:grid;place-items:center}
+.published-reading-actions{display:none}
+#library[data-book-state="open"] .published-opening-actions{display:none}
+#library[data-book-state="open"] .published-reading-actions{display:grid;gap:10px}
+#published-book-title-link{color:#fff3d4;text-decoration-thickness:1px;text-underline-offset:.2em;font:700 clamp(17px,4.5cqw,24px)/1.2 Editorial,Georgia,serif;text-shadow:0 2px 5px #1c110b}
+.published-navigation{display:grid;grid-template-columns:1fr minmax(64px,.75fr) 1fr;align-items:center;gap:.5rem;max-width:530px;width:100%;margin:auto}
+#published-count{font:500 14px/1.2 Georgia,serif;color:#fff3d4;font-variant-numeric:tabular-nums;text-shadow:0 2px 5px #1c110b}
+.book-light{position:absolute;inset:0;pointer-events:none;z-index:15;opacity:0;background:#fff2cf;box-shadow:inset 0 0 22vw #fffdf6;transition:opacity .46s ease}
+.book-light[data-on]{opacity:1}
+@media(min-width:650px){.physical-spread{width:min(96%,146cqh,940px)}.published-header,.published-footer{padding-inline:24px}}
+@media(max-width:600px){.physical-spread{aspect-ratio:1.10;width:min(100%,116cqh)}.published-space{align-items:center}.published-footer{padding-top:8px}}
+@media(max-height:500px) and (orientation:landscape){#library.published-chapter{grid-template-columns:minmax(0,1fr) 225px;grid-template-rows:auto minmax(0,1fr)}.published-space{grid-column:1;grid-row:1/3}.published-header{grid-column:2;grid-row:1;flex-wrap:wrap}.published-footer{grid-column:2;grid-row:2;align-self:end}.physical-spread{width:min(100%,146cqh)}}
+@media(prefers-reduced-motion:reduce){.book-light{transition:none}}
+/* On desktop the film occupies its own native frame, without mirrored
+   waterfall extensions or a rectangular overlay boundary. */
+@media(min-width:650px) and (min-height:501px){
+ .stage[data-view="published"]{width:min(100vw,103.0303svh,1040px)}
+ #library:not([data-book-state="open"]) .published-space{position:absolute;inset:0}
+ #library:not([data-book-state="open"]) .published-scene{width:100%;height:auto;max-height:100%}
+ #library:not([data-book-state="open"]) .published-surround{display:none}
+ #library:not([data-book-state="open"]) .published-header{position:absolute;top:0;left:0;right:0}
+ #library:not([data-book-state="open"]) .published-footer{position:absolute;bottom:0;left:0;right:0}
+ #library[data-book-state="open"]{background-size:100% 100%}
+}
+@media(min-width:650px){#library[data-book-state="open"]{background-size:cover;background-position:center 45%}}
+/* On a portrait screen align the actual film to the original photographic
+   backdrop; no mirrored border, crop seam, or background size jump. */
+@media(max-width:649px) and (orientation:portrait){
+ #library:not([data-book-state="open"]){background:#5b4328 url('/published/portrait-opening.webp') center top/100% auto no-repeat}
+ #library:not([data-book-state="open"]) .published-space{position:absolute;inset:0;display:block}
+ #library:not([data-book-state="open"]) .published-scene{position:absolute;top:26.6667vw;left:0;width:100%;max-height:none}
+ #library:not([data-book-state="open"]) .published-surround{display:none}
+ #library:not([data-book-state="open"]) .published-header{position:absolute;top:0;left:0;right:0}
+ #library:not([data-book-state="open"]) .published-footer{position:absolute;bottom:0;left:0;right:0}
+}
+/* V39: retain the original photograph around the open book. Only its
+   obscured central area is softly filled; flowers, waterfall and table
+   outside the book are no longer covered by a globally blurred backdrop. */
+#library[data-book-state="open"] {
+ background:#53402b url('/published/portrait-backdrop.webp') center/100% 100% no-repeat;
+}
+#library[data-book-state="open"]::before,
+#individual-reader:not([data-reader-mode="opening"])::before {
+ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+ background:url('/published/garden-table.webp') center/100% 100% no-repeat;
+ mask-image:linear-gradient(to bottom,transparent 8%,#000 14%,#000 71%,transparent 79%),linear-gradient(to right,transparent 9%,#000 15%,#000 85%,transparent 91%);
+ mask-composite:intersect;
+}
+.paper-transition-snapshot {position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;}
+.paper-transition-snapshot::after {content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 48% 43%,#ffe4a728 0%,transparent 52%);}
+.book-light,.book-light[data-on]{opacity:0!important}
+@media(min-width:650px) {
+ #library[data-book-state="open"] .physical-spread{width:min(97%,146cqh,1050px)}
+}
+/* Fit the opened book to the actual position of the original closed book on
+   portrait screens: no exposed blurred rectangle above the paper. */
+@media(max-width:649px) and (orientation:portrait) and (min-height:640px) {
+ #library[data-book-state="open"] {
+  background:#53402b url('/published/portrait-opening.webp') center top/100% auto no-repeat;
+ }
+ #library[data-book-state="open"] .published-space{align-items:start}
+ #library[data-book-state="open"] .physical-spread{margin-top:7vw;width:min(100%,98cqh);aspect-ratio:1.0;max-height:100%}
+ #library[data-book-state="open"]::before,
+ #individual-reader:not([data-reader-mode="opening"])::before {
+  background-size:100% 100%;
+  mask-image:linear-gradient(to bottom,transparent 25vw,#000 28vw,#000 125vw,transparent 135vw),linear-gradient(to right,transparent 9%,#000 15%,#000 85%,transparent 91%);
+ }
+}
+@media(min-width:650px) {
+ #library[data-book-state="open"]::before,
+ #individual-reader:not([data-reader-mode="opening"])::before {
+  mask-image:linear-gradient(to bottom,transparent 14.5%,#000 16%,#000 71%,transparent 79%),linear-gradient(to right,transparent 9%,#000 15%,#000 85%,transparent 91%);
+ }
+}
+.published-inscription{overflow:hidden}
+
+/* Live first-page ink over the original video. A single mask reveals it
+   from the moving hardcover edge; no replacement blank page after opening. */
+.opening-ink{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2;isolation:isolate}
+.opening-ink-left,.opening-ink-right{position:absolute;transform-origin:0 0;overflow:hidden}
+.opening-ink-left{top:0;left:0;width:54.575%;height:81.14%}
+.opening-ink-right{left:23.856%;top:5.724%;width:54.575%;height:81.14%}
+.opening-ink canvas{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+
+/* V51: a single, native portrait frame is the reference for the film,
+   photographs and every printed page. The photo stays in place while paper curls. */
+.stage[data-view="published"]{width:min(100vw,56.25svh);height:100svh;aspect-ratio:auto}
+#library.published-chapter{display:grid;grid-template:none;position:absolute;inset:0;background:#302219!important}
+#library.published-chapter[aria-hidden="true"]{display:none}
+#library.published-chapter::before{display:none!important}
+#library.published-chapter .published-space{position:absolute;inset:0;display:grid;place-items:center;container-type:size}
+#library.published-chapter .published-scene{position:relative;inset:auto;display:block;width:min(100%,56.25cqh);height:auto;max-height:none;aspect-ratio:9/16;margin:0;overflow:hidden;container-type:inline-size}
+#library.published-chapter .published-surround{display:none}
+#library.published-chapter .published-plate{inset:0;width:100%;height:100%;object-fit:contain}
+#library.published-chapter .published-closed{display:block;z-index:0}
+#library.published-chapter .published-open{display:none!important}
+#library[data-book-state="open"] .published-closed{display:none}
+#library[data-book-state="open"] .published-open{display:block!important;z-index:0}
+#library[data-book-state="open"] .published-ambient{display:block!important;z-index:1;opacity:0}
+#library[data-book-state="open"] .published-ambient[data-ready]{opacity:1}
+#library.published-chapter .published-film{z-index:1}
+#library.published-chapter .published-inscription{left:29%;top:38%;width:42%;height:37%;color:#e8c98a;text-shadow:0 1px 2px #4c240d;transition:opacity .28s ease}
+#library.published-chapter .published-inscription__name{top:12%;font-size:2.55cqw;letter-spacing:.055em}
+#library.published-chapter .published-inscription__title{top:31%;font-size:6.1cqw;color:#e8c98a;line-height:1.04}
+#library[data-book-state="open"] .published-inscription,#library[data-book-state="opening"] .published-inscription[data-moving]{opacity:0}
+#library.published-chapter .published-open-hit{inset:33.7% 26% 21.7%}
+#library.published-chapter .published-header{position:absolute;inset:0 0 auto;z-index:6}
+#library.published-chapter .published-footer{position:absolute;inset:auto 0 0;z-index:6;padding-inline:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#23170fa6)}
+#library.published-chapter #published-spread{position:absolute;inset:0;width:100%;height:100%;margin:0;max-height:none;aspect-ratio:auto;z-index:3;display:none}
+#library[data-book-state="open"] #published-spread{display:block}
+#library.published-chapter #published-spread canvas{position:absolute;inset:0;opacity:0}
+#library.published-chapter #published-spread[data-turning] canvas{opacity:1}
+#library.published-chapter .photo-pages{position:absolute;left:3.3333%;top:34.765625%;width:93.3333%;height:41.484375%;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;color:#77522c}
+#library.published-chapter #published-spread[data-turning] .photo-pages{visibility:hidden}
+#library.published-chapter .photo-leaf{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
+#library.published-chapter .photo-leaf img{display:block;width:85%;height:91%;object-fit:contain;filter:drop-shadow(0 2px 2px #39230d55)}
+#library.published-chapter .photo-frontmatter{position:absolute;inset:0;text-align:center;font-family:Georgia,serif;font-weight:bold}
+#library.published-chapter .photo-frontmatter span{position:absolute;left:0;right:0;font-size:3.5cqw;line-height:1;top:31%}
+#library.published-chapter .photo-frontmatter strong{position:absolute;left:0;right:0;font-size:4.65cqw;line-height:1.2;top:53%}
+#library.published-chapter .published-reading-actions{gap:7px}
+#library.published-chapter #published-book-title-link{font-size:clamp(16px,4.7cqw,22px)}
+@media(max-height:500px) and (orientation:landscape){
+ .stage[data-view="published"]{width:min(100vw,56.25svh)}
+ #library.published-chapter .published-header,#library.published-chapter .published-footer{padding:4px;gap:4px}
+ #library.published-chapter .published-header a,#library.published-chapter .published-footer button{font-size:12px;min-height:32px;padding:4px}
+}
+@media(prefers-reduced-motion:reduce){#library.published-chapter .published-inscription{transition:none}}
+/* Reveal the actual HTML content once the filmed pages are flat, before
+   the final frame changes to the loop. The interactive canvas stays inactive. */
+#library[data-book-state="opening"] #published-spread{display:block;opacity:0;pointer-events:none;transition:opacity .55s ease}
+#library[data-book-state="opening"][data-flat] #published-spread{opacity:1}
+#library[data-book-state="open"] #published-spread{opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){#library[data-book-state="opening"] #published-spread{transition:none}}
+
+/* V52: print on the moving cover and paper, not after the camera stops.
+   Registration transforms the original HTML surfaces in source coordinates. */
+#library.published-chapter .published-inscription{
+ left:0;top:0;width:48.3333%;height:44.21875%;transform-origin:0 0;
+ transition:none;opacity:1;color:#e8c98a
+}
+#library.published-chapter .published-inscription__name{top:22%;font-size:2.55cqw}
+#library.published-chapter .published-inscription__title{top:38%;font-size:6.1cqw}
+#library[data-book-state="opening"] .published-inscription[data-moving]{opacity:1}
+#library[data-book-state="open"] .published-inscription{opacity:0}
+#library[data-book-state="opening"] #published-spread{display:block;opacity:1;pointer-events:none;transition:none}
+#library[data-book-state="opening"] .photo-pages{position:absolute;inset:0;width:100%;height:100%;display:block}
+#library[data-book-state="opening"] .photo-leaf{position:absolute;left:0;top:0;width:46.666667%;height:41.484375%;transform-origin:0 0;overflow:hidden}
+
+/* Author edition: only the tracked Published Books front cover. */
+#library.published-chapter .published-author-cover{
+ border-radius:1.6% 3% 3% 1.6%;
+ background:radial-gradient(ellipse at 42% 32%,#592c2c 0%,#381619 53%,#240d12 100%);
+ box-shadow:inset 2px 0 5px #0e0508b0,inset -2px 0 4px #b58b4f55;
+ isolation:isolate;
+}
+#library .published-author-cover::before{
+ content:"";position:absolute;inset:3.3% 4.5%;border:1px solid #c9a66a;
+ box-shadow:inset 0 0 0 2px #35171b, inset 0 0 0 3px #a37c4877;
+ pointer-events:none;z-index:2;
+}
+#library .published-author-cover__portrait{
+ position:absolute;left:8%;top:16%;width:84%;height:62%;object-fit:cover;object-position:center top;
+ mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);
+ filter:brightness(.91) saturate(.86);z-index:0;
+}
+#library.published-chapter .published-author-cover .published-inscription__name{
+ top:7.5%;left:8%;right:8%;font-size:2.5cqw;letter-spacing:.045em;
+ color:#eed39a;z-index:1;
+}
+#library.published-chapter .published-author-cover .published-inscription__title{
+ top:auto;bottom:8%;left:7%;right:7%;font-size:5.7cqw;line-height:1.04;
+ color:#eed39a;text-shadow:0 1px 2px #120609;z-index:1;
+}

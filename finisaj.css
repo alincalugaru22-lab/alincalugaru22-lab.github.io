@@ -1,0 +1,91 @@
+/* V6 / finishing pass. Preserve the approved artwork and treat typography as part of each surface. */
+:root {--v6-ink:#2c2319;--v6-paper:#f6efe3;--v6-edge:#b49a70;--v6-ivory:#fff0d3;--v6-navy:#12243a}
+.stage {overflow:clip;box-shadow:0 12px 64px #08060465;}
+.scene-veil{position:absolute;inset:0;z-index:10;opacity:0;pointer-events:none;background:#231b16;}
+.stage[data-scene-transition] .scene-veil{pointer-events:auto;}
+.stage[data-scene-transition="cinema"] .scene-veil{background:#0b1524;}
+.stage[data-literary-transition] .literary-wash{pointer-events:auto}
+/* An opaque transition matte replaces the old overlapping dissolve. */
+.opening-film,.cover{transition:none}
+.stage:is([data-phase="opening"],[data-phase="reveal"],[data-phase="world"]) .cover{visibility:hidden}
+.stage[data-phase="world"] .whiteout{transition:opacity 850ms cubic-bezier(.18,.62,.27,1)}
+.spine h1{font-size:2.99cqw;letter-spacing:.045em}
+.spine .byline{font-size:1.93cqw;letter-spacing:.16em}
+.title{letter-spacing:.045em;line-height:1.06}
+.stage .invitation{font-size:3.26cqw;letter-spacing:.073em}
+.stage[data-phase="intro"] .invitation,.stage[data-phase="intro"] .invitation::before,.stage[data-phase="intro"] .handle-glow{animation-duration:3.6s}
+@keyframes fore-edge-words{0%,100%{transform:translate(-50%,-50%) rotate(90deg) scale(1);text-shadow:0 0 .11em #ffdfa2}50%{transform:translate(-50%,-50%) rotate(90deg) scale(1.025);text-shadow:0 0 .14em #fff7ce}}
+@keyframes fore-edge-halo{0%,100%{opacity:.55;transform:scaleX(1)}50%{opacity:.93;transform:scaleX(1.09)}}
+/* Projected garden lettering: keep air around the edges of every paper plane. */
+.step--library{--size:12.9cqw}
+.step--about{--size:7.85cqw}
+.step--contact{--size:7.55cqw}
+.lettering .line{-webkit-text-stroke:.13cqw #1d170fed}
+.lettering{filter:drop-shadow(.08cqw .15cqw .085cqw #312313b0)}
+.quote-plane--left{--type:2.86cqw}
+.quote-plane--right{--type:3.65cqw}
+.quote-lines{letter-spacing:-.02em;line-height:1.11;color:#4b321b}
+/* Controls share one visual language across garden, library, sheets and cinema. */
+.world-controls{gap:0;padding:.2rem max(.65rem,env(safe-area-inset-right)) max(.3rem,env(safe-area-inset-bottom)) max(.65rem,env(safe-area-inset-left));background:linear-gradient(transparent,#17120ddd 36%,#17120df5);}
+.world-controls a,.world-controls button{font:500 clamp(14px,3.8cqw,16px)/1.15 Georgia,serif;letter-spacing:.005em;border-radius:4px;min-height:44px;color:#ffefcf;}
+.world-controls a:focus-visible,.world-controls button:focus-visible{outline:2px solid #e8cc98;outline-offset:-3px}
+.world-controls a:hover,.world-controls button:hover{background:#f9ddad13}
+.world-controls button[aria-pressed=true]{text-decoration:none;color:#f1d197}
+.library-scene[data-layout="published"] .library-film{clip-path:none;mask-image:linear-gradient(#000 0 60.2%,transparent 60.68%)}
+.book-title{font-size:4.25cqw;line-height:1.04;letter-spacing:-.025em;animation-duration:4s;}
+.book-choice--published .book-title{--label-y:12.8%;font-size:4.22cqw}
+.book-title::after{animation-duration:4s;opacity:.65}
+@keyframes library-ink{0%,100%{color:var(--ink)}50%{color:color-mix(in srgb,var(--ink) 70%,var(--ink-lit))}}
+@keyframes library-cue{0%,100%{opacity:.56;transform:scaleX(.70)}50%{opacity:.84;transform:scaleX(.96)}}
+/* Book spread: same baseline, identical rule lengths, original cover within its own page. */
+.literary-page__title{font-size:clamp(16px,5.75cqw,34px);line-height:1.12;letter-spacing:-.018em;top:11.2%}
+.literary-page__title::after{width:24%;height:1px;margin:.24em auto 0;background:#896a46;transform:none;opacity:.88;}
+.literary-latitude-art img{inset:5% 2%;height:90%;width:96%;filter:drop-shadow(0 1px 2px #4e322951)}
+.literary-back{min-height:44px;padding:.3rem .9rem;background:#1f1b16e8;border:1px solid #ddc69b93;color:#fff0d3;font-size:clamp(14px,3.6cqw,16px);border-radius:4px;}
+.literary-back:focus-visible{outline-offset:2px}
+.literary-turn{perspective:250cqw}
+.literary-chapter[data-opening]{--turn-time:3500ms}
+@keyframes literary-hinge{0%,15%{transform:rotateY(0deg);animation-timing-function:cubic-bezier(.44,.02,.65,.82)}55%{transform:rotateY(-90deg);animation-timing-function:cubic-bezier(.22,.38,.28,1)}96%,100%{transform:rotateY(-180deg)}}
+@keyframes literary-occlusion{0%,91%{opacity:1}99%,100%{opacity:0}}
+@keyframes literary-titles-in{0%,89%{opacity:0}100%{opacity:1}}
+.literary-back-title{position:absolute;top:12.9%;left:0;right:0;text-align:center;color:#342114;font:700 clamp(16px,5.75cqw,34px)/1.12 Literary Edition,Georgia,serif;letter-spacing:-.018em;white-space:nowrap;}
+.literary-back-title::after{content:"";display:block;width:24%;height:1px;margin:.24em auto 0;background:#896a46;opacity:.88;}
+.literary-chapter[data-opening] .literary-back-title{animation:literary-back-title var(--turn-time) linear both}
+@keyframes literary-back-title{0%,89%{opacity:1}100%{opacity:0}}
+/* Editorial sheets are a calm reading surface, not a second unrelated UI. */
+.chapter:not(.library-chapter):not(.literary-chapter):not(.latitude-cinema){padding:clamp(.65rem,2.1svh,1.3rem) clamp(.6rem,2.9cqw,1.2rem);background:#19150fc7}
+.sheet{position:relative;background:var(--v6-paper);border:1px solid #bba475;border-radius:4px;box-shadow:0 12px 36px #0e09096b,inset 0 0 0 3px #f8f2e7;}
+.sheet__top{padding:.35rem clamp(.8rem,4.2cqw,1.2rem);min-height:58px;background:#f7f0e2;border-bottom:1px solid #c5b18c66;}
+.sheet__top .sheet__back{color:#523d29;font:600 .91rem/1.1 Georgia,serif;text-decoration:none;border:1px solid #bdaa8766;border-radius:3px;padding:.2rem .65rem;background:#fdf8ed85}
+.sheet__top .sheet__back:hover{background:#fffaf0;border-color:#a88b58}
+.sheet__scroll{scrollbar-color:#b09a73 #efe8da;scrollbar-width:thin;}
+.sheet__body{padding:clamp(1rem,5.25cqw,1.7rem);}
+.sheet h2{color:#223649;font-size:clamp(1.9rem,8.05cqw,2.8rem);line-height:1.09;letter-spacing:-.035em;margin:0 0 1.1rem;overflow-wrap:break-word;}
+.sheet h2::after{content:"";display:block;width:3.1rem;height:1px;margin:.54rem 0 0;background:#b49a70;}
+.sheet h3{line-height:1.22}
+.sheet p{font-size:1.02rem;line-height:1.62}
+.sheet :is(input,textarea,select){border-color:#b9a78b;border-radius:4px;box-shadow:inset 0 1px 3px #452c0e0b;}
+.sheet select{appearance:none;padding-right:2rem;background-image:linear-gradient(45deg,transparent 48%,#68563a 49%,#68563a 57%,transparent 58%),linear-gradient(135deg,transparent 48%,#68563a 49%,#68563a 57%,transparent 58%);background-position:calc(100% - 13px) 50%,calc(100% - 8px) 50%;background-size:6px 6px;background-repeat:no-repeat;}
+.sheet .catalogue-count{font-size:.875rem;}
+.book-list li:not([hidden]){padding:.82rem 0 .78rem;gap:.28rem;}
+.book-list a{font-size:1.08rem;line-height:1.28;text-decoration-thickness:1px;text-decoration-color:#8f795abe;text-underline-offset:.2em;}
+.book-list small{font-size:.875rem;line-height:1.35;color:#67583e;}
+.sheet__link{font-size:1rem;line-height:1.36;}
+.draft-actions button{min-height:44px;border-radius:4px;font-size:.9rem;}
+/* Cinema has a centered title, practical controls and no change to the actual film. */
+.latitude-cinema__header{display:grid;grid-template-columns:1fr auto 1fr;gap:.45rem;padding:.38rem .65rem;}
+.latitude-cinema__header .sheet__back{justify-self:start;padding:.25rem .65rem;}
+.latitude-cinema__header h2{grid-column:2;white-space:nowrap;font-size:clamp(16px,4.75cqw,25px);text-align:center;letter-spacing:.035em;}
+.latitude-cinema__footer{padding:.4rem .65rem;gap:.45rem;}
+.latitude-cinema__header a,.latitude-cinema__footer a,.latitude-cinema__footer button{font-size:clamp(14px,3.5cqw,16px);line-height:1.12;}
+.latitude-cinema__footer button[aria-pressed="true"]{background:#d6bb792d;color:#fff3d4;border-color:#e4c990;}
+.latitude-cinema__video::cue{font-weight:550;font-size:.92em;}
+@media (max-width:360px){.sheet__body{padding:.95rem}.book-filters fieldset{gap:.5rem}.latitude-cinema__footer{padding:.35rem .45rem}.latitude-cinema__footer a,.latitude-cinema__footer button{padding:.3rem .35rem;}}
+@media(prefers-reduced-motion:reduce){.scene-veil{display:none}.stage[data-phase="world"] .whiteout{transition:none}.book-title,.book-title::after{animation:none}.literary-back-title{animation:none}}
+/* The opening movie contains both registered inscriptions; no live lettering layer. */
+
+/* V43 — the visual print is now registered directly onto BOTH original films.
+   Keep the real HTML author name and title for semantic accessibility, without
+   rendering a duplicate overlay at the ambient/opening transition. */
+.cover .spine,.cover .title{clip-path:inset(100%);pointer-events:none!important}
+.cover .spine h1 span,.cover .spine .byline{pointer-events:none!important}

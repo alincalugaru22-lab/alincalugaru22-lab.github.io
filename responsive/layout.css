@@ -1,0 +1,67 @@
+/* Desktop scenery is independent of the original portrait films and tracking.
+   No media, paper coordinates or mobile rules are changed by this layer. */
+.v6-desktop-backdrop{display:none}
+@media(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5){
+ body.v6-responsive{overflow-x:hidden;background:#171711}
+ .v6-responsive>.stage,.v6-responsive>.site-overview{z-index:1}
+ .v6-desktop-backdrop{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;background:#171711;--frame-width:57.142857svh}
+ body[data-surround="entrance"] .v6-desktop-backdrop{background:url('/responsive/study-wide.webp') center/cover no-repeat}
+ body[data-surround="garden"] .v6-desktop-backdrop{--scenery:url('/responsive/garden-wide.webp')}
+ body[data-surround="library"] .v6-desktop-backdrop{--scenery:url('/responsive/library-wide.webp')}
+ body[data-surround="books"] .v6-desktop-backdrop{--scenery:url('/responsive/books-wide.webp');--frame-width:56.25svh}
+ body[data-surround="studio"] .v6-desktop-backdrop{--scenery:url('/responsive/studio-wide.webp');--frame-width:56.25svh}
+ body[data-surround="literary"] .v6-desktop-backdrop{--scenery:url('/responsive/literary-wide.webp')}
+ /* Render only the dry outer 32% of each plate. The generated center is
+    never displayed beside the original moving water or original books. */
+ body:is([data-surround="garden"],[data-surround="library"],[data-surround="books"],[data-surround="studio"],[data-surround="literary"]) .v6-desktop-backdrop::before,
+ body:is([data-surround="garden"],[data-surround="library"],[data-surround="books"],[data-surround="studio"],[data-surround="literary"]) .v6-desktop-backdrop::after{
+  content:"";position:absolute;top:0;bottom:0;width:calc((100vw - var(--frame-width))/2 + 20px);
+  background-image:var(--scenery);background-size:312.5% 100%;background-repeat:no-repeat;
+ }
+ .v6-desktop-backdrop::before{left:0;background-position:left center}
+ .v6-desktop-backdrop::after{right:0;background-position:right center}
+ body[data-surround="library"] .v6-desktop-backdrop::before,body[data-surround="library"] .v6-desktop-backdrop::after{background-size:312.5% 111%;background-position-y:bottom}
+ body[data-surround="books"] .v6-desktop-backdrop::before,body[data-surround="books"] .v6-desktop-backdrop::after{background-size:312.5% 107%;background-position-y:bottom}
+ body[data-surround="entrance"]>.stage{mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);box-shadow:none}
+ body:is([data-surround="garden"],[data-surround="library"],[data-surround="books"],[data-surround="studio"])>.stage{box-shadow:none}
+ /* Each original shot retains its full-height central frame. */
+ body[data-surround="garden"]>.stage,
+ body[data-surround="library"]>.stage,
+ body[data-surround="books"]>.stage,
+ body[data-surround="studio"]>.stage{mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)}
+ body[data-surround="literary"]>.stage{box-shadow:none;mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+ body.workshop-page>.workshop{width:100vw;height:100svh}
+ body.workshop-page .workshop-photo{object-fit:cover}
+ .v6-responsive .stage[data-view="workshop"]{width:100vw;height:100svh;mask-image:none;box-shadow:none}
+ .v6-responsive .workshop .workshop-photo{object-fit:cover}
+ .v6-responsive .workshop .workshop-nav{left:4vw;right:4vw}
+ .v6-responsive .workshop .workshop-caption{left:4vw;right:4vw;text-align:left;bottom:28px}
+ .v6-responsive .workshop .workshop-caption h2{font-size:42px}
+ .v6-responsive>.site-directory{position:fixed;top:max(18px,env(safe-area-inset-top));left:4vw;right:4vw;bottom:auto;transform:none;width:auto;z-index:8;display:flex;flex-direction:row;align-items:start;justify-content:space-between;gap:22px;font-size:clamp(18px,1.5vw,25px)}
+ .v6-responsive>.site-directory a{padding:10px 12px;min-width:160px}
+ .v6-responsive>.site-directory a::after{width:125px}
+ .v6-responsive .stage[data-view="reading"]{width:min(100vw,1120px);height:100svh}
+ .v6-responsive .stage[data-view="reading"] .sheet__body{max-width:1020px}
+ .v6-responsive #library-index .book-filters{grid-template-columns:1fr 1fr}
+ .v6-responsive #books-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 36px}
+ .v6-responsive #books-results .catalog-cover{flex-basis:132px}
+ .v6-responsive #books-results .catalog-actions a{font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+ .v6-responsive .stage[data-view="cinema"]{width:min(100vw,1180px);height:100svh}
+ /* The native dialog owns its static wings, so they remain visible in the
+    top layer. The original film and page-curl canvas share one 9:16 frame. */
+ .v6-responsive #individual-reader[open]{width:100vw;height:100svh;max-width:none;background:#493022;box-shadow:none}
+ .v6-responsive #individual-reader[open]::before,.v6-responsive #individual-reader[open]::after{content:"";display:block!important;position:absolute;z-index:-1;top:0;bottom:0;width:calc((100vw - 56.25svh)/2 + 20px);height:auto;inset-inline:auto;background-image:url('/responsive/books-wide.webp');background-size:312.5% 107%;background-repeat:no-repeat;mask-image:none;opacity:1;pointer-events:none}
+ .v6-responsive #individual-reader[open]::before{left:0;background-position:left bottom}
+ .v6-responsive #individual-reader[open]::after{right:0;background-position:right bottom}
+ .v6-responsive #individual-reader .ir-reading-area{inset:0;display:grid;place-items:start center}
+ .v6-responsive #individual-reader .ir-opening-scene,
+ .v6-responsive #individual-reader .ir-reading-area .physical-spread{width:56.25svh;height:100svh;aspect-ratio:9/16;max-height:none;position:relative;inset:auto;margin:0;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)}
+ .v6-responsive #individual-reader .ir-top{padding:18px 4vw;background:linear-gradient(#1712098f,transparent)}
+ .v6-responsive #individual-reader .ir-top h2{font-size:22px;max-width:65%}
+ .v6-responsive #individual-reader .ir-nav{left:50%;right:auto;transform:translateX(-50%);width:min(780px,90vw);padding:10px 14px 18px;background:linear-gradient(transparent,#261b13c9);border-radius:8px}
+ .v6-responsive #individual-reader .ir-options :is(button,a){font-size:14px;min-height:44px}
+ .v6-responsive #individual-reader .ir-count{font-size:16px}
+}
+@media(max-width:999px),(max-height:599px),(max-aspect-ratio:6/5){
+ .v6-desktop-backdrop{display:none!important}
+}

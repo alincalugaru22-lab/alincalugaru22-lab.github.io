@@ -1,3 +1,6 @@
 User-agent: *
 Allow: /
+
 Sitemap: https://alinalexcalugaru.com/sitemap.xml
+
+Sitemap: https://alinalexcalugaru.com/sitemap-images.xml

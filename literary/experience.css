@@ -1,0 +1,112 @@
+@font-face{
+  font-family:Literary Edition;src:url(/assets/fonts/923ca290bd6a.woff2) format("woff2");font-weight:700;font-display:swap
+}
+.literary-chapter{padding:0;overflow:hidden;background:#272019}
+.literary-scene{position:absolute;inset:0;isolation:isolate;container-type:inline-size}
+.literary-spread{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.literary-choices{position:absolute;inset:0;z-index:1}
+.literary-page{
+  position:absolute;top:28.9%;bottom:27.5%;display:block;border-radius:4px;
+  color:#342114;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:#d6b1884d
+}
+.literary-page--latitude{left:3.5%;right:50.6%}
+.literary-page--moki{left:50.5%;right:3.5%}
+.literary-page__title{
+  position:absolute;top:11.5%;left:0;right:0;margin:0;text-align:center;white-space:nowrap;
+  font:700 clamp(17px,6.05cqw,38px)/1.08 Literary Edition,Georgia,serif;
+  letter-spacing:-.02em;color:inherit
+}
+.literary-page__title::after{
+  content:"";display:block;width:28%;height:1px;margin:.23em auto 0;
+  background:#886140;transform:scaleX(.72);opacity:.7;transition:opacity 180ms,transform 180ms
+}
+.literary-page:hover .literary-page__title::after,.literary-page:focus-visible .literary-page__title::after{opacity:1;transform:scaleX(1)}
+.literary-page:focus-visible{outline:2px solid #49321e;outline-offset:-3px}
+.literary-back{
+ position:absolute;z-index:4;bottom:max(.5rem,env(safe-area-inset-bottom));left:max(.54rem,env(safe-area-inset-left));
+ display:grid;place-items:center;min-height:44px;padding:.2rem .85rem;
+ color:#fff1d2;background:#1e1a15e0;border:1px solid #e6d3ad79;border-radius:4px;
+ font:500 .9rem/1.1 Georgia,serif;text-decoration:none
+}
+.literary-back:focus-visible{outline:2px solid #fff0bf;outline-offset:3px}
+.literary-turn{display:none;pointer-events:none;position:absolute;inset:0;z-index:3;perspective:220cqw;perspective-origin:50% 50%}
+/* Only mask the part of the final spread that is not open yet. The table,
+   magnolia and right page remain the same shot throughout the turn. */
+.literary-desk,.literary-turn::after{
+ position:absolute;inset:0
+}
+.literary-desk{
+ clip-path:polygon(0 26.6%,50% 26.6%,50% 75.4%,0 75.4%);
+ mask-image:linear-gradient(transparent 26.6%,#000 27.9%,#000 74.6%,transparent 75.4%);
+}
+.literary-desk::before,.literary-desk::after{
+ content:"";position:absolute;width:100%;height:100%;
+ background:url(/literary/spread.webp) 0 0/100% 100% no-repeat
+}
+/* Sample the real tabletop at its original scale, never a stretched patch. */
+.literary-desk::before{left:0;top:-47.8%}
+.literary-desk::after{
+ left:-50%;top:48.6%;
+ mask-image:linear-gradient(transparent,#000 3.4%,#000 28%)
+}
+.literary-turn::after{
+ content:"";background:linear-gradient(90deg,transparent 47.5%,#38220f56 50%,transparent 71%);
+ clip-path:inset(28.3% 3.2% 26.4% 49.6%)
+}
+.literary-wash{position:absolute;inset:0;z-index:6;background:#211913;opacity:0;pointer-events:none}
+.literary-jacket{
+ display:block;position:absolute;z-index:1;top:27.9%;left:50%;width:48.2%;height:46.5%;
+ transform-origin:0 50%;
+}
+.literary-jacket__face{
+ position:absolute;inset:0;display:grid;place-items:center
+}
+.literary-jacket__front{
+ background:#182640 url(/literary/cover.webp) center/100% 100% no-repeat;color:#fff0ca;
+ border-radius:2px 6px 6px 2px;
+ box-shadow:inset 4px 0 7px #0809158f,2px 3px 4px #0e090b70
+}
+.literary-jacket__front span{
+ position:absolute;bottom:15%;text-align:center;
+ font:700 6cqw/1.02 Literary Edition,Georgia,serif
+}
+.literary-jacket__back{
+ visibility:hidden;opacity:0;transform:scaleX(-1);
+ background:#e2c99a url(/literary/spread.webp) 3.475% 52.15%/207.469% 215.054% no-repeat;
+ clip-path:polygon(2% 4%,15% 2%,65% 0,87% 1%,100% 4%,100% 96%,88% 98%,78% 96.6%,0 97.6%);
+}
+.literary-chapter[data-opening]{--turn-time:3380ms}
+.literary-chapter[data-opening] .literary-turn{display:block}
+.literary-chapter[data-opening] .literary-desk{animation:literary-occlusion var(--turn-time) linear both}
+.literary-chapter[data-opening] .literary-turn::after{animation:literary-contact-shadow var(--turn-time) ease-out both}
+.literary-chapter[data-opening] .literary-jacket{animation:literary-hinge var(--turn-time) both}
+.literary-chapter[data-opening] .literary-jacket__front{animation:literary-front var(--turn-time) step-end both}
+.literary-chapter[data-opening] .literary-jacket__back{animation:literary-back-face var(--turn-time) step-end both}
+.literary-chapter[data-opening] .literary-choices{animation:literary-titles-in var(--turn-time) ease-out both}
+@keyframes literary-occlusion{0%,90%{opacity:1}98%,100%{opacity:0}}
+@keyframes literary-contact-shadow{0%,18%{opacity:.9}63%{opacity:.15}83%,100%{opacity:0}}
+@keyframes literary-hinge{
+ 0%,20%{transform:rotateY(0deg);animation-timing-function:cubic-bezier(.60,0,.72,.72)}
+ 55%{transform:rotateY(-90deg);animation-timing-function:cubic-bezier(.31,.31,.32,1)}
+ 95%,100%{transform:rotateY(-180deg)}
+}
+/* Toggle the physical faces at the edge-on keyframe rather than allowing
+   mobile implementations to paint the mirror image of the front. */
+@keyframes literary-front{0%{visibility:visible;opacity:1}55%,100%{visibility:hidden;opacity:0}}
+@keyframes literary-back-face{0%{visibility:hidden;opacity:0}55%,100%{visibility:visible;opacity:1}}
+@keyframes literary-titles-in{0%,90%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ .literary-chapter[data-opening] .literary-turn{display:none}
+ .literary-chapter[data-opening] .literary-choices,.literary-page__title::after{animation:none;transition:none}
+}
+
+/* Preserve the real cover file and the book's existing parchment and geometry. */
+.literary-latitude-art{position:absolute;left:3.85%;right:50.5%;top:38.2%;bottom:28.8%;display:grid;place-items:center;pointer-events:none;isolation:isolate}
+.literary-latitude-art::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/literary/spread.webp) 7.08% 33.9%/219.06% 1492% no-repeat;mask-image:linear-gradient(to right,transparent,#000 2.8%,#000 97.2%,transparent),linear-gradient(to bottom,transparent,#000 2.4%,#000 97.6%,transparent);mask-composite:intersect}
+.literary-latitude-art img{position:absolute;inset:2%;height:96%;width:96%;max-height:100%;max-width:100%;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px #4e32296b)}
+.literary-jacket__back .literary-latitude-art{left:4.25%;right:1.04%;top:22.15%;bottom:6.88%}
+
+/* Original Moki & Pip hardcover front, extracted from the author's supplied PDF. */
+.literary-moki-art{position:absolute;left:50.5%;right:3.85%;top:38.2%;bottom:28.8%;display:grid;place-items:center;pointer-events:none;isolation:isolate}
+.literary-moki-art::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/literary/spread.webp) 92.92% 33.9%/219.06% 1492% no-repeat;mask-image:linear-gradient(to right,transparent,#000 2.8%,#000 97.2%,transparent),linear-gradient(to bottom,transparent,#000 2.4%,#000 97.6%,transparent);mask-composite:intersect}
+.literary-moki-art img{position:absolute;inset:5%;height:90%;width:90%;max-height:100%;max-width:100%;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px #4e32296b)}

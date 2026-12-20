@@ -1,0 +1,59 @@
+@font-face{font-family:LetterSignature;src:url('/assets/fonts/46b804a269b9.woff2') format('woff2');font-display:swap}
+#contact{color-scheme:light;--ink:#17283a;--muted:#534333;--paper:#f8ecd5;--line:#8f806b}
+#contact *{box-sizing:border-box;animation:none!important;transition:none!important}
+#contact .aac-contact{min-height:100%;margin:0 auto;background:#392519;color:var(--ink);font:1rem/1.6 Georgia,serif;position:relative;isolation:isolate;padding-bottom:24px}
+#contact button,#contact input,#contact textarea{font:inherit}
+#contact :is(button,a,input,textarea){touch-action:manipulation}
+#contact a{color:inherit;text-underline-offset:4px}
+#contact button{cursor:pointer}
+#contact [hidden]{display:none!important}
+#contact .study{position:relative;width:100%;aspect-ratio:2/1;container-type:inline-size;overflow:hidden}
+#contact .study-art{position:absolute;inset:0;background:url('/contact/study-magnolia.webp') center/100% 100% no-repeat}
+#contact .paper-thanks{position:absolute;left:36%;top:23%;width:36%;margin:0;text-align:center;color:#182538;font:italic 600 clamp(13px,3.2cqw,30px)/1.16 Georgia,serif;transform:rotate(3deg)}
+#contact .paper-thanks span{display:block;font-size:.7em;margin-top:.7em;font-weight:400}
+#contact .brand{position:absolute;top:10px;left:14px;color:#f3d48b;font-size:clamp(10px,1.8cqw,15px);letter-spacing:.18em;text-shadow:0 1px 3px #20150c}
+#contact .study .contact-back{position:absolute;top:6px;right:14px;min-height:44px;display:grid;align-content:center;justify-items:center;color:#f3d48b;background:none;border:0;text-decoration:none;font-size:clamp(14px,2.4cqw,20px);padding:0 4px;text-shadow:0 1px 3px #20150c}
+#contact .contact-back::after,#contact .send:not(.copy-letter)::after{content:"";display:block;width:100%;height:16px;background:url('/entrance/ornament.svg') center/contain no-repeat}
+#contact .letter{position:relative;width:calc(100% - 12px);max-width:780px;margin:-7% auto 0;padding:clamp(110px,22vw,174px) 10% clamp(135px,23vw,190px);background:url('/contact/papyrus-magnolia.webp') center/100% 100% no-repeat;z-index:1;min-width:0}
+#contact .letter-inner{max-width:570px;margin:auto}
+#contact header{text-align:center;margin:0 0 24px}
+#contact #contact-title{font:italic 600 clamp(1.9rem,5vw,3rem)/1.12 Georgia,serif;letter-spacing:-.03em;margin:0 0 24px}
+#contact .salutation{font-size:clamp(1.2rem,3vw,1.6rem);font-style:italic;text-align:left;margin:0 0 8px}
+#contact .intro{font-size:clamp(1rem,2.5vw,1.22rem);font-style:italic;line-height:1.55;margin:0;color:var(--ink)}
+#contact .fields{display:grid;gap:20px}
+#contact .field{display:grid;gap:4px;min-width:0}
+#contact label{font-size:1rem;font-weight:600;letter-spacing:0}
+#contact input:not([type=checkbox]),#contact textarea{width:100%;min-width:0;color:var(--ink);border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:9px 2px;font-size:16px;min-height:44px;scroll-margin-block:28px;box-shadow:none}
+#contact textarea{resize:vertical;min-height:150px;max-height:400px}
+#contact input::placeholder,#contact textarea::placeholder{color:#65584d;opacity:1;font-style:italic}
+#contact :focus-visible{outline:2px solid #386079;outline-offset:3px}
+#contact [aria-invalid=true]{border-bottom-color:#9c3025!important}
+#contact .privacy{font-size:.875rem;line-height:1.5;color:var(--muted);margin:18px 0}
+#contact .letter-signature{font:400 clamp(2.2rem,6vw,3.3rem)/1.15 LetterSignature,cursive;text-align:right;margin:24px 0;color:#14243b;white-space:normal}
+#contact .send{display:grid;justify-items:center;align-content:center;border:0;background:none;color:#785019;min-height:48px;width:100%;padding:6px 0;font:italic 600 clamp(1.4rem,4vw,2rem)/1.25 Georgia,serif;letter-spacing:0;text-shadow:0 1px #fff5dc}
+#contact .send:hover{color:#4d300c}
+#contact .email-note{font-size:.875rem;text-align:center;margin:6px 0;color:var(--muted)}
+#contact .copy-letter{font-size:1rem;color:var(--ink);font-weight:400;text-decoration:underline;text-underline-offset:4px;margin:0}
+#contact .status{color:#943b31;font-size:1rem;margin:10px 0;overflow-wrap:anywhere}
+#contact .status:empty{display:none}
+#contact .trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#contact footer{text-align:center;margin-top:24px;padding-top:18px;border-top:1px solid #9a856c55;color:var(--muted)}
+#contact footer .signature{display:none}
+#contact .direct{font-size:.875rem;margin:0}
+#contact .emails{display:grid;justify-items:center}
+#contact .emails a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere;font-size:.875rem}
+#contact nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}
+#contact nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;font-size:.875rem}
+#contact .social small{display:none}
+#contact .demo{display:none}
+#contact dialog{width:min(90%,420px);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:24px}
+#contact dialog::backdrop{background:#17202a99}
+.stage[data-view="contact"]{width:min(100vw,960px);height:100svh;aspect-ratio:auto;background:#392519}
+.stage[data-phase="world"][data-view="contact"] #contact:target{padding:0;background:#392519;display:block;overflow:auto;overscroll-behavior:contain;scroll-padding-bottom:30px}
+@media(min-width:730px){#contact .letter{padding-left:12%;padding-right:12%}}
+@media(max-width:360px){#contact .letter{padding-left:10%;padding-right:10%;padding-top:100px}#contact #contact-title{font-size:1.7rem}#contact .brand{left:10px;letter-spacing:.12em}}
+/* Stretch only the blank paper; keep the feather, roll, bow and seal outside the text. */
+#contact .letter{background:none;border-style:solid;border-color:transparent;border-width:140px 26px 190px;border-image-source:url('/contact/papyrus-magnolia.webp');border-image-slice:300 110 310 110 fill;border-image-repeat:stretch;padding:0 6%;margin-top:-2%;width:calc(100% - 12px)}
+@media(min-width:730px){#contact .letter{border-width:175px 42px 220px;padding:0 5%}}
+@media(max-width:360px){#contact .letter{border-width:125px 24px 175px;padding:0 5%}}
+#contact .letter{background-color:#f6e5c4;background-clip:padding-box}

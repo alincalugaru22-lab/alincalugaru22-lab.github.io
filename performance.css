@@ -1,0 +1,59 @@
+/* V6: responsive utility chapters, intentional motion, keyboard navigation. */
+.skip-intro{position:absolute;z-index:5;left:max(.65rem,env(safe-area-inset-left));bottom:max(.65rem,env(safe-area-inset-bottom));display:grid;place-items:center;min-height:44px;padding:.3rem .65rem;font:500 .9rem/1.1 Georgia,serif;text-decoration:none;background:#1b100ce6;color:#ffefcf;border:1px solid #e8cc8b88;border-radius:4px;cursor:pointer;touch-action:manipulation;}
+.skip-intro[hidden]{display:none}
+.skip-intro:focus-visible,.sheet__scroll:focus-visible{outline:2px solid #b8975a;outline-offset:-3px}
+.stage[data-phase="opening"] .skip-intro,.stage[data-phase="loading"] .skip-intro{z-index:11}
+/* Keep the 9:16 art composition unchanged. Reading/cinema are functional surfaces:
+   on a wide screen they use available horizontal space instead of tiny mobile text. */
+@media (min-width:650px) and (orientation:landscape){
+ .stage:is([data-view="reading"],[data-view="cinema"]){width:min(100vw,760px);height:min(100svh,960px);aspect-ratio:auto;}
+ .stage[data-view="reading"] .chapter:target{padding:clamp(.65rem,2svh,1.3rem) clamp(.7rem,2vw,1.5rem);}
+ .stage[data-view="reading"] .sheet__body{max-width:680px;margin-inline:auto;width:100%;padding:clamp(1rem,3vw,2rem);}
+ .stage[data-view="reading"] .sheet h2{font-size:clamp(2rem,4.2vw,3rem)}
+ .stage[data-view="reading"] .book-filters{grid-template-columns:1fr 1.25fr;align-items:end;}
+ .stage[data-view="cinema"] .latitude-cinema__header h2{font-size:clamp(18px,3vw,26px)}
+ .stage[data-view="cinema"] .latitude-cinema__footer{grid-template-columns:auto auto;justify-content:center;}
+}
+@media (max-width:360px){
+ .latitude-cinema__header{grid-template-columns:auto minmax(0,1fr) auto;gap:.22rem;padding:.24rem .4rem;}
+ .latitude-cinema__header h2{font-size:clamp(14px,4.75cqw,20px);white-space:normal;overflow-wrap:normal;}
+ .latitude-cinema__header .sheet__back{padding:.25rem .4rem;}
+ .world-controls a,.world-controls button{font-size:clamp(12px,3.8cqw,14px);}
+}
+@media (orientation:landscape) and (max-height:489px){
+ .stage[data-view="scene"] .world-controls{padding-inline:0;}
+ .stage[data-view="scene"] .world-controls a,.stage[data-view="scene"] .world-controls button{font-size:12px;min-width:0;padding-inline:.1rem;}
+ .stage[data-view="scene"] .literary-back{font-size:12px;padding-inline:.35rem;}
+ .stage[data-view="entrance"] .skip-intro{font-size:12px;left:.25rem;padding-inline:.35rem;}
+ .stage[data-view="entrance"] .control{right:.25rem;}
+}
+/* An actual physical spine follows the rotating front, not the flat image. */
+.literary-jacket::after{content:"";position:absolute;z-index:2;inset:1% auto 1% 0;width:.9cqw;background:linear-gradient(90deg,#40382c,#c3a16f 42%,#9f8053 72%,#2c251d);box-shadow:1px 0 2px #1c160b75;transform:translateX(-22%);opacity:.7;pointer-events:none;}
+.literary-chapter[data-opening] .literary-jacket::after{animation:hinge-edge var(--turn-time) linear both;}
+@keyframes hinge-edge{0%,25%{opacity:.68}50%,59%{opacity:1}86%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage *, .stage *::before,.stage *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;}}
+@media(forced-colors:active){.skip-intro{background:ButtonFace;color:ButtonText;border-color:ButtonText}.lettering .line{color:LinkText!important;-webkit-text-fill-color:LinkText!important;-webkit-text-stroke:0!important;filter:none!important;}.quote-lines{color:CanvasText;}.book-title{color:LinkText;}.stage :focus-visible{outline:2px solid Highlight!important;}}
+/* Native captions and player controls belong to the actual portrait film,
+   not the desktop letterbox surrounding it. */
+.latitude-cinema__screen{container-type:size;}
+@supports (width:1cqh){
+ .latitude-cinema__video{width:min(100%,56.25cqh);height:min(100%,177.7778cqw);aspect-ratio:9/16;max-width:100%;max-height:100%;}
+ .latitude-cinema__video::cue{font-size:clamp(14px,2.65cqh,24px);}
+}
+
+/* Direct access to the author pages beside the opening scene. */
+.site-directory{position:fixed;left:20px;bottom:18px;z-index:6;display:flex;flex-direction:column;gap:8px;font:400 1rem/1.35 Georgia,serif}.site-directory a{color:#e5cb90;text-decoration:none;text-underline-offset:4px}.site-directory a:hover{text-decoration:underline}.site-directory a:focus-visible{outline:2px solid #e5cb90;outline-offset:4px}body:has(.stage:not([data-phase="intro"])) .site-directory{display:none}@media(max-width:850px){.site-directory{left:10px;right:10px;top:10px;bottom:auto;flex-direction:row;justify-content:center;gap:16px;padding:8px;background:#1b100cd9;font-size:14px}}
+
+body{grid-template-rows:minmax(100svh,auto) auto}.site-overview{width:min(1120px,100%);padding:4rem clamp(1.2rem,4vw,3rem);background:#0f1b33;color:#f6f1e7;font:400 1.0625rem/1.7 Georgia,serif}.site-overview h2{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:.3em 0 .7em}.site-overview>p{max-width:76ch}.overview-kicker{color:#d8bc82;letter-spacing:.15em;font-size:.875rem}.site-overview a{color:inherit;text-underline-offset:.2em}.overview-books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;margin:2.5rem 0}.overview-books img{display:block;width:100%;height:auto;aspect-ratio:669/1008;object-fit:contain}.overview-books h3{font-size:1.3rem;line-height:1.3}.overview-books p{font-size:1rem}.overview-links{display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;font-size:1rem}body:has(.stage:not([data-phase="intro"])) .site-overview{display:none}@media(max-width:650px){.overview-books{grid-template-columns:1fr}.overview-books img{width:min(65%,240px);margin:auto}.site-overview{padding-top:2rem}}
+
+/* Approved option 08: real text, transparent surfaces and fine gold flourishes. */
+.site-directory{left:50%;right:auto;top:max(12px,env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);width:min(94vw,490px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:0;background:none;font:400 clamp(1rem,2.6vw,1.35rem)/1.2 Georgia,serif;text-align:center}
+.site-directory a,.skip-intro{color:#f3d48b;text-decoration:none;background:none;border:0;border-radius:0;text-shadow:0 1px 2px #1a1008,0 2px 6px #100a05,0 0 3px #20150c;min-height:44px;padding:4px 2px;display:grid;align-content:center;justify-items:center;gap:2px}
+.site-directory a::after,.skip-intro::after{content:"";display:block;width:min(100%,160px);height:16px;background:url('/entrance/ornament.svg') center/contain no-repeat;filter:drop-shadow(0 1px 1px #20150c)}
+.site-directory a:hover,.skip-intro:hover{color:#fff0c1;text-decoration:none}
+.skip-intro{padding:5px 8px;min-width:110px;font:400 clamp(1rem,3.8cqw,1.25rem)/1.2 Georgia,serif}
+.site-directory a:focus-visible,.skip-intro:focus-visible{outline:2px solid #f3d48b;outline-offset:3px}
+@media(max-width:360px){.site-directory{font-size:.875rem;gap:6px 10px}.site-directory a::after{height:12px}}
+.site-directory{position:absolute}
+.site-overview{box-sizing:border-box;max-width:100%}
+.stage{max-width:100%}
