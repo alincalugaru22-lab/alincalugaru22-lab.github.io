@@ -12,7 +12,7 @@
  function apply(){
   scheduled=false;
   const market=selected==='auto'?autoMarket:selected;
-  document.querySelectorAll('a[href*="amazon."],a[href*="amzn.eu"]').forEach(a=>{
+  document.querySelectorAll('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])').forEach(a=>{
    const href=a.getAttribute('href');let saved=original.get(a);
    if(!saved || href!==saved.last){saved={url:href,label:a.textContent,last:href};original.set(a,saved);}
    let next=saved.url,label=saved.label;
@@ -47,7 +47,7 @@
  if(catalogue)catalogue.append(selector());
  const options=document.querySelector('#individual-reader .ir-options');
  if(options)options.append(selector());
- if(!document.querySelector('#book')&&document.querySelector('a[href*="amazon."],a[href*="amzn.eu"]'))document.querySelector('main')?.prepend(selector());
+ if(!document.querySelector('#book')&&document.querySelector('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])'))document.querySelector('main')?.prepend(selector());
  const observer=new MutationObserver(()=>{if(!scheduled){scheduled=true;queueMicrotask(apply);}});
  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['href']});
  apply();
