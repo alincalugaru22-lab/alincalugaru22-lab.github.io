@@ -54,3 +54,9 @@
 
 
 #about .author-backbar{background:#0f1b2af5;border-color:#b8975a44}#about .author-backbar .sheet__back{color:#ead7af!important;text-shadow:none}
+
+/* Isolate the profile hero from the shared editorial header layout. */
+.author-profile .hero{display:block;padding:0;border:0}
+.author-profile .hero-inner{width:100%;min-width:0}
+.author-profile .portrait{max-width:none}
+.author-profile .profile-name{color:inherit}
