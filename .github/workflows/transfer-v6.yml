@@ -1,0 +1,26 @@
+name: Transfer original V6 trailer
+on:
+  push:
+    branches: [v6-trailer-transfer-2026-12-20]
+permissions:
+  contents: write
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and store original trailer
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import pathlib,hashlib,base64,json,urllib.request,os
+          data=b''.join(p.read_bytes() for p in sorted(pathlib.Path('transfer').glob('part-*')))
+          assert len(data)==13017603
+          assert hashlib.sha256(data).hexdigest()=='b8d08996c2e3a31b9b12785874d1596e83d3de695b2f8edc10968ec4c526d359'
+          request=urllib.request.Request('https://api.github.com/repos/alincalugaru22-lab/alincalugaru22-lab.github.io/git/blobs',data=json.dumps({'content':base64.b64encode(data).decode(),'encoding':'base64'}).encode(),headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json','Content-Type':'application/json'},method='POST')
+          with urllib.request.urlopen(request) as response:
+              result=json.load(response)
+          assert result['sha']=='31c1e9ae94888169c24f97c68d39715b1b22ec5e'
+          print('ORIGINAL_TRAILER_VERIFIED '+result['sha'])
+          PY
