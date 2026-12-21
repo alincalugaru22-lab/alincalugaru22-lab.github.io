@@ -2,7 +2,7 @@
  'use strict';
  const section=document.getElementById('latitude-atlas'), frame=document.getElementById('latitude-atlas-frame'), loading=document.getElementById('latitude-atlas-loading'), intro=document.getElementById('latitude-atlas-intro'), cta=document.getElementById('latitude-explore-link'), trailer=document.getElementById('latitude-trailer');
  if(!section||!frame||!loading||!intro)return;
- const books=new Set(['nodia','vareth','eradyn','zirat','latitude-91-inside-or-outside','kryvan','thareon','herythan','karveth']);
+ const books=new Set(['nodia','vareth','eradyn','zirat','latitude-91-inside-or-outside','kryvan','thareon','herythan','karveth','atherion','elyndar']);
  const route='#latitude-atlas';let loaded=false,requested=false,readerBusy=false,readerFromAtlas=false,childTrigger=false;
  const active=()=>location.hash===route&&!section.inert;
  const send=(type,extra={})=>{if(loaded)frame.contentWindow?.postMessage({type,...extra},location.origin)};

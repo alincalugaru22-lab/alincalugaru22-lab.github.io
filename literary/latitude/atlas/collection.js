@@ -1,6 +1,6 @@
 (() => {
  const details=document.querySelector('#full-collection');if(!details)return;
- fetch('./collection.json').then(r=>{if(!r.ok)throw Error('Collection unavailable');return r.json()}).then(data=>{
+ fetch('./collection.json?v=20261221').then(r=>{if(!r.ok)throw Error('Collection unavailable');return r.json()}).then(data=>{
   const list=details.querySelector('ol');
   for(const book of data.books){
    const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.className=book.published?'released':'unpublished';

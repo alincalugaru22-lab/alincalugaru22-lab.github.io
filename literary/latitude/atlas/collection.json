@@ -2,7 +2,7 @@
   "volumeCount": 50,
   "continentCount": 49,
   "introductoryVolumes": 1,
-  "publishedCount": 9,
+  "publishedCount": 11,
   "terraOrderConfirmed": true,
   "books": [
     {
@@ -83,7 +83,7 @@
       "title": "Atherion",
       "world": "Vaelora",
       "slug": "atherion",
-      "published": false
+      "published": true
     },
     {
       "slot": 11,
@@ -91,7 +91,7 @@
       "title": "Elyndar",
       "world": "Vaelora",
       "slug": "elyndar",
-      "published": false
+      "published": true
     },
     {
       "slot": 12,

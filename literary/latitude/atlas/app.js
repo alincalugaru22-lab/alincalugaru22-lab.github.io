@@ -24,6 +24,8 @@ const worlds=[
  cycle('Zerythra',37,['Zarvon','Orthal','Ryndor','Ylvaris','Nerath','Tyravel','Halvoryn'])
 ];
 worlds[2].items[0]=publishedHardcover('Karveth','karveth',9,'B0HWFFTHRR');
+worlds[2].items[1]=publishedHardcover('Atherion','atherion',10,'B0HX4BHV63');
+worlds[2].items[2]=publishedHardcover('Elyndar','elyndar',11,'B0HX3LHQM2');
 const terraBearing=[6.03,1.05,5.75,3.31,2.13,.53,1.57];
 const bearing=(world,j)=>world===0?terraBearing[j]:(j+.5)*STEP;
 function facing(world,angle){let n=0,v=Infinity;for(let j=0;j<7;j++){const d=Math.abs(Math.atan2(Math.sin(angle-bearing(world,j)),Math.cos(angle-bearing(world,j))));if(d<v){v=d;n=j}}return n}
