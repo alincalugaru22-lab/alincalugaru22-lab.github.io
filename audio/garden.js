@@ -14,7 +14,7 @@
   const inGarden = () => stage.dataset.phase === 'world';
   const trailer = document.getElementById('latitude-trailer');
   const trailerAudible = () => trailer && !trailer.paused && !trailer.ended && !trailer.muted && trailer.volume > 0;
-  const wanted = () => activated && enabled && inGarden() && !document.hidden && !trailerAudible();
+  const wanted = () => activated && enabled && inGarden() && !document.hidden && !document.getElementById("bnd-book-trailer")?.open && !trailerAudible();
   const audible = () => wanted() && !audio.paused;
   function label() {
     for (const control of [button, document.getElementById('library-sound')]) {
@@ -82,6 +82,8 @@
   if (trailer) for (const event of ['play', 'pause', 'ended', 'volumechange']) trailer.addEventListener(event, sync);
   window.addEventListener('reader-open', sync);
   window.addEventListener('reader-close', sync);
+  window.addEventListener('bnd:book-trailer-open', sync);
+  window.addEventListener('bnd:book-trailer-close', sync);
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pagehide', () => { ++ticket; cancelAnimationFrame(frame); audio.pause(); });
   audio.addEventListener('pause', label);

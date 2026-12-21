@@ -215,7 +215,7 @@
   // individual jacket registered directly onto its moving front surface.
   setTimeout(()=>{if(id!==gen||!root.open||mode!=='opening')return;video.play().catch(()=>finish());timer=setTimeout(()=>{if(!video.hasAttribute('data-ready'))finish()},3200)},120)
  }
- window.openPhysicalReader=open;
+ let trailerOpening=false;window.openPhysicalReader=async(slug,trigger)=>{if(root.open||trailerOpening)return;trailerOpening=true;try{if(!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug))await open(slug,trigger)}finally{trailerOpening=false}};
  window.addEventListener('v6:language-ready',()=>{if(root.open&&!engine.busy)engine.refresh()});
  let handledCloses=0;
  function cleanUp(){const url=new URL(location.href);if(url.searchParams.has('read')){url.searchParams.delete('read');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}++gen;clearTimeout(timer);engine.reset();video.pause();syncAmbient();root.querySelectorAll('.paper-transition-snapshot').forEach(el=>el.remove());light.removeAttribute('data-on');window.dispatchEvent(new Event('reader-close'));lastFocus?.focus?.({preventScroll:true})}
@@ -234,7 +234,7 @@
  window.addEventListener('hashchange',cancelOnNavigation);
  window.addEventListener('popstate',cancelOnNavigation);
  const requestedBook=new URLSearchParams(location.search).get('read');
- if(requestedBook)data.then(list=>{if(list.some(b=>b.slug===requestedBook))open(requestedBook,null)});
+ if(requestedBook)data.then(list=>{if(list.some(b=>b.slug===requestedBook))window.openPhysicalReader(requestedBook,null)});
  window.addEventListener('pagehide',()=>{video.pause();ambient.pause()});
  document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const link=e.target.closest('#published-book-title-link,#books-results a[data-reader-slug],#about a[href*="/books/"]');if(!link||root.open||e.defaultPrevented)return;const slug=link.dataset.readerSlug||new URL(link.href).pathname.split('/').filter(Boolean).pop();if(!slug)return;e.preventDefault();e.stopPropagation();open(slug,link)});
 })();
