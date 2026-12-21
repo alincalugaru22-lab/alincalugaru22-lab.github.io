@@ -6,7 +6,14 @@
  try{const x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))for(const slug of x)if(Object.hasOwn(titles,slug))seen.add(slug)}catch{}
  const markSeen=slug=>{seen.add(slug);try{localStorage.setItem(key,JSON.stringify([...seen]))}catch{}};
  let dialog,video,cover,title,status,skip,currentSlug=null,active=null;
- const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+ let preparedChapter=null;
+ function getChapter(slug){return fetch('/published/chapters/'+slug+'.json').then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()})}
+ function prepareReader(slug){
+   const reader=document.getElementById('individual-reader');
+   if(reader)window.BNDAssets?.hydrate(reader);
+   const promise=getChapter(slug);promise.catch(()=>{});preparedChapter={slug,promise};
+   const img=new Image();img.src='/published/covers/'+slug+'.webp';img.decode?.().catch(()=>{});
+ }
  function createDialog(){
    if(dialog)return;
    dialog=document.createElement('dialog');dialog.id='bnd-book-trailer';dialog.setAttribute('aria-labelledby','bnd-trailer-title');
@@ -22,16 +29,29 @@
    document.addEventListener('visibilitychange',()=>{if(active&&document.hidden)video.pause();else if(active&&!active.finishing)video.play().catch(()=>finish('error'))});
    window.addEventListener('pagehide',()=>{if(active)video.pause()});
  }
- async function finish(reason){
-   if(!active||active.finishing)return;
-   const a=active;a.finishing=true;clearTimeout(a.loadTimer);video.pause();
-   if(reason==='ended'&&!reduce.matches){status.textContent='';dialog.classList.add('is-ending');await sleep(330)}
-   if(reason!=='navigation'){dialog.classList.add('is-leaving');if(!reduce.matches)await sleep(reason==='ended'?250:100)}
-   if(reason==='ended'||reason==='skip')markSeen(a.slug);
-   dialog.close();dialog.classList.remove('is-ending','is-leaving');video.removeAttribute('src');video.removeAttribute('poster');video.load();cover.removeAttribute('src');
-   active=null;window.dispatchEvent(new Event('bnd:book-trailer-close'));
+ function releaseTrailer(a){
+   if(active!==a)return;
+   clearTimeout(a.loadTimer);clearTimeout(a.handoffTimer);
+   // Reader is already a modal when this is called during a handoff, so
+   // no frame of the underlying library (or a black screen) is exposed.
+   dialog.close();dialog.classList.remove('is-ending','is-leaving');
+   video.removeAttribute('src');video.removeAttribute('poster');video.load();cover.removeAttribute('src');
+   active=null;preparedChapter=null;
+   window.dispatchEvent(new Event('bnd:book-trailer-close'));
    if(a.replay)a.trigger?.focus?.({preventScroll:true});
-   a.resolve(reason!=='navigation');
+ }
+ function finish(reason){
+   if(!active)return;
+   const a=active;
+   if(a.finishing){if(reason==='navigation')releaseTrailer(a);return}
+   a.finishing=true;clearTimeout(a.loadTimer);video.pause();status.textContent='';
+   if(reason==='ended'||reason==='skip')markSeen(a.slug);
+   if(reason==='navigation'||a.replay){releaseTrailer(a);a.resolve(reason!=='navigation');return}
+   // Retain the final frame until the original reader is ready behind it.
+   // There is no artificial end-of-film pause or fade-to-black.
+   if(reason==='error')dialog.classList.add('is-ending');
+   a.handoffTimer=setTimeout(()=>releaseTrailer(a),7000);
+   a.resolve(true);
  }
  function show(slug,replay=false,trigger=null){
    if(active||!Object.hasOwn(titles,slug))return Promise.resolve(true);
@@ -40,10 +60,11 @@
      active={slug,replay,trigger,resolve,finishing:false,loadTimer:0};
      title.textContent=titles[slug];status.textContent='Loading trailer…';skip.textContent=replay?'Back to reading':'Skip trailer';
      cover.src='/published/covers/'+slug+'.webp';video.poster=cover.src;
+     if(!replay)prepareReader(slug);
      // Honor the existing sound choice and muted autoplay when a linked page has no user gesture.
      video.muted=window.BNDSoundPreference?.enabled===false||navigator.userActivation?.isActive===false;
      dialog.showModal();window.dispatchEvent(new Event('bnd:book-trailer-open'));
-     video.src='/published/trailers/'+slug+'.mp4';
+     video.src='/published/trailers/'+slug+'.mp4?v=2';
      active.loadTimer=setTimeout(()=>finish('error'),4500);
      video.play().catch(()=>{if(active&&!video.muted){video.muted=true;video.play().catch(()=>finish('error'))}else finish('error')});
    });
@@ -54,6 +75,6 @@
    if(!b){b=document.createElement('button');b.type='button';b.className='bnd-trailer-trigger';b.textContent='▶ Watch trailer';b.addEventListener('click',()=>show(currentSlug,true,b));options.append(b)}
    b.hidden=!Object.hasOwn(titles,currentSlug||'');
  }
- window.addEventListener('reader-open',addReplay);
- window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;if(!Object.hasOwn(titles,slug)||seen.has(slug)||reduce.matches)return Promise.resolve(true);return show(slug)},has(slug){return Object.hasOwn(titles,slug)}};
+ window.addEventListener('reader-open',()=>{if(active?.finishing&&!active.replay)releaseTrailer(active);addReplay()});
+ window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;if(!Object.hasOwn(titles,slug)||seen.has(slug)||reduce.matches)return Promise.resolve(true);return show(slug)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
 })();

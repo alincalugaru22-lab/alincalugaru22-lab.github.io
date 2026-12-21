@@ -204,16 +204,16 @@
   if(root.open)return;window.BNDAssets?.hydrate(root);const id=++gen;const list=await data;if(id!==gen)return;selected=list.find(b=>b.slug===slug);if(!selected)return;
   promoCover=null;PhysicalBook.image(base+'covers/'+slug+'.webp').then(im=>{if(id===gen){promoCover=im;if(root.open&&!engine.busy&&isPromoSpread())engine.refresh()}}).catch(()=>{});
   lastFocus=trigger;chapter=null;sampleTrimmed=false;pages=[];idx=0;fontStep=Math.max(0,Math.min(2,Number(readSession('font'))||0));savedPlace=readSession(slug);if(!savedPlace||!Number.isInteger(savedPlace.index)||savedPlace.index<0||!Number.isFinite(savedPlace.anchor))savedPlace=null;images=new Map();isOpening=false;mode='opening';const s=await sources;if(id!==gen)return;
-  if(s[slug]){try{chapter=await fetch(base+'chapters/'+slug+'.json').then(r=>{if(!r.ok)throw Error();return r.json()})}catch{}}
+  if(s[slug]){try{chapter=await (window.BNDBookTrailer?.chapter(slug)||fetch(base+'chapters/'+slug+'.json').then(r=>{if(!r.ok)throw Error();return r.json()}))}catch{}}
   if(id!==gen)return;
   acc.lang=slug==='le-code-de-letincelle'?'fr':'en';q('#ir-title').textContent=selected.title;jacketImg.src=base+'covers/'+slug+'.webp';jacketImg.alt=selected.title+' — original cover';try{await jacketImg.decode()}catch{}if(id!==gen)return;jacket.style.visibility='visible';
   const buy=q('.ir-buy');buy.href=selected.buy||selected.url;buy.textContent=selected.buy?buyLabel():'Book details';pageBuy.hidden=true;root.dataset.readerMode='opening';q('.ir-unavailable').hidden=true;host.hidden=false;
-  ambient.pause();ambient.removeAttribute('data-ready');ambient.currentTime=0;video.removeAttribute('data-ready');video.currentTime=0;video.playbackRate=1;root.showModal();prepareInk();nav();window.dispatchEvent(new Event('reader-open'));q('.ir-back').focus();preloadPages();
+  ambient.pause();ambient.removeAttribute('data-ready');ambient.currentTime=0;video.removeAttribute('data-ready');video.currentTime=0;video.playbackRate=1;const fromTrailer=window.BNDBookTrailer?.handoffPending();root.showModal();prepareInk();nav();window.dispatchEvent(new Event('reader-open'));q('.ir-back').focus();preloadPages();
   GardenBookTrack.render(scene,jacket,printedLeaves,0);
   if(reduce.matches||!chapter){finish(false);return}
   // The same supplied opening shot plays for EVERY original cover, with the
   // individual jacket registered directly onto its moving front surface.
-  setTimeout(()=>{if(id!==gen||!root.open||mode!=='opening')return;video.play().catch(()=>finish());timer=setTimeout(()=>{if(!video.hasAttribute('data-ready'))finish()},3200)},120)
+  setTimeout(()=>{if(id!==gen||!root.open||mode!=='opening')return;video.play().catch(()=>finish());timer=setTimeout(()=>{if(!video.hasAttribute('data-ready'))finish()},3200)},fromTrailer?0:120)
  }
  let trailerOpening=false;window.openPhysicalReader=async(slug,trigger)=>{if(root.open||trailerOpening)return;trailerOpening=true;try{if(!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug))await open(slug,trigger)}finally{trailerOpening=false}};
  window.addEventListener('v6:language-ready',()=>{if(root.open&&!engine.busy)engine.refresh()});
