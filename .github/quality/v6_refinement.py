@@ -43,6 +43,13 @@ with sync_playwright() as pw:
   assert response.status==200,path
   assert p.locator('h1').count()==1,path
   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(path,'horizontal overflow')
+  if path.endswith('/trailer/'):
+   clip=p.locator('main video').first
+   clip.evaluate("(v) => {v.muted=true;v.preload='auto';v.play().catch(()=>{})}")
+   p.wait_for_function("() => {let v=document.querySelector('main video');return v && v.readyState>=2 && v.videoWidth>0 && Number.isFinite(v.duration) && v.currentTime>0}",timeout=15000)
+   media=clip.evaluate("(v) => ({duration:v.duration,width:v.videoWidth,height:v.videoHeight})")
+   clip.evaluate("(v) => v.pause()")
+   print('Playable trailer:',path,media,flush=True)
   print('Mobile page OK',path,flush=True)
  assert not errors,errors
  ctx.close()
