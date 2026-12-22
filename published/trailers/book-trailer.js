@@ -4,10 +4,11 @@
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const seen=new Set();
  try{const x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))for(const slug of x)if(Object.hasOwn(titles,slug))seen.add(slug)}catch{}
- // NODIA Gold is a newly approved film. Replay the new version once only for NODIA.
- const nodiaGoldSeenKey='bnd-seen-nodia-gold-20261222';
- try{if(localStorage.getItem(nodiaGoldSeenKey)!=='1')seen.delete('nodia')}catch{seen.delete('nodia')}
- const markSeen=slug=>{seen.add(slug);try{localStorage.setItem(key,JSON.stringify([...seen]));if(slug==='nodia')localStorage.setItem(nodiaGoldSeenKey,'1')}catch{}};
+ // Replay each newly approved official trailer once, without affecting other titles.
+ const revisions=Object.freeze({nodia:'gold-20261222','latitude-91-inside-or-outside':'official-20261222'});
+ const revisionSeenKeys=Object.freeze({nodia:'bnd-seen-nodia-gold-20261222','latitude-91-inside-or-outside':'bnd-seen-latitude-91-official-20261222'});
+ for(const [slug,seenKey] of Object.entries(revisionSeenKeys)){try{if(localStorage.getItem(seenKey)!=='1')seen.delete(slug)}catch{seen.delete(slug)}}
+ const markSeen=slug=>{seen.add(slug);try{localStorage.setItem(key,JSON.stringify([...seen]));if(Object.hasOwn(revisionSeenKeys,slug))localStorage.setItem(revisionSeenKeys[slug],'1')}catch{}};
  let dialog,video,cover,title,status,skip,currentSlug=null,active=null;
  let preparedChapter=null;
  function getChapter(slug){return fetch('/published/chapters/'+slug+'.json').then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()})}
@@ -67,7 +68,7 @@
      // Honor the existing sound choice and muted autoplay when a linked page has no user gesture.
      video.muted=window.BNDSoundPreference?.enabled===false||navigator.userActivation?.isActive===false;
      dialog.showModal();window.dispatchEvent(new Event('bnd:book-trailer-open'));
-     video.src='/published/trailers/'+slug+'.mp4?v='+(slug==='nodia'?'gold-20261222':'2');
+     video.src='/published/trailers/'+slug+'.mp4?v='+(revisions[slug]||'2');
      active.loadTimer=setTimeout(()=>finish('error'),4500);
      video.play().catch(()=>{if(active&&!video.muted){video.muted=true;video.play().catch(()=>finish('error'))}else finish('error')});
    });
