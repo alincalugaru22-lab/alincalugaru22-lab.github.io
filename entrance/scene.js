@@ -31,7 +31,7 @@
   const allowAmbient = () => mediaActivated && !reduced.matches && !limitedData();
   let phase = 'intro';
   let lastIntroWasPlaying = allowAmbient();
-  let openingWarmTimer;
+  let openingWarmTimer, openingWatchdog;
   let hiddenPlayback = null;
   let worldPrepared = false;
   let revealTicket = 0;
@@ -219,6 +219,7 @@
   }
 
   function finishPortal(animate = !reduced.matches) {
+    clearTimeout(openingWatchdog);
     film.pause();
     const ticket = ++revealTicket;
     const showWorld = () => {
@@ -239,15 +240,15 @@
     } else showWorld();
   }
 
+  function armOpeningWatchdog() {
+    clearTimeout(openingWatchdog);if(document.hidden)return;
+    openingWatchdog=setTimeout(()=>{if(!document.hidden&&['loading','opening'].includes(phase)&&opening.readyState<3)playbackFailed()},12000);
+  }
   function playbackFailed() {
-    if (phase !== 'loading' && phase !== 'opening') return;
-    cancelVeil();
-    opening.pause();
-    setPhase('intro');
-    if (lastIntroWasPlaying && !reduced.matches) playIntro();
-    portalError.hidden = false;
-    status.textContent = '';
-    portal.focus({preventScroll:true});
+    if(!['loading','opening'].includes(phase))return;
+    clearTimeout(openingWatchdog);cancelVeil();opening.pause();portalError.hidden=true;finishPortal(false);
+    status.textContent='The opening animation could not play. The garden and library are still available.';
+    if(allowAmbient()&&!chapter){prepareWorld();playWorld()}
   }
 
   function openPortal() {
@@ -262,8 +263,8 @@
     attachVideo(opening);
     opening.preload = 'auto';
     if(opening.readyState) opening.currentTime = 0;
-    opening.play().catch(playbackFailed);
-    if(!limitedData()) prepareWorld();
+    armOpeningWatchdog();opening.play().catch(playbackFailed);
+    if(!limitedData()&&connection?.effectiveType!=='3g') prepareWorld();
   }
 
   function resetPortal() {
@@ -321,6 +322,7 @@
     openPortal();
   });
   opening.addEventListener('playing', () => {
+    clearTimeout(openingWatchdog);
     if (phase !== 'loading') return;
     // The two clips now share the same registered physical inscriptions.
     // Keep the ambient picture visible until the opening decoder is ready;
@@ -332,6 +334,9 @@
   opening.addEventListener('ended', () => {
     if (phase === 'opening' || phase === 'loading') { cancelVeil(); finishPortal(); }
   });
+  opening.addEventListener('waiting',()=>{if(['loading','opening'].includes(phase))armOpeningWatchdog()});
+  opening.addEventListener('stalled',()=>{if(['loading','opening'].includes(phase))armOpeningWatchdog()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(openingWatchdog);else if(['loading','opening'].includes(phase))armOpeningWatchdog()});
   opening.addEventListener('error', playbackFailed);
   opening.querySelector('source').addEventListener('error', playbackFailed);
   world.addEventListener('playing', () => {

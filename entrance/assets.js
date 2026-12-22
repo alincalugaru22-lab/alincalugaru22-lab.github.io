@@ -1,3 +1,5 @@
+/* Retriable, bounded JSON loading. No failed request is cached. */
+window.BNDPreviewData={async json(url,valid=()=>true){let last;for(const ms of [5000,8000]){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{const response=await fetch(url,{signal:controller.signal,cache:"default"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();if(!valid(data))throw Error("Invalid preview response");return data}catch(error){last=error}finally{clearTimeout(timer)}}throw last}};
 /* Hidden cinematic scenes load only when requested. Original media stay intact. */
 (() => {
  'use strict';

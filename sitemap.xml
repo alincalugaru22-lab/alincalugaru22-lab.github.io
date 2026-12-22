@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-<url><loc>https://alinalexcalugaru.com/</loc></url>
+<url><loc>https://alinalexcalugaru.com/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/about/</loc></url>
 <url><loc>https://alinalexcalugaru.com/about/fr/</loc></url>
-<url><loc>https://alinalexcalugaru.com/books/</loc></url>
+<url><loc>https://alinalexcalugaru.com/books/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/atlas/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/christmas-uninvited/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/eradyn/</loc><lastmod>2026-12-22</lastmod></url>
@@ -40,7 +40,7 @@
 <url><loc>https://alinalexcalugaru.com/books/veritasis/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/zidarun-duat/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/zirat/</loc><lastmod>2026-12-22</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/contact/</loc></url>
+<url><loc>https://alinalexcalugaru.com/contact/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/international/</loc></url>
 <url><loc>https://alinalexcalugaru.com/international/de/</loc></url>
 <url><loc>https://alinalexcalugaru.com/international/es/</loc></url>
@@ -103,5 +103,6 @@
 <url><loc>https://alinalexcalugaru.com/books/the-death-filter/trailer/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/atherion/trailer/</loc><lastmod>2026-12-22</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/elyndar/trailer/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/news/</loc><lastmod>2026-12-22</lastmod></url>
 </urlset>
 

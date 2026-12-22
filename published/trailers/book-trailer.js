@@ -11,7 +11,7 @@
  const markSeen=slug=>{seen.add(slug);try{localStorage.setItem(key,JSON.stringify([...seen]));if(Object.hasOwn(revisionSeenKeys,slug))localStorage.setItem(revisionSeenKeys[slug],'1')}catch{}};
  let dialog,video,cover,title,status,skip,currentSlug=null,active=null;
  let preparedChapter=null;
- function getChapter(slug){return fetch('/published/chapters/'+slug+'.json').then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()})}
+ function getChapter(slug){const url='/published/chapters/'+slug+'.json',valid=c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==="string"&&p.trim());return window.BNDPreviewData?window.BNDPreviewData.json(url,valid):fetch(url).then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()}).then(c=>{if(!valid(c))throw Error('Invalid preview response');return c})}
  function prepareReader(slug){
    const reader=document.getElementById('individual-reader');
    if(reader)window.BNDAssets?.hydrate(reader);
@@ -54,7 +54,7 @@
    // Retain the final frame until the original reader is ready behind it.
    // There is no artificial end-of-film pause or fade-to-black.
    if(reason==='error')dialog.classList.add('is-ending');
-   a.handoffTimer=setTimeout(()=>releaseTrailer(a),7000);
+   a.handoffTimer=setTimeout(()=>releaseTrailer(a),15000);
    a.resolve(true);
  }
  function show(slug,replay=false,trigger=null){
@@ -80,5 +80,5 @@
    b.hidden=!Object.hasOwn(titles,currentSlug||'');
  }
  window.addEventListener('reader-open',()=>{if(active?.finishing&&!active.replay)releaseTrailer(active);addReplay()});
- window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;if(!Object.hasOwn(titles,slug)||seen.has(slug)||reduce.matches)return Promise.resolve(true);return show(slug)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
+ window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;if(!Object.hasOwn(titles,slug)||seen.has(slug)||reduce.matches||navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||""))return Promise.resolve(true);return show(slug)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
 })();
