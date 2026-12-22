@@ -16,13 +16,14 @@ with sync_playwright() as pw:
  browser=pw.chromium.launch(channel='chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  def make(w,h,reduce='reduce'):
   ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,reduced_motion=reduce,locale='fr-FR')
-  p=ctx.new_page();errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
+  p=ctx.new_page();errors=[];p.on('pageerror',lambda e: (errors.append(str(e)),print('PAGE ERROR:',str(e),flush=True)))
   return ctx,p,errors
  def assert_layout(p,slug):
   layout=p.evaluate("""() => {let r=document.querySelector('#individual-reader'),h=r.querySelector('.sr-reading-header').getBoundingClientRect(),b=r.querySelector('#sr-book').getBoundingClientRect(),n=r.querySelector('.sr-navigation').getBoundingClientRect(),c=r.querySelector('#sr-sheet .sr-copy');return {width:b.width,height:b.height,valid:Math.abs(b.width-innerWidth)<2&&b.top>=h.bottom-1&&b.bottom<=n.top+1&&n.bottom<=innerHeight+1,overflow:c?c.scrollHeight-c.clientHeight:0,head:h.bottom,nav:n.bottom,viewport:innerHeight}}""")
   assert layout['valid'] and layout['overflow']<=2,(slug,layout)
  def check(p,book):
   slug=book['slug']
+  print('Testing:',slug,flush=True)
   p.goto(url+f'?read={slug}&skiptrailer=1&scena=biblioteca#library-world',wait_until='domcontentloaded')
   p.wait_for_selector('#individual-reader[open][data-reader-mode="chapter"]',timeout=25000)
   expect(p.locator('#sr-counter')).to_have_text('1 / 6')

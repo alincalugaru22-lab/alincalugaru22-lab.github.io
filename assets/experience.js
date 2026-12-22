@@ -9,14 +9,14 @@ root.innerHTML=`<section id="sr-opening" aria-label="Opening book"><div class="s
 <nav class="sr-navigation" aria-label="Page navigation"><button id="sr-prev" type="button">Previous</button><div class="sr-page-meter"><span id="sr-counter" role="status" aria-live="polite"></span><div class="sr-progress" aria-hidden="true"><i id="sr-progressBar"></i></div></div><button id="sr-next" type="button">Next</button></nav></section>`;
 document.body.append(root);
 const $=id=>root.querySelector('#'+id);
-const opening=$('sr-opening'),movie=$('sr-movie'),film=$('sr-film'),jacket=$('sr-jacket'),leafL=root.querySelector('.ink-left'),leafR=root.querySelector('.ink-right'),reader=$('sr-reader'),book=$('sr-book'),sheet=$('sr-sheet'),measure=$('sr-measure'),curl=$('sr-curl'),prev=$('sr-prev'),next=$('sr-next'),font=$('sr-font'),counter=$('sr-counter'),bar=$('sr-progressBar'),modeBtn=$('sr-mode'),sound=$('sr-sound'),coverImg=jacket.querySelector('img');
+const opening=$('sr-opening'),movie=$('sr-movie'),film=$('sr-film'),jacket=$('sr-jacket'),leafL=root.querySelector('.sr-ink-left'),leafR=root.querySelector('.sr-ink-right'),reader=$('sr-reader'),book=$('sr-book'),sheet=$('sr-sheet'),measure=$('sr-measure'),curl=$('sr-curl'),prev=$('sr-prev'),next=$('sr-next'),font=$('sr-font'),counter=$('sr-counter'),bar=$('sr-progressBar'),modeBtn=$('sr-mode'),sound=$('sr-sound'),coverImg=jacket.querySelector('img');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),slow=()=>navigator.connection?.saveData||/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'');
 const OPEN_AT=4.5,ctx=curl.getContext('2d',{alpha:true}),base='/published/';
 const t=s=>window.V6I18n?.t(s)||s;
 const jsonPreview=(u,valid)=>window.BNDPreviewData?window.BNDPreviewData.json(u,valid):fetch(u).then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()}).then(v=>{if(!valid(v))throw Error('Invalid preview');return v});
 let catalogPromise=null,selected=null,chapter=null,paragraphs=[],headings=[],page=0,pages=[],mode='chapter',busy=false,reading=false,started=false,timer,resizeTimer,zoom=false,gesture=null,motion=null,raf=0,cached=null,gen=0,lastFocus=null,handledCloses=0;
 function readCatalog(){return catalogPromise||(catalogPromise=jsonPreview(base+'reader-data.json?v=single-reader-20261222',a=>Array.isArray(a)&&a.length>0&&a.every(b=>typeof b.slug==='string'&&Array.isArray(b.illustrations))).catch(e=>{catalogPromise=null;throw e}))}
-function readChapter(slug){return window.BNDBookTrailer?.sr-chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
+function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
 const imagePath=s=>String(s||'').replace(/^\.\//,'/');
 function fallbackBook(slug){if(/^[a-z0-9-]+$/.test(slug))location.assign('/books/'+slug+'/#opening-excerpt')}
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
