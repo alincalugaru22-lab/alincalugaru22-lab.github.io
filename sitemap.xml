@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 <url><loc>https://alinalexcalugaru.com/</loc></url>
 <url><loc>https://alinalexcalugaru.com/about/</loc></url>
 <url><loc>https://alinalexcalugaru.com/about/fr/</loc></url>
@@ -23,7 +23,8 @@
 <url><loc>https://alinalexcalugaru.com/books/mufilo/</loc></url>
 <url><loc>https://alinalexcalugaru.com/books/my-angel-my-problem/</loc></url>
 <url><loc>https://alinalexcalugaru.com/books/my-genius-partner-is-terror/</loc></url>
-<url><loc>https://alinalexcalugaru.com/books/nodia/</loc></url>
+<url><loc>https://alinalexcalugaru.com/books/nodia/</loc><lastmod>2026-12-22</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/nodia/trailer/</loc><lastmod>2026-12-22</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/published/trailers/nodia-gold-poster.jpg</video:thumbnail_loc><video:title>NODIA — Official Book Trailer | LATITUDE 91° UNIVERSE</video:title><video:description>Discover NODIA, the second LATITUDE 91° adventure by Alin Alex Călugăru. Journey through its cities, eternal storms and ocean depths in this one-minute cinematic book trailer.</video:description><video:content_loc>https://alinalexcalugaru.com/published/trailers/nodia.mp4?v=gold-20261222</video:content_loc><video:duration>60</video:duration><video:publication_date>2026-12-22</video:publication_date></video:video></url>
 <url><loc>https://alinalexcalugaru.com/books/overpark/</loc></url>
 <url><loc>https://alinalexcalugaru.com/books/pact-with-ailo-2/</loc></url>
 <url><loc>https://alinalexcalugaru.com/books/pact-with-ailo/</loc></url>
