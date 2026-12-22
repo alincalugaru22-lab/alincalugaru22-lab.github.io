@@ -15,7 +15,7 @@ noderra.filter(b=>amazon[b.slug]).forEach(b=>{b.url=amazon[b.slug];b.preview=tru
 const cycle=(name,start,names,note='The continent names and editorial sequence follow the author’s approved canon. The illustrated terrain is conceptual.')=>({name,short:name.toUpperCase(),items:names.map((title,i)=>makeLocked(title,start+i)),note});
 // Original Terra titles and order confirmed by the author’s manuscript folders.
 const worlds=[
- cycle('Terra',44,['Europa','Lybia','Asia','Turtle Island','Abya Yala','New Holland','Antarktikos'],'Terra crowns the atlas and closes the main cycle (XLIV–L), in the author’s confirmed order.'),
+ cycle('Terra',44,['Europa','Libya','Asia','Turtle Island','Abya Yala','New Holland','Antarktikos'],'Terra crowns the atlas and closes the main cycle (XLIV–L), in the author’s confirmed order.'),
  {name:'Noderra',short:'NODERRA',items:noderra,note:'The first continental cycle is complete: all seven volumes are published.'},
  cycle('Vaelora',9,['Karveth','Atherion','Elyndar','Lyranth','Oryndal','Ryvanth','Nymeris']),
  cycle('Oryndra',16,['Veldris','Estraven','Soryth','Arvendal','Rhevant','Othrys','Neryval']),

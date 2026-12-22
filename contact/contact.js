@@ -1,7 +1,7 @@
 (()=>{'use strict';
  const form=document.querySelector('#aac-contact-contact-form'),status=document.querySelector('#aac-contact-status'),copy=document.querySelector('#aac-contact-copy');
  if(!form||!status)return;
- document.querySelector('#aac-contact-demo-notice').hidden=true;form.querySelector('button[type="submit"]').disabled=false;
+ form.querySelector('button[type="submit"]').disabled=false;
  const messages={name:'Please enter your name.',email:'Please enter a valid email address.',message:'Please write at least 10 characters.'};
  function clear(){status.textContent='';form.querySelectorAll('[aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby')})}
  function prepare(){
