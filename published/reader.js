@@ -176,7 +176,7 @@ function drawFallbackText(c,W,H,p,n){const words=String(p.text||"").split(/\s+/)
  const engine=PhysicalBook.make(host,{photo:gardenGeometry,getSpread,getInkSpread:(w,h,d)=>{const i=idx+d*2;return [page(w,h,i,'left',mode,true),page(w,h,i+1,'right',mode,true)]},canTurn:d=>layoutReady&&root.open&&mode!=='opening'&&(idx+d*2)>=0&&total()>0&&(idx+d*2)<=lastSpread(),onTurn:d=>{idx+=d*2;savedPlace=null;savePlace();nav()},onBusy:()=>nav(),onResize:({w,h})=>{if(mode==='chapter')paginate(w,h);else if(mode==='opening')prepareInk();nav()}});
  // The moving garden is separate from the stationary printed pages.
  function syncAmbient(){
-  if(!root.open||mode==='opening'||mode==='empty'||document.hidden||reduce.matches||navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||'')){ambient.pause();ambient.removeAttribute('data-ready');return}
+  if(!root.open||mode==='opening'||mode==='empty'||document.hidden||reduce.matches||slowConnection()){ambient.pause();ambient.removeAttribute('data-ready');return}
   ambient.play().catch(()=>{ambient.removeAttribute('data-ready')});
  }
  ambient.addEventListener('playing',()=>{if(root.open&&mode!=='opening'&&!document.hidden&&!reduce.matches)ambient.setAttribute('data-ready','');else ambient.pause()});

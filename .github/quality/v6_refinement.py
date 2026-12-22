@@ -71,6 +71,8 @@ with sync_playwright() as pw:
  assert '1–2 / 15' in p.locator('.ir-count').inner_text(),p.locator('.ir-count').inner_text()
  p.locator('#individual-reader .ir-next').click()
  expect(p.locator('#individual-reader .ir-count')).to_contain_text('3–4',timeout=15000)
+ layout=p.evaluate("""() => {let r=document.querySelector('#individual-reader'),n=r.querySelector('.ir-nav').getBoundingClientRect(),t=r.querySelector('.ir-top').getBoundingClientRect(),f=r.querySelector('.physical-spread').getBoundingClientRect();return {controlsInside:n.bottom<=innerHeight+1&&n.top>=0&&t.top>=0,paperBetween:(f.top+430/1280*f.height)>=t.bottom-2&&(f.top+1010/1280*f.height)<=n.top+2}}""")
+ assert all(layout.values()),layout
  print('ERADYN: direct read, 15 pages, page turn OK',flush=True)
  assert not errors,errors;ctx.close()
  # Original cinematic flow: opening the book still plays the attached official trailer.
@@ -87,7 +89,7 @@ with sync_playwright() as pw:
  assert not errors,errors;ctx.close()
  # No video for technical books, and no fabricated action in the reader.
  for slug in ['overpark','utcn']:
-  ctx,p,errors=make(393,800,'reduce')
+  ctx,p,errors=make(320,568,'reduce')
   p.goto(url+f'?read={slug}&scena=biblioteca#library-world',wait_until='domcontentloaded')
   p.wait_for_selector('#individual-reader[open]',timeout=25000)
   assert p.locator('#bnd-book-trailer[open]').count()==0
