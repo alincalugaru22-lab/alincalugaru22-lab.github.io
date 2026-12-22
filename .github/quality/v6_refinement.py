@@ -77,9 +77,10 @@ with sync_playwright() as pw:
  assert not errors,errors;ctx.close()
  # Original cinematic flow: opening the book still plays the attached official trailer.
  ctx,p,errors=make(393,800)
- p.goto(url+'?scena=catalog#library',wait_until='domcontentloaded')
+ p.goto(url+'?scena=catalog#library-index',wait_until='domcontentloaded')
  p.wait_for_function('() => typeof window.openPhysicalReader==="function"')
- p.locator('#books-results a[data-reader-slug="eradyn"]').first.click(timeout=10000)
+ p.locator('#book-search').fill('ERADYN',timeout=10000)
+ p.locator('#books-results .catalog-title[data-reader-slug="eradyn"]').click(timeout=10000)
  p.wait_for_selector('#bnd-book-trailer[open]',timeout=10000)
  p.wait_for_function('() => document.querySelector("#bnd-book-trailer video").readyState>=2',timeout=12000)
  assert 'eradyn.mp4' in p.locator('#bnd-book-trailer video').get_attribute('src')
