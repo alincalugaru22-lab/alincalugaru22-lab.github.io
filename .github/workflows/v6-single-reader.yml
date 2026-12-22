@@ -1,0 +1,15 @@
+name: V6 single-page reader validation
+on:
+  push:
+    branches: [v6-single-reader-20261222]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright
+      - run: node --check assets/experience.js && node --check published/reader.js
+      - run: python .github/quality/v6_single_reader.py

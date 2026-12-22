@@ -12,7 +12,13 @@
       "./published/art/the-spark-code/5.webp"
     ],
     "buy": "https://www.amazon.fr/dp/B0HKD1M8SS",
-    "google_play": "https://play.google.com/store/books/details?id=YtcUEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=YtcUEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HKD1M8SS",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "H2L1 — Happiness Formula",
@@ -27,7 +33,13 @@
       "./published/art/h2l1-happiness-formula/5.webp"
     ],
     "buy": "https://www.amazon.fr/dp/B0HLXW4NMT",
-    "google_play": "https://play.google.com/store/books/details?id=dWEhEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=dWEhEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HLXW4NMT",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Fuck… Earth!",
@@ -42,7 +54,13 @@
       "./published/art/fuck-earth/5.webp"
     ],
     "buy": "https://www.amazon.fr/dp/B0HM472XFG",
-    "google_play": "https://play.google.com/store/books/details?id=-lwhEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=-lwhEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HM472XFG",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "My Genius Partner Is Terror",
@@ -57,7 +75,13 @@
       "./published/art/my-genius-partner-is-terror/5.webp"
     ],
     "buy": "https://www.amazon.fr/dp/B0HMVZNKJV",
-    "google_play": "https://play.google.com/store/books/details?id=E7chEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=E7chEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HMVZNKJV",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Veritasis",
@@ -72,7 +96,13 @@
       "./published/art/veritasis/5.webp"
     ],
     "buy": "https://www.amazon.fr/dp/B0HN4NM8WM",
-    "google_play": "https://play.google.com/store/books/details?id=E1whEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=E1whEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HN4NM8WM",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Pact with AILO",
@@ -86,7 +116,13 @@
       "./published/art/pact-with-ailo/4.webp",
       "./published/art/pact-with-ailo/5.webp"
     ],
-    "buy": "https://www.amazon.fr/dp/B0HNQLWDYX"
+    "buy": "https://www.amazon.fr/dp/B0HNQLWDYX",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HNQLWDYX",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Zidarun Duat",
@@ -100,7 +136,13 @@
       "./published/art/zidarun-duat/4.webp",
       "./published/art/zidarun-duat/5.webp"
     ],
-    "buy": "https://www.amazon.fr/dp/B0HQ82CD5M"
+    "buy": "https://www.amazon.fr/dp/B0HQ82CD5M",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HQ82CD5M",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "The Last Step. The First Trace.",
@@ -115,7 +157,13 @@
       "./published/art/the-last-step-the-first-trace/5.webp"
     ],
     "buy": "https://www.amazon.co.jp/dp/B0HMVVT9YL",
-    "google_play": "https://play.google.com/store/books/details?id=Cy4LEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=Cy4LEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.co.jp/dp/B0HMVVT9YL",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Overpark",
@@ -129,7 +177,13 @@
       "./published/art/overpark/4.webp",
       "./published/art/overpark/5.webp"
     ],
-    "buy": "https://www.amazon.fr/dp/B0HKT8K53Y"
+    "buy": "https://www.amazon.fr/dp/B0HKT8K53Y",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HKT8K53Y",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "UTCN",
@@ -143,7 +197,13 @@
       "./published/art/utcn/4.webp",
       "./published/art/utcn/5.webp"
     ],
-    "buy": "https://www.amazon.ca/dp/B0HLSDVQ3Z"
+    "buy": "https://www.amazon.ca/dp/B0HLSDVQ3Z",
+    "editions": [
+      {
+        "url": "https://www.amazon.ca/dp/B0HLSDVQ3Z",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Le Code de l’Étincelle",
@@ -158,7 +218,13 @@
       "./published/art/le-code-de-letincelle/5.webp"
     ],
     "buy": "https://www.amazon.es/dp/B0HLD8STR4",
-    "google_play": "https://play.google.com/store/books/details?id=EFEhEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=EFEhEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.es/dp/B0HLD8STR4",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Moki and the Flower on the Hill",
@@ -172,7 +238,13 @@
       "./published/art/moki-and-the-flower-on-the-hill/4.webp",
       "./published/art/moki-and-the-flower-on-the-hill/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HQ7HPTK5"
+    "buy": "https://www.amazon.com/dp/B0HQ7HPTK5",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HQ7HPTK5",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "The 13th 10.03",
@@ -186,7 +258,13 @@
       "./published/art/the-13th-10-03/4.webp",
       "./published/art/the-13th-10-03/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HPG5249L"
+    "buy": "https://www.amazon.com/dp/B0HPG5249L",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HPG5249L",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Return to the First Age",
@@ -200,7 +278,13 @@
       "./published/art/return-to-the-first-age/4.webp",
       "./published/art/return-to-the-first-age/5.webp"
     ],
-    "buy": "https://www.amazon.fr/dp/B0HP9SYB4M"
+    "buy": "https://www.amazon.fr/dp/B0HP9SYB4M",
+    "editions": [
+      {
+        "url": "https://www.amazon.fr/dp/B0HP9SYB4M",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Mufilo",
@@ -215,7 +299,13 @@
       "./published/art/mufilo/5.webp"
     ],
     "buy": "https://www.amazon.com/dp/B0HNN9K884",
-    "google_play": "https://play.google.com/store/books/details?id=rVkhEgAAQBAJ"
+    "google_play": "https://play.google.com/store/books/details?id=rVkhEgAAQBAJ",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HNN9K884",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "LATITUDE 91° — Inside or Outside?",
@@ -229,7 +319,17 @@
       "./published/art/latitude-91-inside-or-outside/4.webp",
       "./published/art/latitude-91-inside-or-outside/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HR9L4CBC"
+    "buy": "https://www.amazon.com/dp/B0HR9L4CBC",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HR9L4CBC",
+        "format": "Paperback"
+      },
+      {
+        "url": "https://www.amazon.com/dp/B0HQSDLXKF",
+        "format": "Hardcover"
+      }
+    ]
   },
   {
     "title": "NODIA",
@@ -243,7 +343,17 @@
       "./published/art/nodia/4.webp",
       "./published/art/nodia/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HR2Z7FVL"
+    "buy": "https://www.amazon.com/dp/B0HR2Z7FVL",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HR2Z7FVL",
+        "format": "Paperback"
+      },
+      {
+        "url": "https://www.amazon.com/dp/B0HR5HL18G",
+        "format": "Hardcover"
+      }
+    ]
   },
   {
     "title": "VARETH",
@@ -257,7 +367,17 @@
       "./published/art/vareth/4.webp",
       "./published/art/vareth/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HRZBKD93"
+    "buy": "https://www.amazon.com/dp/B0HRZBKD93",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HRZBKD93",
+        "format": "Paperback"
+      },
+      {
+        "url": "https://www.amazon.com/dp/B0HR2SBYJW",
+        "format": "Hardcover"
+      }
+    ]
   },
   {
     "title": "My Angel, My Problem",
@@ -271,7 +391,13 @@
       "./published/art/my-angel-my-problem/4.webp",
       "./published/art/my-angel-my-problem/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HR2WXX3X"
+    "buy": "https://www.amazon.com/dp/B0HR2WXX3X",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HR2WXX3X",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "ERADYN",
@@ -279,7 +405,17 @@
     "url": "./books/eradyn/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HSSB6KTC"
+    "buy": "https://www.amazon.com/dp/B0HSSB6KTC",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HSSB6KTC",
+        "format": "Paperback"
+      },
+      {
+        "url": "https://www.amazon.com/dp/B0HRWZ9MZM",
+        "format": "Hardcover"
+      }
+    ]
   },
   {
     "title": "ZIRAT",
@@ -287,7 +423,17 @@
     "url": "./books/zirat/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HSSMD33B"
+    "buy": "https://www.amazon.com/dp/B0HSSMD33B",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HSSMD33B",
+        "format": "Paperback"
+      },
+      {
+        "url": "https://www.amazon.com/dp/B0HSP2C9J1",
+        "format": "Hardcover"
+      }
+    ]
   },
   {
     "title": "Moki & Pip — The Carrot Map",
@@ -301,7 +447,13 @@
       "./published/art/moki-pip-the-carrot-map/4.webp",
       "./published/art/moki-pip-the-carrot-map/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HS1LVW37"
+    "buy": "https://www.amazon.com/dp/B0HS1LVW37",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HS1LVW37",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Moki & Pip — The Sneezing Wood",
@@ -315,7 +467,13 @@
       "./published/art/moki-pip-the-sneezing-wood/4.webp",
       "./published/art/moki-pip-the-sneezing-wood/5.webp"
     ],
-    "buy": "https://www.amazon.com/dp/B0HSRKZNMF"
+    "buy": "https://www.amazon.com/dp/B0HSRKZNMF",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HSRKZNMF",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Pact with AILO 2",
@@ -323,7 +481,13 @@
     "url": "./books/pact-with-ailo-2/",
     "genre": "English · Comedy",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HTBWPVD6"
+    "buy": "https://www.amazon.com/dp/B0HTBWPVD6",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HTBWPVD6",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "A Thousand Lies About Salvation",
@@ -331,7 +495,13 @@
     "url": "./books/atlas/",
     "genre": "English · Science fiction thriller",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HRXCVZ3D"
+    "buy": "https://www.amazon.com/dp/B0HRXCVZ3D",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HRXCVZ3D",
+        "format": "Paperback"
+      }
+    ]
   },
   {
     "title": "L.O.V.E Sir!",
@@ -339,7 +509,13 @@
     "url": "./books/love-sir/",
     "genre": "English · Military comedy",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HTBWXY73"
+    "buy": "https://www.amazon.com/dp/B0HTBWXY73",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HTBWXY73",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Christmas, Uninvited",
@@ -347,7 +523,13 @@
     "url": "./books/christmas-uninvited/",
     "genre": "English · Romantic comedy",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HTBMNYYG"
+    "buy": "https://www.amazon.com/dp/B0HTBMNYYG",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HTBMNYYG",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "Moki & Pip — The Last Christmas Light",
@@ -362,7 +544,13 @@
       "./published/art/moki-pip-the-last-christmas-light/5.webp"
     ],
     "buy": "https://www.amazon.com/dp/B0HTHMGBCM",
-    "buy_kind": "search"
+    "buy_kind": "search",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HTHMGBCM",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "KRYVAN",
@@ -370,7 +558,13 @@
     "url": "./books/kryvan/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HVTZ3LD8"
+    "buy": "https://www.amazon.com/dp/B0HVTZ3LD8",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HVTZ3LD8",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "THAREON",
@@ -378,7 +572,13 @@
     "url": "./books/thareon/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HVZNPCXS"
+    "buy": "https://www.amazon.com/dp/B0HVZNPCXS",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HVZNPCXS",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "HERYTHAN",
@@ -386,7 +586,13 @@
     "url": "./books/herythan/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HWDD5VNC"
+    "buy": "https://www.amazon.com/dp/B0HWDD5VNC",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HWDD5VNC",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "KARVETH",
@@ -394,7 +600,13 @@
     "url": "./books/karveth/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HWFFTHRR"
+    "buy": "https://www.amazon.com/dp/B0HWFFTHRR",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HWFFTHRR",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "The Universe That Died Twice",
@@ -402,7 +614,13 @@
     "url": "./books/the-universe-that-died-twice/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HW9S7HTL"
+    "buy": "https://www.amazon.com/dp/B0HW9S7HTL",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HW9S7HTL",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "How to Break Up in Public",
@@ -410,7 +628,13 @@
     "url": "./books/how-to-break-up-in-public/",
     "genre": "English · Romantic comedy",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HW9X29FY"
+    "buy": "https://www.amazon.com/dp/B0HW9X29FY",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HW9X29FY",
+        "format": ""
+      }
+    ]
   },
   {
     "title": "ENGAGED BY TYPO",
@@ -418,7 +642,13 @@
     "url": "./books/engaged-by-typo/",
     "genre": "English · Romantic comedy",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HX3HYKDP"
+    "buy": "https://www.amazon.com/dp/B0HX3HYKDP",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HX3HYKDP",
+        "format": "Paperback"
+      }
+    ]
   },
   {
     "title": "THE DEATH FILTER",
@@ -426,7 +656,13 @@
     "url": "./books/the-death-filter/",
     "genre": "English · Science fiction thriller",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HX37RD1J"
+    "buy": "https://www.amazon.com/dp/B0HX37RD1J",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HX37RD1J",
+        "format": "Paperback"
+      }
+    ]
   },
   {
     "title": "ATHERION",
@@ -434,7 +670,13 @@
     "url": "./books/atherion/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HX4BHV63"
+    "buy": "https://www.amazon.com/dp/B0HX4BHV63",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HX4BHV63",
+        "format": "Hardcover"
+      }
+    ]
   },
   {
     "title": "ELYNDAR",
@@ -442,6 +684,12 @@
     "url": "./books/elyndar/",
     "genre": "English · Science fiction",
     "illustrations": [],
-    "buy": "https://www.amazon.com/dp/B0HX3LHQM2"
+    "buy": "https://www.amazon.com/dp/B0HX3LHQM2",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HX3LHQM2",
+        "format": "Hardcover"
+      }
+    ]
   }
 ]

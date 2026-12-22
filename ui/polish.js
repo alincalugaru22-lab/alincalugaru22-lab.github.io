@@ -5,12 +5,12 @@
  if(!reader||!audio||!window.BNDGardenAudio)return;
  const button=document.createElement('button');
  button.type='button';button.className='ir-sound';
- reader.querySelector('.ir-top').append(button);
+ if(!reader.hasAttribute('data-v6-single'))reader.querySelector('.ir-top').append(button);
  const stage=document.querySelector('.stage'),shared=document.createElement('button');
  shared.type='button';shared.className='chapter-sound';shared.hidden=true;stage.append(shared);
- const top=reader.querySelector('.ir-top'),bottom=reader.querySelector('.ir-nav');
+ const top=reader.querySelector('.ir-top')||reader.querySelector('.sr-reading-header'),bottom=reader.querySelector('.ir-nav')||reader.querySelector('.sr-navigation');
  function fitReader(){
-  if(!reader.open)return;
+  if(!reader.open||reader.hasAttribute('data-v6-single'))return;
   const a=Math.ceil(top.getBoundingClientRect().height),b=Math.ceil(bottom.getBoundingClientRect().height);
   const set=(name,value)=>{if(reader.style.getPropertyValue(name)!==value)reader.style.setProperty(name,value)};
   if(a>0)set('--reader-top',a+'px');
