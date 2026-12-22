@@ -2,6 +2,29 @@
  'use strict';
  const titles=window.BNDBookTrailerTitles||{},key='bnd-seen-book-trailers-v1';
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const slowConnection=()=>navigator.connection?.saveData||/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'');
+ const directReading=slug=>{const query=new URLSearchParams(location.search);return query.get('read')===slug&&query.get('skiptrailer')==='1'};
+ // Allow slower connections to buffer without an infinite wait, and never
+ // let a timer from a previous trailer affect the next title.
+ const clearLoad=a=>{if(a){clearTimeout(a.loadTimer);a.loadTimer=0}};
+ function armLoad(a){
+   if(active!==a||a.finishing||document.hidden||a.loadTimer)return;
+   status.textContent='Loading trailer…';
+   a.loadTimer=setTimeout(()=>{if(active===a&&!a.finishing&&!document.hidden)finish('error')},12000);
+ }
+ function play(a){
+   if(active!==a||a.finishing||document.hidden)return;
+   armLoad(a);
+   video.play().catch(error=>{
+     if(active!==a||a.finishing||document.hidden)return;
+     if(error?.name==='AbortError'){clearLoad(a);return}
+     if(!video.muted){video.muted=true;video.play().catch(()=>{if(active===a&&!a.finishing&&!document.hidden)finish('error')})}
+     else finish('error');
+   });
+ }
+ function suspend(){const a=active;if(!a||a.finishing||a.suspended)return;a.suspended=true;clearLoad(a);a.resumeOnVisible=a.resumeOnVisible||!video.paused;video.pause()}
+ function resume(){const a=active;if(!a||a.finishing||document.hidden)return;a.suspended=false;if(!a.resumeOnVisible)return;a.resumeOnVisible=false;play(a)}
+
  const seen=new Set();
  try{const x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))for(const slug of x)if(Object.hasOwn(titles,slug))seen.add(slug)}catch{}
  // Replay each newly approved official trailer once, without affecting other titles.
@@ -24,23 +47,28 @@
    dialog.innerHTML='<div class="trailer-stage"><header><h2 id="bnd-trailer-title"></h2><button class="trailer-skip" type="button">Skip trailer</button></header><div class="trailer-screen"><video controls playsinline preload="none" aria-label="Cinematic book trailer"></video><img class="trailer-ending-cover" alt=""></div><footer><p class="trailer-status" role="status">Cinematic trailer</p></footer></div>';
    document.body.append(dialog);video=dialog.querySelector('video');cover=dialog.querySelector('img');title=dialog.querySelector('h2');status=dialog.querySelector('.trailer-status');skip=dialog.querySelector('button');
    skip.onclick=()=>finish('skip');dialog.addEventListener('cancel',e=>{e.preventDefault();finish('skip')});
-   video.addEventListener('playing',()=>{if(!active)return;clearTimeout(active.loadTimer);status.textContent=''});
+   video.addEventListener('playing',()=>{if(!active||active.finishing)return;if(document.hidden){suspend();return}active.started=true;clearLoad(active);status.textContent=''});
+   video.addEventListener('play',()=>{if(active&&video.readyState<3)armLoad(active)});
+   video.addEventListener('pause',()=>{if(active){clearLoad(active);if(!document.hidden&&!active.finishing)status.textContent=''}});
+
    video.addEventListener('ended',()=>finish('ended'));
-   video.addEventListener('error',()=>{if(active&&!active.finishing)finish('error')});
-   video.addEventListener('waiting',()=>{if(active&&!active.finishing){status.textContent='Loading trailer…';clearTimeout(active.loadTimer);active.loadTimer=setTimeout(()=>finish('error'),4500)}});
-   video.addEventListener('canplay',()=>{if(active&&!active.finishing){clearTimeout(active.loadTimer);status.textContent=''}});
+   video.addEventListener('error',()=>{if(active&&!active.finishing&&video.error)finish('error')});
+   for(const event of ['waiting','stalled'])video.addEventListener(event,()=>{if(active&&!video.paused)armLoad(active)});
+   video.addEventListener('canplay',()=>{if(active&&!active.finishing&&video.paused&&active.started){clearLoad(active);status.textContent=''}});
+
    window.addEventListener('hashchange',()=>{if(active&&!active.replay)finish('navigation')});window.addEventListener('popstate',()=>{if(active&&!active.replay)finish('navigation')});
-   document.addEventListener('visibilitychange',()=>{if(active&&document.hidden)video.pause();else if(active&&!active.finishing)video.play().catch(()=>finish('error'))});
-   window.addEventListener('pagehide',()=>{if(active)video.pause()});
+   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else resume()});
+   window.addEventListener('pagehide',suspend);
+   window.addEventListener('pageshow',resume);
  }
  function releaseTrailer(a){
    if(active!==a)return;
-   clearTimeout(a.loadTimer);clearTimeout(a.handoffTimer);
+   clearLoad(a);clearTimeout(a.handoffTimer);
    // Reader is already a modal when this is called during a handoff, so
    // no frame of the underlying library (or a black screen) is exposed.
    dialog.close();dialog.classList.remove('is-ending','is-leaving');
-   video.removeAttribute('src');video.removeAttribute('poster');video.load();cover.removeAttribute('src');
    active=null;preparedChapter=null;
+   video.removeAttribute('src');video.removeAttribute('poster');video.load();cover.removeAttribute('src');
    window.dispatchEvent(new Event('bnd:book-trailer-close'));
    if(a.replay)a.trigger?.focus?.({preventScroll:true});
  }
@@ -48,7 +76,7 @@
    if(!active)return;
    const a=active;
    if(a.finishing){if(reason==='navigation')releaseTrailer(a);return}
-   a.finishing=true;clearTimeout(a.loadTimer);video.pause();status.textContent='';
+   a.finishing=true;clearLoad(a);video.pause();status.textContent='';
    if(reason==='ended'||reason==='skip')markSeen(a.slug);
    if(reason==='navigation'||a.replay){releaseTrailer(a);a.resolve(reason!=='navigation');return}
    // Retain the final frame until the original reader is ready behind it.
@@ -61,16 +89,15 @@
    if(active||!Object.hasOwn(titles,slug))return Promise.resolve(true);
    createDialog();
    return new Promise(resolve=>{
-     active={slug,replay,trigger,resolve,finishing:false,loadTimer:0};
+     active={slug,replay,trigger,resolve,finishing:false,loadTimer:0,started:false,resumeOnVisible:false};
      title.textContent=titles[slug];status.textContent='Loading trailer…';skip.textContent=replay?'Back to reading':'Skip trailer';
      cover.src='/published/covers/'+slug+'.webp';video.poster=cover.src;
      if(!replay)prepareReader(slug);
      // Honor the existing sound choice and muted autoplay when a linked page has no user gesture.
      video.muted=window.BNDSoundPreference?.enabled===false||navigator.userActivation?.isActive===false;
-     dialog.showModal();window.dispatchEvent(new Event('bnd:book-trailer-open'));
+     dialog.showModal();skip.focus({preventScroll:true});window.dispatchEvent(new Event('bnd:book-trailer-open'));
      video.src='/published/trailers/'+slug+'.mp4?v='+(revisions[slug]||'2');
-     active.loadTimer=setTimeout(()=>finish('error'),4500);
-     video.play().catch(()=>{if(active&&!video.muted){video.muted=true;video.play().catch(()=>finish('error'))}else finish('error')});
+     if(document.hidden)active.resumeOnVisible=true;else play(active);
    });
  }
  function addReplay(){
@@ -80,5 +107,5 @@
    b.hidden=!Object.hasOwn(titles,currentSlug||'');
  }
  window.addEventListener('reader-open',()=>{if(active?.finishing&&!active.replay)releaseTrailer(active);addReplay()});
- window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;if(!Object.hasOwn(titles,slug)||seen.has(slug)||reduce.matches||navigator.connection?.saveData||/^(slow-)?2g$/.test(navigator.connection?.effectiveType||""))return Promise.resolve(true);return show(slug)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
+ window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;if(!Object.hasOwn(titles,slug)||seen.has(slug)||reduce.matches||slowConnection()||directReading(slug))return Promise.resolve(true);return show(slug)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
 })();

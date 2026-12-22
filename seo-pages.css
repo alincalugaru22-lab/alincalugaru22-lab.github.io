@@ -8,3 +8,31 @@ nav.breadcrumbs{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap;font
 #opening-excerpt{scroll-margin-top:1.5rem}
 #opening-excerpt blockquote{font-style:normal;overflow-wrap:anywhere}
 #opening-excerpt blockquote p:last-child{margin-bottom:0}
+
+/* V6 editorial refinement: keep the original navy, cream and gold identity.
+   Fit long translated labels and make navigation usable by touch and keyboard. */
+body>header .wordmark{max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+body>header nav{min-width:0;align-items:center;gap:.2rem .9rem}
+body>header nav a,body>footer nav a{display:inline-flex;align-items:center;min-height:44px;max-width:100%;line-height:1.35;overflow-wrap:anywhere}
+body>header nav a:focus-visible,body>footer nav a:focus-visible{outline:2px solid #e4cc9b;outline-offset:3px}
+main :is(a.button,button.button):focus-visible{outline:2px solid #75501d!important;outline-offset:3px!important}
+main .button{max-width:100%;overflow-wrap:anywhere}
+.book-layout>*,.book-grid>*,.grid>*,.guide-grid>*{min-width:0}
+main dl{grid-template-columns:minmax(0,max-content) minmax(0,1fr)}
+main dd{overflow-wrap:anywhere}
+main.watch-page{max-width:900px}
+main.watch-page>video{display:block;width:min(100%,420px,40.5svh)!important;max-width:100%!important;height:auto;max-height:72svh!important;aspect-ratio:9/16;object-fit:contain;background:#0f1b33;margin:0 auto 1.5rem!important}
+main.watch-page .watch-actions{display:flex;flex-wrap:wrap;gap:.65rem}
+main.watch-page .watch-actions .button{flex:1 1 11rem}
+@media(max-width:700px){
+ body>header{gap:.35rem;padding-block:.85rem}
+ body>header nav{gap:0 .8rem}
+ main.watch-page>video{width:min(100%,420px,45svh)!important}
+}
+@media(max-width:359px){
+ main dl{grid-template-columns:1fr;gap:.15rem}
+ main dd{margin-bottom:.55rem}
+}
+@media(forced-colors:active){
+ body>header nav a:focus-visible,body>footer nav a:focus-visible,main :is(a.button,button.button):focus-visible{outline:2px solid Highlight!important}
+}
