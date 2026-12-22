@@ -13,3 +13,18 @@
 .stage .entrance-controls [hidden],.stage:not([data-phase=intro]) .entrance-controls #return-library{display:none!important}
 @media (max-width:360px){.stage .entrance-controls{gap:2px}.stage .entrance-controls :is(#skip-intro,#return-library,#entrance-music){font-size:clamp(12px,3.8cqw,15px)!important}}
 @media (forced-colors:active){.stage .entrance-controls :is(#skip-intro,#return-library,#entrance-music){color:ButtonText!important;background:ButtonFace!important;text-shadow:none!important;border:1px solid ButtonText}}
+
+/* V6 refinement: make keyboard focus visible even above moving artwork.
+   Native video controls and original tracking surfaces are unchanged. */
+.stage :is(a,button):focus-visible,#individual-reader :is(button,a,select):focus-visible{
+ outline:2px solid #f4d18c!important;outline-offset:3px!important
+}
+#individual-reader .ir-top h2{min-width:0;overflow-wrap:anywhere}
+#individual-reader .ir-nav,#individual-reader .ir-options{min-width:0}
+#individual-reader .ir-options :is(button,a){overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:600px){
+ #individual-reader .ir-nav{overflow-y:auto;overscroll-behavior:contain;justify-content:initial;align-content:start}
+}
+@media(forced-colors:active){
+ .stage :is(a,button):focus-visible,#individual-reader :is(button,a,select):focus-visible{outline:2px solid Highlight!important}
+}

@@ -1,0 +1,22 @@
+name: V6 refinement verification
+on:
+  push:
+    branches: [v6-refinement-20261222]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser test driver
+        run: python -m pip install playwright
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/core.js
+          node --check assets/experience.js
+          node --check published/reader.js
+          node --check published/trailers/book-trailer.js
+      - name: Verify the catalog, video files, responsive layouts and reader
+        run: python .github/quality/v6_refinement.py
