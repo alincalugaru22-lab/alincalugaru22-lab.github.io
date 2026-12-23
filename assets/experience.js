@@ -123,14 +123,25 @@ function promo(target){
  im.src=base+'covers/'+selected.slug+'.webp';im.alt=selected.title+' — original cover';wrap.append(im);
  const edition=el('p','sr-edition',selected.genre||selected.title),purchase=el('div','sr-purchase');
  const add=(url,label,cls='')=>{if(!url||!/^https:\/\//.test(url))return;const a=el('a',cls,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.dataset.amazonOriginalEdition='';purchase.append(a)};
- const editions=selected.editions?.length?selected.editions:[{url:selected.buy,format:''}];
- for(const [i,e] of editions.entries())add(e.url,t(!selected.editions?.length&&selected.buy_kind==='search'?'Find on Amazon':'Buy on Amazon')+(e.format?' · '+t(e.format):''),i===0?'sr-primary':'');
- if(selected.google_play)add(selected.google_play,t('eBook on Google Play'));
+ const editions=(selected.editions?.length?selected.editions:[{url:selected.buy,format:''}]).filter(e=>e.url&&/^https:\/\//.test(e.url));
  const domains={us:'com',gb:'co.uk',ca:'ca',au:'com.au',ie:'ie',in:'in',sg:'sg',za:'co.za',be:'com.be',br:'com.br',eg:'eg',fr:'fr',de:'de',it:'it',jp:'co.jp',mx:'com.mx',nl:'nl',pl:'pl',sa:'sa',es:'es',se:'se',tr:'com.tr',ae:'ae'};
  let chosen='auto';try{chosen=sessionStorage.getItem('bnd-amazon-store')||'auto'}catch{}
  const lang=(navigator.language||'en').toLowerCase().split('-'),region=domains[lang[1]]?lang[1]:({fr:'fr',de:'de',es:'es',it:'it',ja:'jp',pt:'br',nl:'nl',pl:'pl',sv:'se',tr:'tr'}[lang[0]]||'us');
- const domain=domains[chosen==='auto'?region:chosen];
- if(domain&&editions.some(e=>e.url)&&!editions.some(e=>e.url?.includes('amazon.'+domain+'/')))add('https://www.amazon.'+domain+'/s?k='+encodeURIComponent(selected.title+' Alin Alex Calugaru'),t('Find on Amazon')+'.'+domain,'sr-local');
+ const domain=domains[chosen==='auto'||(!domains[chosen]&&chosen!=='original')?region:chosen];
+ const marketOf=e=>{try{return new URL(e.url).hostname.replace(/^www\./,'')}catch{return ''}};
+ const isSearch=e=>{try{return new URL(e.url).pathname==='/s'||new URL(e.url).searchParams.has('k')}catch{return false}};
+ const label=e=>t(isSearch(e)?'Find on Amazon':'Buy on Amazon')+(e.format?' · '+t(e.format):'');
+ const matches=domain?editions.filter(e=>marketOf(e)==='amazon.'+domain):editions;
+ // A verified edition is preferred within its actual marketplace. Otherwise
+ // search the visitor's chosen marketplace; never assume cross-store ASIN availability.
+ if(matches.length){matches.forEach((e,i)=>add(e.url,label(e),i===0?'sr-primary':''))}
+ else if(domain&&editions.length){add('https://www.amazon.'+domain+'/s?k='+encodeURIComponent(selected.title+' Alin Alex Calugaru'),t('Find on Amazon')+'.'+domain,'sr-primary')}
+ if(selected.google_play)add(selected.google_play,t('eBook on Google Play'));
+ if(domain)for(const e of editions.filter(e=>!matches.includes(e))){
+  const market=marketOf(e),original=window.BNDRefinement?.t('Original edition')||'Original edition';
+  const suffix=(market.startsWith('amazon.')?' · Amazon.'+market.slice(7):'')+(e.format?' · '+t(e.format):'');
+  add(e.url,original+suffix);
+ }
  p.append(title,wrap,edition,purchase);window.BNDRefinement?.renderRelated(p,selected,()=>root.close());target.append(p)
 }
 function render(target,n){
