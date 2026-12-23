@@ -31,3 +31,23 @@
 @media(orientation:landscape) and (max-height:500px){#bnd-book-trailer footer{flex-direction:column;align-items:stretch}}
 
 .bnd-card-feedback:empty{display:none}.bnd-card-feedback{font-size:12px;flex-basis:100%}
+
+/* Edge treatment is state-aware; the open book itself stays fully opaque.
+   The bottom controls sit on a continuous, full-bleed gradient. */
+@media(min-width:1000px) and (min-aspect-ratio:6/5){
+ #library.published-chapter:not([data-book-state="open"]) .published-scene{
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 87%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 87%,transparent 100%)
+ }
+ #library[data-book-state="open"] .published-scene{
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 2%,#000 98%,transparent 100%),linear-gradient(to bottom,transparent 12%,#000 32%,#000 80%,transparent 98%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0%,#000 2%,#000 98%,transparent 100%),linear-gradient(to bottom,transparent 12%,#000 32%,#000 80%,transparent 98%);
+  mask-composite:intersect
+ }
+ #library.published-chapter .published-footer{
+  max-width:none!important;width:100%!important;left:0!important;right:0!important;transform:none!important;
+  background:linear-gradient(to bottom,transparent,#172319b5 58%,#172319ec 100%)!important;
+  padding-inline:max(16px,calc((100vw - 900px)/2));
+ }
+}
