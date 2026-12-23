@@ -352,6 +352,36 @@ body.v6-responsive > #book[data-view="reading"]:has(#library-index[aria-hidden="
  #world-choices .step .scene-link:focus-visible{outline-color:Highlight}
 }
 </style>
+<style id="bnd-seamless-garden-panorama">
+/* One continuous 1672x941 photograph on wide screens. The original mobile movie stays intact. */
+@media(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5){
+ body.v6-responsive[data-surround="garden"] > #book[data-phase="world"][data-view="scene"]{
+  --bnd-wide-garden:1;width:100%;height:max(300px,calc(100svh - var(--bnd-header-height,64px)));
+  aspect-ratio:auto;mask-image:none;-webkit-mask-image:none;box-shadow:none;
+ }
+ body[data-surround="garden"] .v6-desktop-backdrop{display:none!important}
+ body[data-surround="garden"] #book[data-phase="world"][data-view="scene"] #world-scene{
+  background:#273426 url('/responsive/garden-panorama-v6.webp') center bottom/cover no-repeat;
+ }
+ body[data-surround="garden"] #book[data-phase="world"][data-view="scene"] #world-scene > img{
+  visibility:hidden!important;
+ }
+ /* Reuse the original moving waterfall, locally feathered over the new continuous image.
+    Do not overlay a second full portrait, which would reintroduce the vertical seams. */
+ body[data-surround="garden"] #book[data-phase="world"][data-view="scene"] #world-scene > video{
+  inset:auto;left:var(--bnd-water-x,0px);top:var(--bnd-water-y,0px);
+  width:var(--bnd-water-w,0px);height:var(--bnd-water-h,0px);object-fit:cover;
+  mask-image:radial-gradient(ellipse 29% 7.5% at 29% 33%,#000 0 32%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 29% 7.5% at 29% 33%,#000 0 32%,transparent 100%);
+ }
+ body[data-surround="garden"] #book[data-phase="world"][data-view="scene"] .quote-plane--left{--type:var(--bnd-wide-quote-left,15px)}
+ body[data-surround="garden"] #book[data-phase="world"][data-view="scene"] .quote-plane--right{--type:var(--bnd-wide-quote-right,17px)}
+ body[data-surround="garden"] #book[data-phase="world"][data-view="scene"] .world-controls{
+  left:auto;right:12px;transform:none;width:min(310px,90%);bottom:12px;
+  border-radius:8px;background:#1a2319d6;box-shadow:0 2px 10px #0004;
+ }
+}
+</style>
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
@@ -735,7 +765,7 @@ body.v6-responsive > #book[data-view="reading"]:has(#library-index[aria-hidden="
 
 
 
-<script src="/assets/core.js?v=v6-garden-labels-20261223" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-reader-choice-20261223" defer></script><script src="/assets/experience.js?v=v6-single-reader-20261222" defer></script><script id="bnd-primary-navigation-js">
+<script src="/assets/core.js?v=v6-garden-panorama-20261223" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-reader-choice-20261223" defer></script><script src="/assets/experience.js?v=v6-single-reader-20261222" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
   const stage=document.getElementById('book');
