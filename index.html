@@ -572,7 +572,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 <link rel="stylesheet" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=visible12">
 <link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=immersive14"><link rel="stylesheet" href="/library-preview/immersive-sections.css?v=1"><link rel="alternate" type="application/rss+xml" title="Books Never Die — New books" href="/feed.xml">
 <link rel="stylesheet" href="/assets/refinement-v17.css?v=17.2">
-<link rel="stylesheet" href="/assets/story-by-mood.css?v=2"></head>
+<link rel="stylesheet" href="/assets/story-by-mood.css?v=3"></head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
   <a class="bnd-wordmark" href="/" aria-label="Alin Alex Călugăru — Home">ALIN ALEX CĂLUGĂRU</a>
@@ -969,8 +969,34 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
  if(total)document.querySelectorAll('[data-bnd-catalog-total]').forEach(node=>{node.textContent=String(total)});
 })();
 </script>
-<dialog id="bnd-mood-dialog" lang="en" aria-labelledby="bnd-mood-title"><div class="bnd-mood-heading"><h2 id="bnd-mood-title">Choose a story by mood</h2><button class="bnd-mood-close" type="button" aria-label="Close">×</button></div><div class="bnd-mood-grid" role="group" aria-label="What would you like to read?"><button class="bnd-mood-choice" type="button" data-mood="calm" aria-pressed="false">Calm</button><button class="bnd-mood-choice" type="button" data-mood="mystery" aria-pressed="false">Mystery</button><button class="bnd-mood-choice" type="button" data-mood="laughter" aria-pressed="false">Laughter</button><button class="bnd-mood-choice" type="button" data-mood="children" aria-pressed="false">For children</button></div><p id="bnd-mood-status" class="sr-only" role="status" aria-live="polite"></p><div id="bnd-mood-results"></div></dialog>
-<script src="/assets/story-by-mood.js?v=1" defer></script>
+<dialog id="bnd-mood-dialog" lang="en" aria-labelledby="bnd-mood-title" data-screen="choose">
+  <div class="bnd-mood-chooser">
+    <header class="bnd-mood-heading">
+      <h2 id="bnd-mood-title" tabindex="-1">How would you like to feel?</h2>
+      <button class="bnd-mood-close" type="button" aria-label="Close mood selection">×</button>
+    </header>
+    <div class="bnd-mood-grid" role="group" aria-label="Choose your feeling">
+      <button class="bnd-mood-choice" type="button" data-mood="calm" aria-label="Calm"><img data-mood-art="calm" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Calm</strong><small>A moment of peace</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="mystery" aria-label="Mystery"><img data-mood-art="mystery" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Mystery</strong><small>A secret to unravel</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="adventure" aria-label="Adventure"><img data-mood-art="adventure" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Adventure</strong><small>Beyond the familiar</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="romance" aria-label="Romance"><img data-mood-art="romance" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Romance</strong><small>A little tenderness</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="laughter" aria-label="Laughter"><img data-mood-art="laughter" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Laughter</strong><small>Something to smile about</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="children" aria-label="For children"><img data-mood-art="children" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>For children</strong><small>A world of wonder</small></span></button>
+    </div>
+  </div>
+  <div class="bnd-mood-experience" hidden>
+    <section class="bnd-mood-scene">
+      <img class="bnd-mood-scene-art" alt="" width="720" height="560" decoding="async">
+      <div class="bnd-mood-scene-nav"><button type="button" class="bnd-mood-back">← All moods</button><button class="bnd-mood-close" type="button" aria-label="Close mood selection">×</button></div>
+      <div class="bnd-mood-scene-copy"><h2 id="bnd-mood-feeling" tabindex="-1"></h2><p id="bnd-mood-description"></p></div>
+    </section>
+    <section class="bnd-mood-shelf" aria-labelledby="bnd-mood-shelf-title">
+      <div class="bnd-mood-shelf-heading"><h3 id="bnd-mood-shelf-title">A story for this feeling</h3><span id="bnd-mood-status" role="status" aria-live="polite"></span></div>
+      <div id="bnd-mood-results"></div>
+    </section>
+  </div>
+</dialog>
+<script src="/assets/story-by-mood.js?v=3" defer></script>
 </body>
 </html>
 
