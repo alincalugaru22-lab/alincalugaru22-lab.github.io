@@ -245,12 +245,32 @@ body.v6-responsive > .bnd-primary-header {
 @media print { body.v6-responsive > .bnd-primary-header { position:static; } }
 @media(forced-colors:active) { .bnd-primary-header a:focus-visible { outline-color:Highlight; } }
 </style>
+<style id="bnd-catalog-visibility-css">
+/* Stage 2: clearly distinguish the complete collection from the featured books. */
+.bnd-primary-header nav .bnd-catalog-menu{
+  flex-direction:column;justify-content:center;gap:0;line-height:1.15;
+  color:#e4cc9b;text-decoration:none;
+}
+.bnd-catalog-count{font:400 .875rem/1.2 Georgia,serif;color:#e4cc9b;white-space:nowrap;letter-spacing:0}
+.bnd-catalog-menu:hover,.bnd-catalog-menu[aria-current]{text-decoration:underline;text-underline-offset:.25em}
+.stage .entrance-controls #return-library .bnd-catalog-count{font-size:.875rem;line-height:1.1}
+.site-overview .bnd-catalog-discover{
+  display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:.25rem;min-height:48px;max-width:100%;margin:.25rem 0 .4rem;
+  padding:.65rem 1.65rem;background:transparent;border:1px solid #b8975a;
+  color:#f9e3b2;text-decoration:none;text-align:center;font:400 1.1rem/1.3 Georgia,serif;
+}
+.bnd-catalog-discover:hover{background:#e5cb9014;border-color:#f6dfa4}
+.bnd-catalog-discover:focus-visible{outline:2px solid #f6dfa4;outline-offset:4px}
+@media(max-width:360px){.bnd-primary-header nav .bnd-catalog-menu .bnd-catalog-count{font-size:.875rem}}
+@media(forced-colors:active){.bnd-catalog-count{color:LinkText}.bnd-catalog-discover{border-color:LinkText}}
+</style>
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
   <a class="bnd-wordmark" href="/" aria-label="Alin Alex Călugăru — Home">ALIN ALEX CĂLUGĂRU</a>
   <nav aria-label="Author website">
-    <a href="/books/" data-scene="#library-index">Books</a>
+    <a class="bnd-catalog-menu" href="/books/" data-scene="#library-index">Books <span class="bnd-catalog-count"><span data-bnd-catalog-total>38</span> titles</span></a>
     <a href="/about/" data-scene="#about">About the author</a>
     <a href="/series/latitude-91/" data-scene="#latitude-atlas">Latitude 91°</a>
     <a href="/series/moki-pip/">Moki &amp; Pip</a>
@@ -293,7 +313,7 @@ body.v6-responsive > .bnd-primary-header {
   <p class="sr-only" id="entrance-controls-label">Entrance controls</p>
   <div id="entrance-controls" class="entrance-controls" role="group" aria-labelledby="entrance-controls-label">
     <button id="skip-intro" class="skip-intro" type="button" hidden>Skip intro</button>
-    <a id="return-library" class="return-library" href="/books/" hidden>Published Books</a>
+    <a id="return-library" class="return-library" href="/books/">Published Books <span class="bnd-catalog-count"><span data-bnd-catalog-total>38</span> titles</span></a>
   </div>
   <p id="portal-status" class="sr-only" role="status"></p>
   <p id="portal-error" class="notice" role="alert" hidden></p>
@@ -438,7 +458,7 @@ body.v6-responsive > .bnd-primary-header {
     <h2 class="sr-only" id="published-title">Published Books — Alin Alex Calugaru</h2>
     <header class="published-header">
       <a class="sheet__back" href="#library-world">Back to Library</a>
-      <a class="sheet__back" id="published-index" href="#library-index">All titles</a>
+      <a class="sheet__back" id="published-index" href="#library-index"><span>All <span data-bnd-catalog-total>38</span> titles</span></a>
     </header>
     <div class="published-space">
       <div class="published-scene" id="published-scene" aria-label="Illustrated book of published titles">
@@ -605,11 +625,12 @@ body.v6-responsive > .bnd-primary-header {
  <p class="overview-kicker">THE AUTHOR’S LIBRARY</p><h2 id="overview-title">Books by Alin Alex Călugăru</h2>
  <p>Alin Alex Călugăru is a Romanian author based in France. His full name is Alin Alexandru Călugăru; he publishes as Alin Alex Calugaru. His books span science fiction, mystery, psychological fiction, romance, comedy and children’s stories. Explore the original covers, choose a story and read a free preview in the two-page library.</p>
  <p>“Books never die.” is the author’s personal literary motto.</p>
+ <a class="bnd-catalog-discover" href="/books/">Published Books <span class="bnd-catalog-count"><span data-bnd-catalog-total>38</span> titles</span></a>
  <div class="overview-books">
  <article><a href="./books/latitude-91-inside-or-outside/"><img data-src="./published/covers/latitude-91-inside-or-outside.webp" width="669" height="1008" loading="lazy" alt="Latitude 91° — Inside or Outside? original cover"><noscript><img src="./published/covers/latitude-91-inside-or-outside.webp" width="669" height="1008" loading="lazy" alt="Latitude 91° — Inside or Outside? original cover"></noscript><h3>LATITUDE 91° — Inside or Outside?</h3></a><p>An aircraft keeps moving while its coordinates stand still. Begin the collection with Daniel Hayes and a compass pointing south.</p><a href="./series/latitude-91/">Read the series in order</a></article>
  <article><a href="./books/moki-pip-the-carrot-map/"><img data-src="./published/covers/moki-pip-the-carrot-map.webp" width="669" height="1008" loading="lazy" alt="Moki &amp; Pip — The Carrot Map original cover"><noscript><img src="./published/covers/moki-pip-the-carrot-map.webp" width="669" height="1008" loading="lazy" alt="Moki &amp; Pip — The Carrot Map original cover"></noscript><h3>Moki &amp; Pip — The Carrot Map</h3></a><p>A crooked carrot hides a scrap of paper among its roots. Follow two fluffy rabbit brothers on their first illustrated adventure.</p><a href="./series/moki-pip/">Explore Moki &amp; Pip</a></article>
  <article><a href="./books/christmas-uninvited/"><img data-src="./published/covers/christmas-uninvited.webp" width="669" height="1008" loading="lazy" alt="Christmas, Uninvited original cover"><noscript><img src="./published/covers/christmas-uninvited.webp" width="669" height="1008" loading="lazy" alt="Christmas, Uninvited original cover"></noscript><h3>Christmas, Uninvited</h3></a><p>Clara Bennett and Noah Mercer have booked the same cottage for the same Christmas. Both expect to have it to themselves.</p><a href="./reading/christmas-books/">Discover the Christmas books</a></article>
- </div><p class="overview-links"><a href="./books/">Browse all 38 titles</a> <a href="./books/#childrens-books">Children’s books</a> <a href="./about/">About Alin Alex Călugăru</a> <a href="./reading/">Reading guides</a> <a href="./press/">Press and book club resources</a> <a href="./international/">International readers</a> <a href="./privacy/">Privacy</a></p>
+ </div><p class="overview-links"><a href="./books/#childrens-books">Children’s books</a> <a href="./about/">About Alin Alex Călugăru</a> <a href="./reading/">Reading guides</a> <a href="./press/">Press and book club resources</a> <a href="./international/">International readers</a> <a href="./privacy/">Privacy</a></p>
 </section>
 
 <noscript><style>.stage,.site-overview{display:none!important}body{display:block;color:#f6f1e7;padding:3rem 1.5rem}.site-directory{position:static!important;display:flex!important;flex-wrap:wrap;margin-bottom:2rem}.no-script-guide{max-width:720px;margin:auto}.no-script-guide a{color:#e5cb90}</style><main class="no-script-guide"><h1>Alin Alex Călugăru — Author</h1><p>Explore the author’s science fiction, mysteries, romance, comedy and children’s books. You can browse all book pages directly below. Enable JavaScript to enter the cinematic garden.</p><p><a href="./books/">Browse all 38 published titles</a> · <a href="./about/">About the author</a> · <a href="./series/latitude-91/">Latitude 91° reading order</a> · <a href="./series/moki-pip/">Moki &amp; Pip</a></p></main></noscript>
@@ -627,7 +648,7 @@ body.v6-responsive > .bnd-primary-header {
 
 
 
-<script src="/assets/core.js?v=v6-single-reader-20261222" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-single-reader-20261222" defer></script><script src="/assets/experience.js?v=v6-single-reader-20261222" defer></script><script>(()=>{const link=document.getElementById("return-library");try{const pref=localStorage.getItem("bnd-quick-library"),visited=localStorage.getItem("bnd-returning-reader")==="1";if(pref==="1"||(pref!=="0"&&visited))link.hidden=false;localStorage.setItem("bnd-returning-reader","1")}catch{}})();</script><script id="bnd-primary-navigation-js">
+<script src="/assets/core.js?v=v6-single-reader-20261222" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-single-reader-20261222" defer></script><script src="/assets/experience.js?v=v6-single-reader-20261222" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
   const stage=document.getElementById('book');
@@ -663,6 +684,16 @@ body.v6-responsive > .bnd-primary-header {
     event.preventDefault();
     if(location.hash!==route)window.v6Navigate(route);
   });
+})();
+</script>
+<script id="bnd-catalog-visibility-js">
+(()=>{
+ const quickLink=document.getElementById('return-library');
+ try{if(quickLink&&localStorage.getItem('bnd-quick-library')==='0')quickLink.hidden=true;localStorage.setItem('bnd-returning-reader','1')}catch{}
+ const catalogue=document.getElementById('books-results');
+ if(!catalogue)return;
+ const total=catalogue.querySelectorAll(':scope > li[data-genre]').length;
+ if(total)document.querySelectorAll('[data-bnd-catalog-total]').forEach(node=>{node.textContent=String(total)});
 })();
 </script>
 </body>
