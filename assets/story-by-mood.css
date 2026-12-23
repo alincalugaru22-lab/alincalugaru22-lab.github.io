@@ -1,5 +1,5 @@
-/* A wall inscription anchored to the approved 1280 × 720 entrance framing. */
-#book > .bnd-mood-inscription{display:none;position:absolute;z-index:8;left:calc(var(--opening-left,50%) + var(--opening-width,100%) * .046875);top:calc(50% - var(--opening-height,100%) * .3680556);transform:translate(-50%,-50%) rotate(-9deg);width:calc(var(--opening-width,100%) * .171875);max-width:calc(100% - 12px);min-height:44px;padding:0 3px;border:0;border-radius:4px;background:none;color:#f8e6bf;font:italic 600 clamp(13px,calc(var(--opening-width,100%) * .0125),27px)/1.15 Georgia,"Times New Roman",serif;text-align:center;letter-spacing:.015em;text-shadow:0 1px 2px #392b22,0 0 1px #2c2017;white-space:nowrap;cursor:pointer;pointer-events:auto;box-shadow:none;-webkit-tap-highlight-color:transparent}
+/* Lintel measured on the 1280 × 720 original: left (600,140.7002), right (802,104.8408). Project its slope using the actual rendered width and height, including the mobile non-uniform scaling. */
+#book > .bnd-mood-inscription{display:none;position:absolute;z-index:8;left:calc(var(--opening-left,50%) + var(--opening-width,100%) * .04765625);top:calc(50% - var(--opening-height,100%) * .3680556);transform:translate(-50%,-50%) rotate(-10.066384deg);transform:translate(-50%,-50%) rotate(atan2(calc(var(--opening-height,100%) * -.04980475),calc(var(--opening-width,100%) * .1578125)));width:calc(var(--opening-width,100%) * .171875);max-width:calc(100% - 12px);min-height:44px;padding:0 3px;border:0;border-radius:4px;background:none;color:#f8e6bf;font:italic 600 clamp(11px,calc(var(--opening-width,100%) * .01175),27px)/1.15 Georgia,"Times New Roman",serif;text-align:center;letter-spacing:.015em;text-shadow:0 1px 2px #392b22,0 0 1px #2c2017;white-space:nowrap;cursor:pointer;pointer-events:auto;box-shadow:none;-webkit-tap-highlight-color:transparent}
 #book[data-view="entrance"][data-phase="intro"] > .bnd-mood-inscription{display:flex;align-items:center;justify-content:center}
 #book .bnd-mood-inscription:hover,#book .bnd-mood-inscription:focus-visible{color:#fff7e2;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #book .bnd-mood-inscription:focus-visible{outline:2px solid #fff3d4;outline-offset:3px}
@@ -22,5 +22,5 @@
 #bnd-mood-dialog .bnd-mood-book strong{display:block;font:600 16px/1.25 Georgia,serif}
 #bnd-mood-dialog .bnd-mood-book small{display:block;margin-top:6px;color:#765a30;font:400 13px/1.15 Georgia,serif}
 @media(min-width:1000px){#bnd-mood-dialog .bnd-mood-book img{height:88px}}
-@media(max-width:340px){#book>.bnd-mood-inscription{font-size:clamp(11px,calc(var(--opening-width,100%) * .012),16px)}#bnd-mood-dialog .bnd-mood-choice{font-size:15px}}
+@media(max-width:340px){#book>.bnd-mood-inscription{font-size:clamp(11px,calc(var(--opening-width,100%) * .01175),16px)}#bnd-mood-dialog .bnd-mood-choice{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#bnd-mood-dialog::backdrop{backdrop-filter:none}}
