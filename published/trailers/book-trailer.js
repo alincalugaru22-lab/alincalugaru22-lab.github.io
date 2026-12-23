@@ -56,7 +56,7 @@
    for(const event of ['waiting','stalled'])video.addEventListener(event,()=>{if(active&&!video.paused)armLoad(active)});
    video.addEventListener('canplay',()=>{if(active&&!active.finishing&&video.paused&&active.started){clearLoad(active);status.textContent=''}});
 
-   window.addEventListener('hashchange',()=>{if(active&&!active.replay)finish('navigation')});window.addEventListener('popstate',()=>{if(active&&!active.replay)finish('navigation')});
+   window.addEventListener('hashchange',()=>{if(active)finish('navigation')});window.addEventListener('popstate',()=>{if(active)finish('navigation')});
    document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else resume()});
    window.addEventListener('pagehide',suspend);
    window.addEventListener('pageshow',resume);
@@ -90,7 +90,7 @@
    createDialog();
    return new Promise(resolve=>{
      active={slug,replay,trigger,resolve,finishing:false,loadTimer:0,started:false,resumeOnVisible:false};
-     title.textContent=titles[slug];status.textContent='Loading trailer…';skip.textContent=replay?'Back to reading':'Skip trailer';
+     title.textContent=titles[slug];status.textContent='Loading trailer…';skip.textContent=replay?(document.getElementById('individual-reader')?.open?'Back to reading':'Back to books'):'Skip trailer';
      cover.src='/published/covers/'+slug+'.webp';video.poster=cover.src;
      if(!replay)prepareReader(slug);
      // Honor the existing sound choice and muted autoplay when a linked page has no user gesture.
@@ -107,5 +107,20 @@
    b.hidden=!Object.hasOwn(titles,currentSlug||'');
  }
  window.addEventListener('reader-open',()=>{if(active?.finishing&&!active.replay)releaseTrailer(active);addReplay()});
- window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;if(!Object.hasOwn(titles,slug)||seen.has(slug)||reduce.matches||slowConnection()||directReading(slug))return Promise.resolve(true);return show(slug)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
+ window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;return Promise.resolve(true)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
+// A trailer is launched only by a visible Watch trailer action or its shareable URL.
+ document.addEventListener('click',event=>{
+   if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.defaultPrevented)return;
+   const link=event.target.closest('a[data-trailer-slug]'),slug=link?.dataset.trailerSlug;
+   if(!slug||!Object.hasOwn(titles,slug))return;
+   event.preventDefault();show(slug,true,link);
+ });
+ function openSharedTrailer(){
+   const url=new URL(location.href),slug=url.searchParams.get('watch');
+   if(!slug||!Object.hasOwn(titles,slug)||url.searchParams.has('read'))return;
+   url.searchParams.delete('watch');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+   const link=[...document.querySelectorAll('a[data-trailer-slug]')].find(a=>a.dataset.trailerSlug===slug);
+   show(slug,true,link);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openSharedTrailer,{once:true});else openSharedTrailer();
 })();
