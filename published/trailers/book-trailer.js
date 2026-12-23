@@ -28,8 +28,8 @@
  const seen=new Set();
  try{const x=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(x))for(const slug of x)if(Object.hasOwn(titles,slug))seen.add(slug)}catch{}
  // Replay each newly approved official trailer once, without affecting other titles.
- const revisions=Object.freeze({nodia:'gold-20261222',vareth:'echo-gold-20261222',eradyn:'echo-20261222','latitude-91-inside-or-outside':'official-20261222'});
- const revisionSeenKeys=Object.freeze({nodia:'bnd-seen-nodia-gold-20261222',vareth:'bnd-seen-vareth-echo-gold-20261222',eradyn:'bnd-seen-eradyn-echo-20261222','latitude-91-inside-or-outside':'bnd-seen-latitude-91-official-20261222'});
+ const revisions=Object.freeze({'h2l1-happiness-formula':'official-20261223',nodia:'gold-20261222',vareth:'echo-gold-20261222',eradyn:'echo-20261222','latitude-91-inside-or-outside':'official-20261222'});
+ const revisionSeenKeys=Object.freeze({'h2l1-happiness-formula':'bnd-seen-h2l1-official-20261223',nodia:'bnd-seen-nodia-gold-20261222',vareth:'bnd-seen-vareth-echo-gold-20261222',eradyn:'bnd-seen-eradyn-echo-20261222','latitude-91-inside-or-outside':'bnd-seen-latitude-91-official-20261222'});
  for(const [slug,seenKey] of Object.entries(revisionSeenKeys)){try{if(localStorage.getItem(seenKey)!=='1')seen.delete(slug)}catch{seen.delete(slug)}}
  const markSeen=slug=>{seen.add(slug);try{localStorage.setItem(key,JSON.stringify([...seen]));if(Object.hasOwn(revisionSeenKeys,slug))localStorage.setItem(revisionSeenKeys[slug],'1')}catch{}};
  let dialog,video,cover,title,status,skip,retry,currentSlug=null,active=null;
