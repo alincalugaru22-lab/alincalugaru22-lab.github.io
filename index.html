@@ -572,7 +572,8 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 <link rel="stylesheet" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=visible12">
 <link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=immersive14"><link rel="stylesheet" href="/library-preview/immersive-sections.css?v=1"><link rel="alternate" type="application/rss+xml" title="Books Never Die — New books" href="/feed.xml">
 <link rel="stylesheet" href="/assets/refinement-v17.css?v=17.2">
-<link rel="stylesheet" href="/assets/story-by-mood.css?v=3"></head>
+<link rel="stylesheet" href="/assets/story-by-mood.css?v=4"><link rel="stylesheet" href="/assets/reader-comfort.css?v=1.2">
+</head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
   <a class="bnd-wordmark" href="/" aria-label="Alin Alex Călugăru — Home">ALIN ALEX CĂLUGĂRU</a>
@@ -613,7 +614,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   </div>
   <blockquote class="papyrus-note"><p>Words outlive<br>the hand that<br>writes them.</p></blockquote>
   <button id="portal" class="portal" type="button" aria-label="Touch to open the book door" hidden></button>
-  <button id="bnd-mood-inscription" class="bnd-mood-inscription" type="button" lang="en" aria-haspopup="dialog" aria-controls="bnd-mood-dialog" aria-expanded="false">Choose a story by mood</button>
+  <button id="bnd-mood-inscription" disabled class="bnd-mood-inscription" type="button" lang="en" aria-haspopup="dialog" aria-controls="bnd-mood-dialog" aria-expanded="false">Choose a story by mood</button>
   <noscript><a class="portal" href="/books/" aria-label="Browse published books"></a></noscript>
   <p class="sr-only" id="entrance-controls-label">Entrance controls</p>
   <div id="entrance-controls" class="entrance-controls" role="group" aria-labelledby="entrance-controls-label">
@@ -723,7 +724,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     <article class="workshop" aria-label="Stories in progress at the author's desk">
       <picture><source media="(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5)" data-srcset="./responsive/studio-wide.webp"><img class="workshop-photo" data-src="./coming-soon/authors-studio.webp" width="941" height="1672" alt="Author’s studio with manuscripts for Latitude 91° and Moki &amp; Pip." loading="lazy" decoding="async"></picture>
       <nav class="workshop-nav" aria-label="Coming Soon navigation"><a class="sheet__back" href="#library-world">Back to Library</a></nav>
-      <details class="workshop-pipeline"><summary>Latitude 91° · 39 volumes in progress</summary><p>Next in reading order. Release dates have not yet been announced.</p><ol style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))"><li><span>Volume 12</span> <strong>Lyranth</strong> <small>COMING SOON</small></li><li><span>Volume 13</span> <strong>Oryndal</strong> <small>COMING SOON</small></li><li><span>Volume 14</span> <strong>Ryvanth</strong> <small>COMING SOON</small></li></ol><p><a href="#latitude-atlas" style="color:#f4d8a0;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px">Explore the full 50-volume series</a></p></details>
+      <details class="workshop-pipeline"><summary>Latitude 91° · 39 volumes in progress</summary><p>One introductory volume and 49 continent volumes. Next in reading order; release dates have not yet been announced.</p><ol style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))"><li><span>Volume 12</span> <strong>Lyranth</strong> <small>COMING SOON</small></li><li><span>Volume 13</span> <strong>Oryndal</strong> <small>COMING SOON</small></li><li><span>Volume 14</span> <strong>Ryvanth</strong> <small>COMING SOON</small></li></ol><p><a href="#latitude-atlas" style="color:#f4d8a0;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px">Explore the full 50-volume series</a></p></details>
       <div class="workshop-caption"><p>FROM THE AUTHOR’S DESK</p><h2 id="coming-soon-title">Coming Soon</h2></div>
     </article>
   </section>
@@ -921,7 +922,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 
 
 
-<script src="/assets/cinema-geometry.js?v=once10" defer></script><script src="/assets/approved-entrance-garden.js?v=mobile-pan13" defer></script><script src="/library-preview/magnolia-v7.js?v=v17" defer></script><script src="/assets/core.js?v=v17.2" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v17" defer></script><script src="/assets/experience.js?v=v20-market" defer></script><script src="/assets/refinement-v17.js?v=17.1" defer></script><script id="bnd-primary-navigation-js">
+<script src="/assets/cinema-geometry.js?v=once10" defer></script><script src="/assets/approved-entrance-garden.js?v=mobile-pan13" defer></script><script src="/library-preview/magnolia-v7.js?v=v17" defer></script><script src="/assets/core.js?v=v17.2" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v17" defer></script><script src="/assets/experience.js?v=v21.2-reader" defer></script><script src="/assets/refinement-v17.js?v=17.1" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
   const stage=document.getElementById('book');
@@ -976,12 +977,12 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
       <button class="bnd-mood-close" type="button" aria-label="Close mood selection">×</button>
     </header>
     <div class="bnd-mood-grid" role="group" aria-label="Choose your feeling">
-      <button class="bnd-mood-choice" type="button" data-mood="calm" aria-label="Calm"><img data-mood-art="calm" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Calm</strong><small>A moment of peace</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="mystery" aria-label="Mystery"><img data-mood-art="mystery" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Mystery</strong><small>A secret to unravel</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="adventure" aria-label="Adventure"><img data-mood-art="adventure" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Adventure</strong><small>Beyond the familiar</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="romance" aria-label="Romance"><img data-mood-art="romance" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Romance</strong><small>A little tenderness</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="laughter" aria-label="Laughter"><img data-mood-art="laughter" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Laughter</strong><small>Something to smile about</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="children" aria-label="For children"><img data-mood-art="children" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>For children</strong><small>A world of wonder</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="calm" aria-label="Calm" aria-describedby="mood-description-calm"><img data-mood-art="calm" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Calm</strong> <small id="mood-description-calm">A moment of peace</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="mystery" aria-label="Mystery" aria-describedby="mood-description-mystery"><img data-mood-art="mystery" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Mystery</strong> <small id="mood-description-mystery">A secret to unravel</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="adventure" aria-label="Adventure" aria-describedby="mood-description-adventure"><img data-mood-art="adventure" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Adventure</strong> <small id="mood-description-adventure">Beyond the familiar</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="romance" aria-label="Romance" aria-describedby="mood-description-romance"><img data-mood-art="romance" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Romance</strong> <small id="mood-description-romance">A little tenderness</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="laughter" aria-label="Laughter" aria-describedby="mood-description-laughter"><img data-mood-art="laughter" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>Laughter</strong> <small id="mood-description-laughter">Something to smile about</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="children" aria-label="For children" aria-describedby="mood-description-children"><img data-mood-art="children" alt="" width="720" height="560" decoding="async"><span class="bnd-mood-choice-copy"><strong>For children</strong> <small id="mood-description-children">A world of wonder</small></span></button>
     </div>
   </div>
   <div class="bnd-mood-experience" hidden>
@@ -992,11 +993,11 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     </section>
     <section class="bnd-mood-shelf" aria-labelledby="bnd-mood-shelf-title">
       <div class="bnd-mood-shelf-heading"><h3 id="bnd-mood-shelf-title">A story for this feeling</h3><span id="bnd-mood-status" role="status" aria-live="polite"></span></div>
-      <div id="bnd-mood-results"></div>
+      <div id="bnd-mood-recommendation" hidden></div><div id="bnd-mood-results"></div>
     </section>
   </div>
 </dialog>
-<script src="/assets/story-by-mood.js?v=3" defer></script>
+<script src="/assets/story-by-mood.js?v=4.2" defer></script>
 </body>
 </html>
 

@@ -12,7 +12,24 @@ const moods={
  children:{label:'For children',description:'Curious hearts, little adventures and stories to share.',art:'/assets/mood/children.webp',picks:['moki-pip-the-carrot-map','moki-pip-the-sneezing-wood','moki-pip-the-last-christmas-light','moki-and-the-flower-on-the-hill','mufilo']}
 };
 let catalog=[["the-spark-code","The Spark Code","English · Romance, speculative fiction"],["h2l1-happiness-formula","H2L1 — Happiness Formula","English · Romance"],["fuck-earth","Fuck… Earth!","English · Speculative fiction"],["my-genius-partner-is-terror","My Genius Partner Is Terror","English · Speculative fiction"],["veritasis","Veritasis","English · Mystery, speculative fiction"],["pact-with-ailo","Pact with AILO","English · Speculative fiction"],["zidarun-duat","Zidarun Duat","English · Mystery, speculative fiction"],["the-last-step-the-first-trace","The Last Step. The First Trace.","English · Reflection"],["overpark","Overpark","English · Technology"],["utcn","UTCN","English · Technology"],["le-code-de-letincelle","Le Code de l’Étincelle","Français · Romance, speculative fiction"],["moki-and-the-flower-on-the-hill","Moki and the Flower on the Hill","English · Children’s books"],["the-13th-10-03","The 13th 10.03","English · Mystery, speculative fiction"],["return-to-the-first-age","Return to the First Age","English · Reflection"],["mufilo","Mufilo","English · Children’s books"],["latitude-91-inside-or-outside","LATITUDE 91° — Inside or Outside?","English · Speculative fiction"],["nodia","NODIA","English · Speculative fiction"],["vareth","VARETH","English · Speculative fiction"],["my-angel-my-problem","My Angel, My Problem","English · Romance, speculative fiction"],["eradyn","ERADYN","English · Science fiction"],["zirat","ZIRAT","English · Science fiction"],["moki-pip-the-carrot-map","Moki & Pip — The Carrot Map","English · Children’s fiction"],["moki-pip-the-sneezing-wood","Moki & Pip — The Sneezing Wood","English · Children’s fiction"],["pact-with-ailo-2","Pact with AILO 2","English · Comedy"],["atlas","A Thousand Lies About Salvation","English · Science fiction thriller"],["love-sir","L.O.V.E Sir!","English · Military comedy"],["christmas-uninvited","Christmas, Uninvited","English · Romantic comedy"],["moki-pip-the-last-christmas-light","Moki & Pip — The Last Christmas Light","English · Children’s fiction"],["kryvan","KRYVAN","English · Science fiction"],["thareon","THAREON","English · Science fiction"],["herythan","HERYTHAN","English · Science fiction"],["karveth","KARVETH","English · Science fiction"],["the-universe-that-died-twice","The Universe That Died Twice","English · Science fiction"],["how-to-break-up-in-public","How to Break Up in Public","English · Romantic comedy"],["engaged-by-typo","ENGAGED BY TYPO","English · Romantic comedy"],["the-death-filter","THE DEATH FILTER","English · Science fiction thriller"],["atherion","ATHERION","English · Science fiction"],["elyndar","ELYNDAR","English · Science fiction"]];
-let active=null,loaded=false,refreshPromise=null,lastChoice=null;
+let active=null,loaded=false,refreshPromise=null,lastChoice=null,quotePromise=null,quoteList=[],quoteIndex=0,quoteTicket=0;
+const recommendation=document.getElementById('bnd-mood-recommendation');
+function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=1').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
+function showQuote(){
+ if(!recommendation||!quoteList.length)return;
+ const [book,quote]=quoteList[quoteIndex%quoteList.length];const [slug,name]=book;
+ const line=document.createElement('blockquote');line.textContent=quote;line.lang=slug==='le-code-de-letincelle'?'fr':'en';
+ const source=document.createElement('cite');source.textContent=name;
+ const actions=document.createElement('div');actions.className='bnd-mood-quote-actions';
+ const read=document.createElement('a');read.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';read.textContent='Read 15 free pages';read.className='bnd-mood-quote-open';read.setAttribute('aria-label','Read 15 free pages of '+name);
+ const another=document.createElement('button');another.type='button';another.textContent='Another story';another.hidden=quoteList.length<2;another.onclick=()=>{quoteIndex=(quoteIndex+1)%quoteList.length;showQuote();recommendation.querySelector('button')?.focus({preventScroll:true})};
+ actions.append(read,another);recommendation.replaceChildren(line,source,actions);recommendation.hidden=false;
+}
+async function loadQuote(books,id){
+ const ticket=++quoteTicket;if(!recommendation)return;recommendation.hidden=true;
+ const quotes=await quoteData();if(ticket!==quoteTicket||active!==id||!dialog.open)return;
+ quoteList=books.filter(b=>typeof quotes[b[0]]==='string').map(b=>[b,quotes[b[0]]]);if(id==='mystery'){const pos=quoteList.findIndex(([b])=>b[0]==='the-death-filter');if(pos>0)quoteList.unshift(quoteList.splice(pos,1)[0])}quoteIndex=0;showQuote();
+}
 const curated=new Set(Object.values(moods).flatMap(m=>m.picks));
 function belongs(id,genre){
  const g=genre.toLowerCase();
@@ -45,7 +62,7 @@ function render(id){
   const h=document.createElement('h4');h.className='bnd-mood-section';h.textContent='Ideas & inventions';frag.append(h);
   for(const b of technology)frag.append(createLink(b));
  }
- results.replaceChildren(frag);status.textContent=books.length+' '+(books.length===1?'title':'titles');
+ results.replaceChildren(frag);status.textContent=books.length+' '+(books.length===1?'title':'titles');loadQuote(fiction,id);
 }
 function refresh(){
  if(refreshPromise)return refreshPromise;
@@ -68,7 +85,7 @@ function select(choice){
 }
 function showChooser(restore=true){
  active=null;dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
- experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';
+ experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){recommendation.hidden=true;recommendation.replaceChildren()}
  if(restore)(lastChoice||title).focus({preventScroll:true});
 }
 function prepare(){
@@ -86,4 +103,5 @@ dialog.querySelector('.bnd-mood-back').addEventListener('click',()=>showChooser(
 dialog.querySelectorAll('.bnd-mood-close').forEach(button=>button.addEventListener('click',()=>dialog.close()));
 dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
 dialog.addEventListener('close',()=>{showChooser(false);trigger.setAttribute('aria-expanded','false');if(trigger.getClientRects().length)trigger.focus({preventScroll:true})});
+trigger.disabled=false;
 })();

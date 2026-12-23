@@ -1,0 +1,23 @@
+
+/* Reader preferences are opt-in. Paper retains the approved V6 palette. */
+#individual-reader[data-v6-single] .sr-reading-header{grid-template-columns: minmax(44px,.65fr) minmax(0,1.2fr) auto}
+#individual-reader[data-v6-single] .sr-tools{gap:0}
+#individual-reader[data-v6-single] .sr-tools button{min-height:44px;min-width:44px!important}
+#individual-reader[data-v6-single] #sr-theme{font-size:20px!important;line-height:1!important;letter-spacing:0!important}
+#individual-reader[data-reading-focus] #sr-theme{visibility:hidden}
+#individual-reader[data-reader-theme="sepia"]{--paper:#eee0c2;--ink:#463425;--paper-edge:#d6c3a0}
+#individual-reader[data-reader-theme="sepia"] .sr-sheet{background:#eee0c2!important}
+#individual-reader[data-reader-theme="sepia"] :is(.sr-reading-header,.sr-navigation){background:#e5d4b0!important;color:#513d29!important}
+#individual-reader[data-reader-theme="night"]{--paper:#181c24;--ink:#e0e1e4;--paper-edge:#12161e}
+#individual-reader[data-reader-theme="night"] :is(.sr-sheet,.sr-book,.sr-reading-header,.sr-navigation,.sr-series){background:#181c24!important;color:#e0e1e4!important;border-color:#343b49!important}
+#individual-reader[data-reader-theme="night"] :is(.sr-copy,.sr-preserved,.sr-copy h1,.sr-copy .sr-chapter,.sr-promo,.sr-promo h1,.sr-edition,#ir-title,.sr-series-label,.sr-neighbor-title){color:#e0e1e4!important}
+#individual-reader[data-reader-theme="night"] :is(.sr-tools button,.sr-reading-header button,.sr-navigation button,.sr-series a,.sr-series button,.sr-purchase a){color:#e5d1a0!important;background:#222833!important;border-color:#454d5b!important}
+#individual-reader[data-reader-theme="night"] .sr-progress{background:#3a424f}
+#individual-reader[data-reader-theme="night"] .sr-progress i{background:#dfc899}
+#individual-reader[data-reader-theme="night"] :focus-visible{outline:2px solid #e8d6a5!important;outline-offset:2px}
+@media(max-width:360px){#individual-reader[data-v6-single] .sr-tools button{min-width:44px!important;padding-inline:4px!important}}
+
+#individual-reader[data-reader-theme="night"] .bnd-related h2,
+#individual-reader[data-reader-theme="night"] .bnd-related-feedback{color:#e0e1e4!important}
+#individual-reader[data-reader-theme="night"] .sr-copy{scrollbar-color:#786f60 #181c24}
+#individual-reader[data-reader-theme="sepia"] .sr-copy{scrollbar-color:#a88e62 #eee0c2}
