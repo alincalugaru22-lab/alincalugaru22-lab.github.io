@@ -525,6 +525,16 @@ body.v6-responsive > #book[data-view="reading"]:has(#library-index[aria-hidden="
  }
 }
 </style>
+<style id="bnd-final-reader-scroll-lock">
+/* Preserve the native dialog and the original page-turn engine. The
+   surrounding document must not reserve a scrollbar over the full-width
+   reader or allow the scene underneath to scroll while a modal is open. */
+html:has(#individual-reader[open]),body:has(#individual-reader[open]),
+html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
+</style>
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
