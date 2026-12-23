@@ -5,11 +5,11 @@ function t(text){if(dictionary[text])return dictionary[text];let m=text.match(/^
 window.V6I18n={lang,t};
 if(lang==='en')return;
 fetch('./locales/interface.json').then(r=>{if(!r.ok)throw Error('Translations unavailable');return r.json()}).then(data=>{
- dictionary=data[lang]||{};document.documentElement.lang=lang;document.documentElement.dataset.interfaceLanguage=lang;
+ dictionary=data[lang]||{};document.documentElement.dataset.interfaceLanguage=lang;
  // Values remain stable when their visible labels change.
  document.querySelectorAll('option:not([value])').forEach(el=>el.value=el.textContent);
  const exclude='script,style,noscript,textarea,#ir-accessible,#ir-title,#published-book-title-link,#books-results a,.spine h1,.signature,.brand,.about-quote';
- function textNode(node){if(node.parentElement?.closest(exclude))return;const raw=node.textContent,trim=raw.trim(),translated=t(trim);if(translated!==trim)node.textContent=raw.replace(trim,translated)}
+ function textNode(node){if(node.parentElement?.closest(exclude))return;const raw=node.textContent,trim=raw.trim(),translated=t(trim);if(translated!==trim){node.textContent=raw.replace(trim,translated);if(node.parentElement?.childElementCount===0)node.parentElement.lang=lang}}
  function apply(root){
   if(root.nodeType===3){textNode(root);return}if(root.nodeType!==1||root.closest(exclude))return;
   const nodes=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);while(nodes.nextNode())textNode(nodes.currentNode);

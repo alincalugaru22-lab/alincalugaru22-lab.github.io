@@ -1,0 +1,37 @@
+/* Editorial pages only. Keep the approved cinematic door, garden and Library untouched. */
+:root{--editorial-ink:#17263d;--editorial-paper:#f6f1e7;--editorial-gold:#76501e}
+body>header nav a,body>footer nav a{min-width:44px;min-height:44px;justify-content:center;transition:color .15s ease}
+body>header nav a:hover,body>footer nav a:hover{color:#ead09c!important;text-decoration:underline}
+main a:not(.button):hover{color:#674315;text-decoration:underline;text-decoration-thickness:1px}
+main :is(a,button,summary):focus-visible{outline:2px solid #674315!important;outline-offset:3px!important}
+main :is(a.button,button.button){display:inline-flex!important;justify-content:center;align-items:center;min-height:44px!important;min-width:44px!important;padding:.65rem 1rem!important;background:var(--editorial-ink)!important;color:var(--editorial-paper)!important;border:1px solid var(--editorial-ink)!important;border-radius:4px!important;text-shadow:none!important;box-shadow:none!important;filter:none!important;line-height:1.35!important}
+main .button::after,main .button::before{display:none!important}
+main :is(a.button,button.button).secondary{background:transparent!important;color:var(--editorial-ink)!important}
+main :is(a.button,button.button):not(:disabled):hover{background:#293c55!important;color:white!important}
+main :is(a.button,button.button):disabled{opacity:.55;cursor:not-allowed}
+main .bnd-card-choices{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;margin:.75rem 0}
+main .bnd-card-choices a{min-height:44px!important;min-width:44px!important;display:flex;align-items:center;justify-content:center;text-align:center;padding:.5rem .65rem;line-height:1.3;border-radius:4px;border:1px solid var(--editorial-ink);text-decoration:none}
+main .bnd-card-read{background:var(--editorial-ink);color:var(--editorial-paper)!important}
+main .bnd-card-read:hover{background:#293c55;color:#fff!important}
+main .bnd-card-watch{color:var(--editorial-ink)!important;background:transparent}
+main .bnd-card-watch:hover{background:#e8dfcd;color:var(--editorial-ink)!important}
+main .author-profile .opening{padding-inline-start:clamp(1rem,3vw,1.5rem)}
+main .letter-buttons{display:flex;align-items:stretch;flex-wrap:wrap;gap:.65rem}
+main .letter-buttons>.button{flex:1 1 11rem}
+main .letter-fields :is(input,textarea){max-width:100%;min-width:0}
+main .letter-fields input{min-height:44px}
+main .letter-fields textarea{min-height:9rem}
+main :is(.v6-volume-links,.reading-order,.breadcrumbs) a{min-width:44px;min-height:44px;touch-action:manipulation}
+main .reading-order a,main .breadcrumbs a{display:inline-flex;align-items:center}
+main .v6-volume-links>a:hover{background:#e4d7b8;color:#4b300e}
+@media(max-width:700px){
+  body>header .wordmark{display:inline-flex;align-items:center;min-height:44px}
+  main a:not(.button):not(.bnd-card-choices a),main button,main summary,footer a{min-width:44px;min-height:44px;touch-action:manipulation}
+  main a:not(.button):not(.bnd-card-choices a),footer a{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
+  main .book-card>a:first-child,main .card>a:first-child{display:block}
+  main .book-card :is(h2,h3){overflow-wrap:anywhere}
+  main .letter-buttons>.button{flex-basis:100%}
+  main .actions{gap:.65rem}
+  main .breadcrumbs{align-items:center}
+}
+@media(prefers-reduced-motion:reduce){body>header nav a,body>footer nav a{transition:none}}
