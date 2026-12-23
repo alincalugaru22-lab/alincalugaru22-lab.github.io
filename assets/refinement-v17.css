@@ -35,7 +35,7 @@
 /* Edge treatment is state-aware; the open book itself stays fully opaque.
    The bottom controls sit on a continuous, full-bleed gradient. */
 @media(min-width:1000px) and (min-aspect-ratio:6/5){
- #library.published-chapter:not([data-book-state="open"]) .published-scene{
+ #library.published-chapter[data-book-state="closed"] .published-scene{
   -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 87%,transparent 100%);
   mask-image:linear-gradient(to right,transparent 0%,#000 13%,#000 87%,transparent 100%)
  }
