@@ -60,10 +60,28 @@
     if (!source) return;
     video.preload=mode; source.src=source.dataset.src; delete source.dataset.src; video.load();
   }
-  function warmOpening() {
-    clearTimeout(openingWarmTimer);
-    if(allowAmbient() && !document.hidden && phase==='intro') attachVideo(opening,'metadata');
+  const wideEntrance=matchMedia('(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5)');
+  function selectOpeningFilm(){
+    const source=opening.querySelector('source');
+    const url=wideEntrance.matches?'./entrance/door-desktop-v6.mp4':'./entrance/door-opening-stable.mp4';
+    const poster=wideEntrance.matches?'./entrance/door-desktop-v6.webp':'./entrance/door-opening-stable.jpg';
+    if((source.getAttribute('src')||source.dataset.src)!==url){
+      opening.pause();source.removeAttribute('src');source.dataset.src=url;
+      opening.poster=poster;delete opening.dataset.poster;
+    }
   }
+  function warmOpening(){
+    clearTimeout(openingWarmTimer);
+    if(!document.hidden && phase==='intro' && (wideEntrance.matches || allowAmbient()) && !limitedData()){
+      selectOpeningFilm();attachVideo(opening,'metadata');
+    }
+  }
+  wideEntrance.addEventListener('change',()=>{
+    if(phase!=='intro')return;
+    selectOpeningFilm();
+    if(wideEntrance.matches)film.pause();
+    else if(!reduced.matches&&!limitedData()&&!document.hidden)playIntro();
+  });
   const nextPaint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   // One opaque matte separates two different camera shots. Never dissolve their faces together.
   async function throughVeil(change, {duration=230, reveal=350, tone='warm',ready} = {}) {
@@ -140,6 +158,7 @@
   }
 
   async function playIntro(recover=false) {
+    if(wideEntrance.matches){film.pause();return;}
     if(recover){introSurface.hold();stage.removeAttribute('data-entrance-frame');}
     attachVideo(film);
     if(recover)film.load();
@@ -259,6 +278,7 @@
     portalError.hidden = true;
     if (reduced.matches) { finishPortal(false); return; }
     status.textContent = 'Opening the book door.';
+    selectOpeningFilm();
     setPhase('loading');
     attachVideo(opening);
     opening.preload = 'auto';

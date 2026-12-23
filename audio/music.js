@@ -13,7 +13,7 @@
   button.type = 'button';
   stage.append(button);
   let enabled = false, userMuted = window.BNDSoundPreference?.enabled === false, activated = false, frame = 0, ticket = 0;
-  const entrance = () => ['intro', 'loading', 'opening'].includes(stage.dataset.phase);
+  const entrance = () => ['intro', 'loading', 'opening'].includes(stage.dataset.phase) && !document.getElementById('individual-reader')?.open && !document.getElementById('bnd-book-trailer')?.open;
   function label() {
     // The label describes the action: Music on starts, Music off stops.
     button.textContent = enabled ? 'Music off' : 'Music on';
@@ -74,6 +74,8 @@
     if (!entrance()) stop(true);
     else if (!document.hidden && !userMuted) play();
   }).observe(stage, {attributes:true, attributeFilter:['data-phase']});
+  for (const event of ['reader-open','bnd:book-trailer-open']) window.addEventListener(event,()=>stop(true));
+  for (const event of ['reader-close','bnd:book-trailer-close']) window.addEventListener(event,()=>{if(entrance())play()});
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
     else if (enabled && entrance()) play();

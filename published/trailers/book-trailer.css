@@ -34,3 +34,5 @@
  #bnd-book-trailer footer{grid-row:2;grid-column:2}
  #bnd-book-trailer button{max-width:100%}
 }
+
+#bnd-book-trailer .trailer-retry{padding:9px 16px;min-height:44px;background:#30261c;color:#f5e7cc;border:1px solid #b99a61;border-radius:20px;cursor:pointer}#bnd-book-trailer .trailer-retry[hidden]{display:none!important}

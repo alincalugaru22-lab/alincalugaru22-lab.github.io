@@ -11,7 +11,7 @@
   audio.volume = 0;
   stage.append(audio);
   let enabled = window.BNDSoundPreference?.enabled !== false, primed = false, activated = false, frame = 0, ticket = 0;
-  const inGarden = () => stage.dataset.phase === 'world';
+  const inGarden = () => stage.dataset.phase === 'world' || !!document.getElementById('individual-reader')?.open;
   const trailer = document.getElementById('latitude-trailer');
   const trailerAudible = () => trailer && !trailer.paused && !trailer.ended && !trailer.muted && trailer.volume > 0;
   const wanted = () => activated && enabled && inGarden() && !document.hidden && !document.getElementById("bnd-book-trailer")?.open && !trailerAudible();
@@ -37,7 +37,7 @@
   async function sync() {
     const current = ++ticket;
     if (!wanted()) {
-      if (document.hidden) { cancelAnimationFrame(frame); audio.pause(); audio.volume = 0; }
+      if (document.hidden || document.getElementById('bnd-book-trailer')?.open || trailerAudible()) { cancelAnimationFrame(frame); audio.pause(); audio.volume = 0; }
       else fade(0);
       label();
       return;
@@ -58,7 +58,7 @@
     if (!event.isTrusted) return;
     activated = true;
     if (!enabled) return;
-    if (inGarden()) { sync(); return; }
+    if (inGarden()) { if (!audible()) sync(); return; }
     if (primed || !event.isTrusted || !['intro', 'loading', 'opening'].includes(stage.dataset.phase)) return;
     primed = true;
     audio.volume = 0;

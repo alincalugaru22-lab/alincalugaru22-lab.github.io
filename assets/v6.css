@@ -69,3 +69,13 @@
 #individual-reader[data-v6-single] .sr-opening-back{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;z-index:4;padding:9px 13px;border:1px solid #c9ab6a75;border-radius:20px;background:#1f2017bb;color:#fff4d8}
 @media(max-width:420px){#individual-reader[data-v6-single] .sr-reading-header{grid-template-columns:55px minmax(0,1fr) auto}#individual-reader[data-v6-single] .sr-reading-header>button{padding-inline:6px;min-width:44px}}
 @media(max-height:500px){#individual-reader[data-v6-single] .sr-promo{justify-content:flex-start}}
+
+/* V6 Premium: opt-in, distraction-free reading; keeps all page navigation available. */
+#individual-reader[data-v6-single] #sr-focus{font-size:20px!important;min-width:36px!important;line-height:1!important;letter-spacing:0!important}
+#individual-reader[data-v6-single] #sr-focus[aria-pressed="true"]{background:#e5d6b7;color:#70572d;border-radius:6px}
+#individual-reader[data-reading-focus] .sr-reading-header h2,
+#individual-reader[data-reading-focus] :is(#sr-font,#sr-mode,#sr-sound){visibility:hidden}
+#individual-reader[data-reading-focus] .sr-reading-header{background:#eee3cd;border-bottom-color:transparent}
+#individual-reader[data-v6-single] .sr-purchase a:focus-visible,
+#individual-reader[data-v6-single] .sr-navigation button:focus-visible{outline:2px solid #65491e;outline-offset:2px}
+@media(max-width:360px){#individual-reader[data-v6-single] .sr-reading-header{grid-template-columns:48px minmax(0,1fr) auto;gap:2px}#individual-reader[data-v6-single] .sr-tools button{min-width:29px!important;padding-inline:4px!important}}

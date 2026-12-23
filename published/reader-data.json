@@ -329,7 +329,15 @@
         "url": "https://www.amazon.com/dp/B0HQSDLXKF",
         "format": "Hardcover"
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 1",
+      "number": 1,
+      "prev": null,
+      "next": "nodia"
+    }
   },
   {
     "title": "NODIA",
@@ -353,7 +361,15 @@
         "url": "https://www.amazon.com/dp/B0HR5HL18G",
         "format": "Hardcover"
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 2",
+      "number": 2,
+      "prev": "latitude-91-inside-or-outside",
+      "next": "vareth"
+    }
   },
   {
     "title": "VARETH",
@@ -377,7 +393,15 @@
         "url": "https://www.amazon.com/dp/B0HR2SBYJW",
         "format": "Hardcover"
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 3",
+      "number": 3,
+      "prev": "nodia",
+      "next": "eradyn"
+    }
   },
   {
     "title": "My Angel, My Problem",
@@ -415,7 +439,15 @@
         "url": "https://www.amazon.com/dp/B0HRWZ9MZM",
         "format": "Hardcover"
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 4",
+      "number": 4,
+      "prev": "vareth",
+      "next": "zirat"
+    }
   },
   {
     "title": "ZIRAT",
@@ -433,7 +465,15 @@
         "url": "https://www.amazon.com/dp/B0HSP2C9J1",
         "format": "Hardcover"
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 5",
+      "number": 5,
+      "prev": "eradyn",
+      "next": "kryvan"
+    }
   },
   {
     "title": "Moki & Pip — The Carrot Map",
@@ -453,7 +493,15 @@
         "url": "https://www.amazon.com/dp/B0HS1LVW37",
         "format": ""
       }
-    ]
+    ],
+    "series": {
+      "name": "Moki & Pip",
+      "path": "/series/moki-pip/",
+      "label": "Volume 1",
+      "number": 1,
+      "prev": null,
+      "next": "moki-pip-the-sneezing-wood"
+    }
   },
   {
     "title": "Moki & Pip — The Sneezing Wood",
@@ -473,7 +521,15 @@
         "url": "https://www.amazon.com/dp/B0HSRKZNMF",
         "format": ""
       }
-    ]
+    ],
+    "series": {
+      "name": "Moki & Pip",
+      "path": "/series/moki-pip/",
+      "label": "Volume 2",
+      "number": 2,
+      "prev": "moki-pip-the-carrot-map",
+      "next": "moki-pip-the-last-christmas-light"
+    }
   },
   {
     "title": "Pact with AILO 2",
@@ -550,7 +606,15 @@
         "url": "https://www.amazon.com/dp/B0HTHMGBCM",
         "format": ""
       }
-    ]
+    ],
+    "series": {
+      "name": "Moki & Pip",
+      "path": "/series/moki-pip/",
+      "label": "Christmas special",
+      "number": null,
+      "prev": "moki-pip-the-sneezing-wood",
+      "next": null
+    }
   },
   {
     "title": "KRYVAN",
@@ -564,7 +628,15 @@
         "url": "https://www.amazon.com/dp/B0HVTZ3LD8",
         "format": ""
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 6",
+      "number": 6,
+      "prev": "zirat",
+      "next": "thareon"
+    }
   },
   {
     "title": "THAREON",
@@ -578,7 +650,15 @@
         "url": "https://www.amazon.com/dp/B0HVZNPCXS",
         "format": ""
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 7",
+      "number": 7,
+      "prev": "kryvan",
+      "next": "herythan"
+    }
   },
   {
     "title": "HERYTHAN",
@@ -592,7 +672,15 @@
         "url": "https://www.amazon.com/dp/B0HWDD5VNC",
         "format": ""
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 8",
+      "number": 8,
+      "prev": "thareon",
+      "next": "karveth"
+    }
   },
   {
     "title": "KARVETH",
@@ -606,7 +694,15 @@
         "url": "https://www.amazon.com/dp/B0HWFFTHRR",
         "format": ""
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 9",
+      "number": 9,
+      "prev": "herythan",
+      "next": "atherion"
+    }
   },
   {
     "title": "The Universe That Died Twice",
@@ -676,7 +772,15 @@
         "url": "https://www.amazon.com/dp/B0HX4BHV63",
         "format": "Hardcover"
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 10",
+      "number": 10,
+      "prev": "karveth",
+      "next": "elyndar"
+    }
   },
   {
     "title": "ELYNDAR",
@@ -690,6 +794,14 @@
         "url": "https://www.amazon.com/dp/B0HX3LHQM2",
         "format": "Hardcover"
       }
-    ]
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 11",
+      "number": 11,
+      "prev": "atherion",
+      "next": null
+    }
   }
 ]
