@@ -1,0 +1,102 @@
+/* Approved Library video, full-frame. Only the Library chapter is restyled. */
+#library-world .library-scene[data-layout="magnolia-v7"] .island {
+  object-fit:fill;
+  clip-path:none;
+  mask-image:none;
+}
+#library-world .library-scene[data-layout="magnolia-v7"] #library-tail {
+  z-index:1;
+  opacity:0;
+}
+#library-world .library-scene[data-layout="magnolia-v7"] #library-tail[data-tail-active] {opacity:1}
+#library-world .library-scene[data-layout="magnolia-v7"] .book-navigation {
+  z-index:2;
+  pointer-events:none;
+}
+#library-world .library-scene[data-layout="magnolia-v7"] .book-choice {
+  pointer-events:auto;
+  -webkit-tap-highlight-color:transparent;
+}
+#library-world .library-scene[data-layout="magnolia-v7"] .book-title {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  animation:none;
+}
+#library-world .library-scene[data-layout="magnolia-v7"] .book-title::after {display:none}
+/* Touch regions match the original three 3D covers, not the retired plate. */
+#library-world [data-format="mobile"] .book-choice--universe {inset:55% 65% 10.1% 2.4%}
+#library-world [data-format="mobile"] .book-choice--published {inset:55% 33.6% 10.1% 35.1%}
+#library-world [data-format="mobile"] .book-choice--coming {inset:55% 2% 10.1% 67.4%}
+#library-world [data-format="desktop"] .book-choice--universe {inset:41% 67% 5.2% 12.1%}
+#library-world [data-format="desktop"] .book-choice--published {inset:40% 39.4% 5.2% 40.3%}
+#library-world [data-format="desktop"] .book-choice--coming {inset:40% 11.1% 5.2% 68.3%}
+.stage:has(#library-world[aria-hidden="false"] [data-format="mobile"]) {
+  width:min(100vw,57.6923077svh);
+  height:auto;
+  aspect-ratio:480/832;
+}
+body .stage:has(#library-world[aria-hidden="false"] [data-format="desktop"]) {
+  width:min(100vw,173.333333svh);
+  height:auto;
+  aspect-ratio:832/480;
+  mask-image:none;
+  box-shadow:none;
+}
+/* Do not show the old portrait Library scenery behind the wide film. */
+body:has(#library-world[aria-hidden="false"] [data-format="desktop"]) .v6-desktop-backdrop {display:none}
+
+/* V6 Premium: keep the current header, but retire its old composite plate
+   only while this chapter is active. The original film retains native ratio. */
+body.v6-responsive > #book:has(#library-world[aria-hidden="false"]) {
+  width:100%!important;
+  max-width:none!important;
+  height:max(260px,calc(100svh - var(--bnd-header-height,64px)))!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  border-radius:0!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+#library-world.library-chapter:has([data-layout="magnolia-v7"]) {
+  background:#172019!important;
+  overflow:hidden!important;
+}
+#library-world .library-scene[data-layout="magnolia-v7"] {
+  --frame-ratio:832/480;
+  position:absolute!important;
+  inset:auto!important;
+  left:50%!important;
+  top:calc((100% - 48px)/2)!important;
+  transform:translate(-50%,-50%)!important;
+  height:min(calc(100% - 48px),calc(100vw * 480 / 832))!important;
+  width:auto!important;
+  aspect-ratio:832/480!important;
+  overflow:hidden!important;
+}
+#library-world .library-scene[data-format="mobile"] {
+  height:min(calc(100% - 48px),calc(100vw * 832 / 480))!important;
+  aspect-ratio:480/832!important;
+}
+#library-world .library-scene[data-layout="magnolia-v7"] > :is(img,video).island {
+  position:absolute!important;
+  inset:0!important;
+  transform:none!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:fill!important;
+  clip-path:none!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+}
+#book #library-world .library-controls {
+  left:50%!important;right:auto!important;bottom:0!important;
+  transform:translateX(-50%)!important;
+  width:min(420px,100%)!important;
+  border-radius:7px 7px 0 0!important;
+  background:#172019!important;
+}

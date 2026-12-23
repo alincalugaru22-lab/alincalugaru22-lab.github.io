@@ -570,7 +570,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 }
 </style>
 <link rel="stylesheet" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=visible12">
-</head>
+<link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=1"></head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
   <a class="bnd-wordmark" href="/" aria-label="Alin Alex Călugăru — Home">ALIN ALEX CĂLUGĂRU</a>
@@ -635,13 +635,13 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     <button id="world-sound" type="button" aria-pressed="false">Sound</button>
   </div>
   <section id="library-world" class="chapter library-chapter" inert aria-hidden="true" aria-label="Library">
-    <div class="library-scene" data-layout="published">
-    <img class="island" id="library-island" loading="lazy" decoding="async" data-src="./library-preview/library-published-plate.webp" width="941" height="1672" alt="Three books on a wooden table beside a pond, under pink magnolia flowers and a waterfall.">
-    <video id="library-film" data-poster="/library-preview/library-published-plate.webp" class="island library-film" muted playsinline preload="none" aria-hidden="true">
-      <source src="./library-preview/bazin-intro.mp4" type="video/mp4">
+    <div class="library-scene" data-layout="magnolia-v7" data-format="mobile">
+    <img class="island" id="library-island" loading="lazy" decoding="async" data-src="./library-preview/library-magnolia-v7-mobile-poster.webp" width="480" height="832" alt="Three books on a wooden table beside a pond, under pink magnolia flowers and a waterfall.">
+    <video id="library-film" data-poster="/library-preview/library-magnolia-v7-mobile-poster.webp" class="island library-film" muted playsinline preload="none" aria-hidden="true">
+      <source src="./library-preview/library-magnolia-v7-mobile-intro.mp4" type="video/mp4">
     </video>
-    <video id="library-tail" data-poster="/library-preview/library-published-plate.webp" class="island library-film" loop muted playsinline preload="none" aria-hidden="true">
-      <source src="./library-preview/bazin-loop.mp4" type="video/mp4">
+    <video id="library-tail" data-poster="/library-preview/library-magnolia-v7-mobile-poster.webp" class="island library-film" loop muted playsinline preload="none" aria-hidden="true">
+      <source src="./library-preview/library-magnolia-v7-mobile-ambient.mp4" type="video/mp4">
     </video>
     <nav class="book-navigation" aria-label="Library sections">
       <a class="book-choice book-choice--universe" href="#literary-universe" aria-label="Literary Universe">
@@ -917,7 +917,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 
 
 
-<script src="/assets/cinema-geometry.js?v=once10" defer></script><script src="/assets/approved-entrance-garden.js?v=mobile-pan13" defer></script><script src="/assets/core.js?v=once10" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-premium-20261223" defer></script><script src="/assets/experience.js?v=approved-scenes-2" defer></script><script id="bnd-primary-navigation-js">
+<script src="/assets/cinema-geometry.js?v=once10" defer></script><script src="/assets/approved-entrance-garden.js?v=mobile-pan13" defer></script><script src="/library-preview/magnolia-v7.js?v=1" defer></script><script src="/assets/core.js?v=once10" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-premium-20261223" defer></script><script src="/assets/experience.js?v=approved-scenes-2" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
   const stage=document.getElementById('book');
