@@ -572,7 +572,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 <link rel="stylesheet" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=visible12">
 <link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=immersive14"><link rel="stylesheet" href="/library-preview/immersive-sections.css?v=1"><link rel="alternate" type="application/rss+xml" title="Books Never Die — New books" href="/feed.xml">
 <link rel="stylesheet" href="/assets/refinement-v17.css?v=17.2">
-</head>
+<link rel="stylesheet" href="/assets/story-by-mood.css?v=1"></head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
   <a class="bnd-wordmark" href="/" aria-label="Alin Alex Călugăru — Home">ALIN ALEX CĂLUGĂRU</a>
@@ -613,6 +613,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   </div>
   <blockquote class="papyrus-note"><p>Words outlive<br>the hand that<br>writes them.</p></blockquote>
   <button id="portal" class="portal" type="button" aria-label="Touch to open the book door" hidden></button>
+  <button id="bnd-mood-inscription" class="bnd-mood-inscription" type="button" lang="en" aria-haspopup="dialog" aria-controls="bnd-mood-dialog" aria-expanded="false">Choose a story by mood</button>
   <noscript><a class="portal" href="/books/" aria-label="Browse published books"></a></noscript>
   <p class="sr-only" id="entrance-controls-label">Entrance controls</p>
   <div id="entrance-controls" class="entrance-controls" role="group" aria-labelledby="entrance-controls-label">
@@ -968,6 +969,8 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
  if(total)document.querySelectorAll('[data-bnd-catalog-total]').forEach(node=>{node.textContent=String(total)});
 })();
 </script>
+<dialog id="bnd-mood-dialog" lang="en" aria-labelledby="bnd-mood-title"><div class="bnd-mood-heading"><h2 id="bnd-mood-title">Choose a story by mood</h2><button class="bnd-mood-close" type="button" aria-label="Close">×</button></div><div class="bnd-mood-grid" role="group" aria-label="What would you like to read?"><button class="bnd-mood-choice" type="button" data-mood="calm" aria-pressed="false">Calm</button><button class="bnd-mood-choice" type="button" data-mood="mystery" aria-pressed="false">Mystery</button><button class="bnd-mood-choice" type="button" data-mood="laughter" aria-pressed="false">Laughter</button><button class="bnd-mood-choice" type="button" data-mood="children" aria-pressed="false">For children</button></div><p id="bnd-mood-status" class="sr-only" role="status" aria-live="polite"></p><div id="bnd-mood-results"></div></dialog>
+<script src="/assets/story-by-mood.js?v=1" defer></script>
 </body>
 </html>
 

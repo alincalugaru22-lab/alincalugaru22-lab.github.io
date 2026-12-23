@@ -1,0 +1,26 @@
+/* A wall inscription anchored to the approved 1280 × 720 entrance framing. */
+#book > .bnd-mood-inscription{display:none;position:absolute;z-index:8;left:calc(var(--opening-left,50%) + var(--opening-width,100%) * .046875);top:calc(50% - var(--opening-height,100%) * .3680556);transform:translate(-50%,-50%) rotate(-9deg);width:calc(var(--opening-width,100%) * .171875);max-width:calc(100% - 12px);min-height:44px;padding:0 3px;border:0;border-radius:4px;background:none;color:#f8e6bf;font:italic 600 clamp(13px,calc(var(--opening-width,100%) * .0125),27px)/1.15 Georgia,"Times New Roman",serif;text-align:center;letter-spacing:.015em;text-shadow:0 1px 2px #392b22,0 0 1px #2c2017;white-space:nowrap;cursor:pointer;pointer-events:auto;box-shadow:none;-webkit-tap-highlight-color:transparent}
+#book[data-view="entrance"][data-phase="intro"] > .bnd-mood-inscription{display:flex;align-items:center;justify-content:center}
+#book .bnd-mood-inscription:hover,#book .bnd-mood-inscription:focus-visible{color:#fff7e2;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#book .bnd-mood-inscription:focus-visible{outline:2px solid #fff3d4;outline-offset:3px}
+#book .bnd-mood-inscription::before,#book .bnd-mood-inscription::after{display:none!important}
+#bnd-mood-dialog:not([open]){display:none!important}
+#bnd-mood-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(540px,calc(100vw - 24px));max-width:none;max-height:min(760px,calc(100dvh - 28px));overflow:auto;padding:clamp(18px,4vw,30px);color:#322619;background:#f8f2e6;border:1px solid #a48a56;border-radius:8px;box-shadow:0 22px 65px #17100680;font-family:Georgia,"Times New Roman",serif;scrollbar-width:thin}
+#bnd-mood-dialog::backdrop{background:#211b16a3;backdrop-filter:blur(3px)}
+#bnd-mood-dialog .bnd-mood-heading{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px}
+#bnd-mood-dialog h2{font:400 clamp(21px,4.5vw,27px)/1.15 Georgia,serif;color:#3b2b1d;margin:0}
+#bnd-mood-dialog .bnd-mood-close{flex:none;min-height:44px;min-width:44px;display:grid;place-items:center;padding:0;background:transparent;border:0;color:#624c2b;font:400 27px/1 Georgia,serif;cursor:pointer}
+#bnd-mood-dialog .bnd-mood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#bnd-mood-dialog .bnd-mood-choice{min-height:52px;padding:12px 8px;border:1px solid #c5b697;border-radius:4px;background:#fffcf6;color:#4f3d28;font:400 17px/1.2 Georgia,serif;cursor:pointer}
+#bnd-mood-dialog .bnd-mood-choice[aria-pressed="true"]{background:#4b4838;color:#fff4d8;border-color:#4b4838}
+#bnd-mood-dialog :is(button,a):focus-visible{outline:2px solid #795b27;outline-offset:3px}
+#bnd-mood-dialog #bnd-mood-results{margin-top:20px;display:grid;gap:10px}
+#bnd-mood-dialog #bnd-mood-results:empty{display:none}
+#bnd-mood-dialog .bnd-mood-book{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:14px;min-height:74px;padding:9px;border:1px solid #e0d5c1;border-radius:4px;color:#332619;background:#fffcf6;text-decoration:none}
+#bnd-mood-dialog .bnd-mood-book:hover{border-color:#9c8253}
+#bnd-mood-dialog .bnd-mood-book img{width:64px;height:80px;object-fit:contain;display:block}
+#bnd-mood-dialog .bnd-mood-book strong{display:block;font:600 16px/1.25 Georgia,serif}
+#bnd-mood-dialog .bnd-mood-book small{display:block;margin-top:6px;color:#765a30;font:400 13px/1.15 Georgia,serif}
+@media(min-width:1000px){#bnd-mood-dialog .bnd-mood-book img{height:88px}}
+@media(max-width:340px){#book>.bnd-mood-inscription{font-size:clamp(11px,calc(var(--opening-width,100%) * .012),16px)}#bnd-mood-dialog .bnd-mood-choice{font-size:15px}}
+@media(prefers-reduced-motion:reduce){#bnd-mood-dialog::backdrop{backdrop-filter:none}}
