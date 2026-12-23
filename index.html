@@ -269,6 +269,51 @@ body.v6-responsive > .stage[data-phase="intro"] .entrance-controls{
 @media(max-width:360px){.bnd-primary-header nav .bnd-catalog-menu .bnd-catalog-count{font-size:.875rem}}
 @media(forced-colors:active){.bnd-catalog-count{color:LinkText}.bnd-catalog-discover{border-color:LinkText}}
 </style>
+<style id="bnd-cover-gallery-css">
+/* Stage 3 — the catalogue, not the cinematic book or reader, becomes a generous cover gallery. */
+body.v6-responsive > #book[data-view="reading"]:has(#library-index[aria-hidden="false"]){
+  width:min(100%,1120px);height:max(300px,calc(100svh - var(--bnd-header-height,64px)));aspect-ratio:auto;
+}
+.v6-responsive #library-index .sheet__body{
+  width:100%;max-width:1080px;padding-inline:clamp(14px,3vw,30px);
+}
+.v6-responsive #library-index #books-results{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));
+  gap:clamp(24px,3vw,38px);align-items:stretch;margin-top:1.35rem;
+}
+#library-index #books-results li{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;
+  justify-items:center;gap:14px;padding:0 0 25px;align-content:start;
+  border-bottom:1px solid #b8975a55;min-width:0;
+}
+#library-index #books-results li[hidden]{display:none!important}
+#library-index #books-results .catalog-cover{
+  display:block;width:min(100%,232px);flex:none;align-self:start;
+  text-decoration:none;border:0;background:transparent;
+}
+#library-index #books-results .catalog-cover img{
+  display:block;width:100%;height:auto;aspect-ratio:669/1008;object-fit:contain;
+  filter:drop-shadow(0 6px 9px #0f1b3325);
+}
+#library-index #books-results .catalog-info{
+  width:100%;max-width:280px;min-width:0;gap:9px;align-items:center;text-align:center;
+}
+#library-index #books-results .catalog-title{
+  font-size:clamp(17px,2.1vw,22px);line-height:1.25;overflow-wrap:anywhere;
+}
+#library-index #books-results .catalog-actions{justify-content:center;align-items:center;margin-top:auto}
+#library-index #books-results .catalog-actions a{font-size:.875rem;min-height:44px}
+#library-index #books-results :is(.catalog-cover,.catalog-title):focus-visible{
+  outline:2px solid #75501d;outline-offset:4px;
+}
+@media(max-width:600px){
+  .v6-responsive #library-index #books-results{grid-template-columns:1fr}
+  #library-index #books-results .catalog-cover{width:min(100%,240px)}
+  #library-index .book-filters{display:grid;grid-template-columns:minmax(0,1fr)}
+  #library-index .book-filters fieldset{min-width:0}
+}
+@media(forced-colors:active){#library-index #books-results :is(.catalog-cover,.catalog-title):focus-visible{outline-color:Highlight}}
+</style>
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
