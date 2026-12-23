@@ -4,10 +4,32 @@
   const world = document.querySelector('#library-world');
   const scene = world?.querySelector('[data-layout="magnolia-v7"]');
   if (!scene) return;
-  const wide = matchMedia('(min-width:800px) and (min-aspect-ratio:6/5)').matches;
+  const wide = matchMedia('(min-aspect-ratio:6/5)').matches;
   const format = wide ? 'desktop' : 'mobile';
   const path = '/library-preview/library-magnolia-v7-' + format;
   scene.dataset.format = format;
+  world.style.setProperty('--library-backdrop', 'url("' + path + '-start.webp")');
+  // Keep the accepted geometry from the source clips; for an unusually wide
+  // or tall display allow natural scenery at the margins, not black bars.
+  const sourceW = wide ? 832 : 480, sourceH = wide ? 480 : 832;
+  const woodBelowBooks = wide ? 25 : 88;
+  function fitFrame() {
+    const w=world.clientWidth, h=world.clientHeight;
+    if(!w||!h) return;
+    const controlsHeight=Math.max(48,world.querySelector('.library-controls').offsetHeight);
+    const scale=Math.min(w/sourceW, h*1.24/sourceH);
+    const frameW=sourceW*scale,frameH=sourceH*scale;
+    const lift=Math.max(0,controlsHeight-woodBelowBooks*scale);
+    world.style.setProperty('--library-frame-w',frameW+'px');
+    world.style.setProperty('--library-foot-gap',lift+'px');
+    scene.toggleAttribute('data-edge-top',frameH+lift<h-1);
+    scene.toggleAttribute('data-edge-side',frameW<w-1);
+  }
+  const resize = new ResizeObserver(fitFrame);
+  resize.observe(world);
+  resize.observe(world.querySelector('.library-controls'));
+  fitFrame();
+
   const island = scene.querySelector('#library-island');
   const conn = navigator.connection;
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches ||

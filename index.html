@@ -570,7 +570,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 }
 </style>
 <link rel="stylesheet" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=visible12">
-<link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=1"></head>
+<link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=immersive14"></head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
   <a class="bnd-wordmark" href="/" aria-label="Alin Alex Călugăru — Home">ALIN ALEX CĂLUGĂRU</a>
@@ -658,9 +658,10 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     </div>
     <div class="world-controls library-controls" aria-label="Library scene controls">
       <a class="sheet__back" href="#book" aria-label="Back to the garden">Garden</a>
-      <button id="library-motion" type="button" aria-label="Play Library video">Play</button>
+      <button id="library-home" type="button" aria-label="Home — return to the book door">Home</button>
       <button id="library-sound" type="button" aria-label="Library sound" aria-pressed="false">Sound</button>
     </div>
+    <button id="library-motion" class="library-motion-accessible" type="button" aria-label="Play Library video">Play</button>
   </section>
   <section id="literary-universe" class="chapter literary-chapter" inert aria-hidden="true" aria-label="Literary Universe">
     <div class="literary-scene">
@@ -917,7 +918,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 
 
 
-<script src="/assets/cinema-geometry.js?v=once10" defer></script><script src="/assets/approved-entrance-garden.js?v=mobile-pan13" defer></script><script src="/library-preview/magnolia-v7.js?v=1" defer></script><script src="/assets/core.js?v=once10" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-premium-20261223" defer></script><script src="/assets/experience.js?v=approved-scenes-2" defer></script><script id="bnd-primary-navigation-js">
+<script src="/assets/cinema-geometry.js?v=once10" defer></script><script src="/assets/approved-entrance-garden.js?v=mobile-pan13" defer></script><script src="/library-preview/magnolia-v7.js?v=immersive14" defer></script><script src="/assets/core.js?v=library14" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/book-trailer.js?v=v6-premium-20261223" defer></script><script src="/assets/experience.js?v=approved-scenes-2" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
   const stage=document.getElementById('book');
