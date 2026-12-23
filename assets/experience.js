@@ -51,7 +51,7 @@ function updateSeries(list){
   button.onclick=()=>{if(!neighbor||busy)return;const origin=lastFocus;closeReader();open(neighbor.slug,origin,true)};
  }
 }
-function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v=free15',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
+function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v=free15-r2',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
 const imagePath=s=>String(s||'').replace(/^\.\//,'/');
 function fallbackBook(slug){if(/^[a-z0-9-]+$/.test(slug))location.assign('/books/'+slug+'/#opening-excerpt')}
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
@@ -136,7 +136,7 @@ function promo(target){
 function render(target,n){
  if(n>=pages.length){promo(target);return}
  const p=pages[n];if(p.src){target.replaceChildren();const picture=el('div','sr-picture'),img=el('img');img.src=p.src;img.alt=p.text||selected.title+' — '+t('Illustrations')+' '+(n+1);picture.append(img);target.append(picture);img.addEventListener('load',()=>{if(!busy&&target===sheet)cached=null},{once:true});img.addEventListener('error',()=>{if(p.text&&img.isConnected){content(target,n,[p.text]);cached=null}},{once:true});return}
- if(p.exact){target.replaceChildren();const copy=el('div','sr-copy sr-preserved'),para=el('p',null,p.text);copy.append(para);target.append(copy);let fs=parseFloat(getComputedStyle(copy).fontSize);while(copy.scrollHeight>copy.clientHeight+1&&fs>15){fs-=.5;copy.style.fontSize=fs+'px'};return}
+ if(p.exact){target.replaceChildren();const copy=el('div','sr-copy sr-preserved'),para=el('p',null,p.text);copy.append(para);target.append(copy);let fs=parseFloat(getComputedStyle(copy).fontSize);while(copy.scrollHeight>copy.clientHeight+1&&fs>15){fs-=.5;copy.style.fontSize=fs+'px'}if(copy.scrollHeight>copy.clientHeight+1)copy.style.justifyContent='flex-start';return}
  const copy=content(target,n,p.items);if(copy.scrollHeight>copy.clientHeight+1)copy.style.overflowY='auto';
 }
 function controls(){
