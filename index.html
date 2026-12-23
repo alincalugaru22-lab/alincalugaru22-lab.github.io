@@ -254,6 +254,10 @@ body.v6-responsive > .bnd-primary-header {
 .bnd-catalog-count{font:400 .875rem/1.2 Georgia,serif;color:#e4cc9b;white-space:nowrap;letter-spacing:0}
 .bnd-catalog-menu:hover,.bnd-catalog-menu[aria-current]{text-decoration:underline;text-underline-offset:.25em}
 .stage .entrance-controls #return-library .bnd-catalog-count{font-size:.875rem;line-height:1.1}
+/* Keep the existing action row inside the initial viewport, including the space occupied by the new header. */
+body.v6-responsive > .stage[data-phase="intro"] .entrance-controls{
+  bottom:max(8px,env(safe-area-inset-bottom),calc(100% + var(--bnd-header-height,64px) - 100svh + max(8px,env(safe-area-inset-bottom))));
+}
 .site-overview .bnd-catalog-discover{
   display:inline-flex;flex-direction:column;justify-content:center;align-items:center;
   gap:.25rem;min-height:48px;max-width:100%;margin:.25rem 0 .4rem;
