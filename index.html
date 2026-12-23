@@ -382,6 +382,149 @@ body.v6-responsive > #book[data-view="reading"]:has(#library-index[aria-hidden="
  }
 }
 </style>
+<style id="bnd-desktop-cinematic-layout">
+/* Desktop only. Each surround is one coherent photograph, not two stretched
+   slices. The original portrait films keep their native aspect and tracking. */
+@media(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5){
+ body.v6-responsive{
+  --bnd-scene-height:calc(100svh - var(--bnd-header-height,64px));
+  --bnd-frame-height:max(300px,calc(var(--bnd-scene-height) - 24px));
+ }
+ body.v6-responsive > .v6-desktop-backdrop{
+  inset:var(--bnd-header-height,64px) 0 0;
+  background-size:cover;background-position:center;
+ }
+ body.v6-responsive > .v6-desktop-backdrop::before,
+ body.v6-responsive > .v6-desktop-backdrop::after{content:none!important;display:none!important}
+ body.v6-responsive[data-surround="entrance"] > .v6-desktop-backdrop{
+  background-image:linear-gradient(90deg,#1a171338,#171b193d 25%,#15181675 50%,#171b193d 75%,#1a171338),url('/responsive/study-wide.webp');
+  background-position:center,56% center;
+ }
+ body.v6-responsive[data-surround="library"] > .v6-desktop-backdrop{
+  background-image:linear-gradient(90deg,#111b1633,#101a164d),url('/responsive/library-panorama-v6.webp');
+ }
+ body.v6-responsive[data-surround="literary"] > .v6-desktop-backdrop{
+  background-image:linear-gradient(90deg,#20180b40,#20180b65),url('/responsive/literary-wide.webp');
+  background-size:cover,310% auto;background-position:center,right center;
+ }
+ body.v6-responsive[data-surround="books"] > .v6-desktop-backdrop{
+  background-image:linear-gradient(#1b20182d,#26160e4d),url('/responsive/books-wide.webp');
+ }
+ body.v6-responsive[data-surround="studio"] > .v6-desktop-backdrop{display:none!important}
+ /* The vertical films are original masters. Frame them explicitly, never
+    stretch them to fill a landscape screen or blend unrelated edges. */
+ body.v6-responsive:is([data-surround="entrance"],[data-surround="library"],[data-surround="literary"]) > #book{
+  width:min(100%,calc(var(--bnd-frame-height) * .5625));
+  height:var(--bnd-frame-height);aspect-ratio:9/16;
+  margin:12px auto;mask-image:none;-webkit-mask-image:none;
+  box-shadow:0 10px 42px #12150fb3,0 0 0 1px #e6d3ad80;
+  border-radius:5px;overflow:hidden;
+ }
+ body.v6-responsive[data-surround="entrance"] > #book{
+  width:min(100%,calc(var(--bnd-frame-height) * 768 / 1344));aspect-ratio:768/1344;
+ }
+ /* Desktop library: one panoramic garden, with the original tabletop
+    and original HTML book hotspots composited at their native ratio.
+    Only the waterfall portion of the unchanged video is blended in. */
+ body.v6-responsive[data-surround="library"] > #book{
+  width:100%;height:var(--bnd-scene-height);margin:0;aspect-ratio:auto;
+  border-radius:0;box-shadow:none;overflow:clip;
+ }
+ body.v6-responsive[data-surround="library"] > .v6-desktop-backdrop{display:none!important}
+ #library-world.library-chapter{
+  --bnd-lib-plate-h:calc(var(--bnd-scene-height) * 1.17);
+  --bnd-lib-plate-w:calc(var(--bnd-lib-plate-h) * .562799);
+  --bnd-lib-bg-h:max(var(--bnd-scene-height),calc(100vw * .562799));
+  --bnd-lib-bg-w:max(100vw,calc(var(--bnd-scene-height) * 1.776833));
+  --bnd-lib-line:calc(var(--bnd-scene-height)*.5 + var(--bnd-lib-bg-h)*.144);
+  --bnd-lib-top:calc(var(--bnd-lib-line) - var(--bnd-lib-plate-h)*.609);
+  --bnd-lib-film-w:calc(var(--bnd-lib-bg-w)*.39);
+  --bnd-lib-film-h:calc(var(--bnd-lib-film-w)*1.777778);
+  background:#24372c url('/responsive/library-panorama-v6.webp') center/cover no-repeat;
+  overflow:clip;
+ }
+ #library-world .library-scene{
+  inset:auto;left:calc(50% - var(--bnd-lib-plate-w)*.5);top:var(--bnd-lib-top);
+  width:var(--bnd-lib-plate-w);height:var(--bnd-lib-plate-h);overflow:visible;
+ }
+ #library-world .library-scene > #library-island{
+  mask-image:linear-gradient(to bottom,transparent 58%,#000 63%,#000 84%,transparent 88%),linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);
+  mask-composite:intersect;
+  -webkit-mask-composite:source-in;
+ }
+ #library-world .library-scene > video.library-film{
+  inset:auto;left:calc(var(--bnd-lib-plate-w)*.5 + var(--bnd-lib-bg-w)*.293 - var(--bnd-lib-film-w)*.805);
+  top:calc(var(--bnd-scene-height)*.5 - var(--bnd-lib-bg-h)*.148 - var(--bnd-lib-top) - var(--bnd-lib-film-h)*.32);
+  width:var(--bnd-lib-film-w);height:var(--bnd-lib-film-h);object-fit:contain;clip-path:none;
+  mask-image:radial-gradient(ellipse 14% 9% at 81% 32%,#000 0 30%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 14% 9% at 81% 32%,#000 0 30%,transparent 100%);
+  pointer-events:none;
+ }
+ #library-world .library-controls{left:50%;right:auto;transform:translateX(-50%);bottom:0;width:min(420px,90%);border-radius:8px 8px 0 0;background:#172018e6}
+ /* Both the chapter and the persistent header fit within one viewport. */
+ body.v6-responsive > #book:is([data-view="reading"],[data-view="author"],[data-view="contact"],[data-view="workshop"],[data-view="atlas"],[data-view="cinema"],[data-view="published"]){
+  height:max(300px,var(--bnd-scene-height));aspect-ratio:auto;margin-block:0;
+  box-sizing:border-box;mask-image:none;-webkit-mask-image:none;
+ }
+ body.v6-responsive > #book[data-view="reading"]{width:min(100%,1160px)}
+ body.v6-responsive > #book[data-view="author"]{width:min(100%,1100px)}
+ body.v6-responsive > #book[data-view="contact"]{width:min(100%,1000px)}
+ body.v6-responsive > #book[data-view="atlas"]{width:100%;max-width:100%}
+ body.v6-responsive > #book[data-view="cinema"]{width:100%;max-width:100%}
+ body.v6-responsive > #book[data-view="workshop"]{width:100%;max-width:100%}
+ #book[data-view="workshop"] .chapter-sound{top:calc(var(--bnd-header-height,64px) + 12px);bottom:auto}
+ body.v6-responsive > #book[data-view="published"]{
+  width:100%;max-width:100%;background:transparent;box-shadow:none;overflow:clip;
+ }
+ #book[data-view="published"] #library.published-chapter{
+  background:#263423 linear-gradient(#1b20182d,#26160e4d)!important;
+  background-image:linear-gradient(#1b20184d,#26160e4d),url('/responsive/books-wide.webp')!important;
+  background-size:cover!important;background-position:center!important;
+ }
+ /* Keep the original three books and its film on their own stage. Let the
+    literary spread use a broader photographic crop, without duplicating
+    the book or misaligning its original cover overlays. */
+ body.v6-responsive[data-surround="literary"] > #book{
+  width:min(80vw,calc(var(--bnd-scene-height) * .79),880px);
+  height:var(--bnd-scene-height);margin:0 auto;border-radius:0;overflow:clip;
+ }
+ #literary-universe{overflow:clip}
+ #literary-universe .literary-scene{
+  position:absolute;inset:auto;left:0;top:50%;
+  width:100%;height:auto;aspect-ratio:9/16;
+  transform:translateY(-55%);
+ }
+ #literary-universe .literary-back{z-index:5}
+ #library.published-chapter .published-header{
+  background:linear-gradient(#141c16d9,#141c1600);
+ }
+
+ #library.published-chapter .published-space{inset:0;overflow:clip}
+ #library.published-chapter .published-scene{
+  width:min(100%,calc((100cqh - 24px) * .5625));
+  box-shadow:0 10px 42px #12150f99,0 0 0 1px #e6d3ad65;border-radius:5px;
+ }
+ #library[data-book-state="open"] .published-scene{
+  position:absolute;top:50%;left:50%;
+  width:min(80vw,79cqh,880px);height:auto;max-height:none;
+  transform:translate(-50%,-55.5%);border-radius:0;
+ }
+ #library.published-chapter .published-header{
+  max-width:1100px;left:50%;right:auto;width:calc(100% - 32px);transform:translateX(-50%);
+  padding:12px 0;
+ }
+ #library.published-chapter .published-footer{
+  max-width:900px;left:50%;right:auto;transform:translateX(-50%);width:calc(100% - 32px);
+  background:linear-gradient(transparent,#1b231bf2 24%,#1b231bf7);border-radius:8px 8px 0 0;
+ }
+ #book[data-view="cinema"] .latitude-cinema__screen{
+  background:radial-gradient(ellipse at center,#1d2b37,#070e17 75%);
+ }
+ #book[data-view="cinema"] .latitude-cinema__video{
+  width:100%;height:100%;object-fit:contain;aspect-ratio:auto;max-width:none;max-height:none;
+ }
+}
+</style>
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
