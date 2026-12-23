@@ -34,7 +34,7 @@
  const markSeen=slug=>{seen.add(slug);try{localStorage.setItem(key,JSON.stringify([...seen]));if(Object.hasOwn(revisionSeenKeys,slug))localStorage.setItem(revisionSeenKeys[slug],'1')}catch{}};
  let dialog,video,cover,title,status,skip,retry,currentSlug=null,active=null;
  let preparedChapter=null;
- function getChapter(slug){const url='/published/chapters/'+slug+'.json',valid=c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==="string"&&p.trim());return window.BNDPreviewData?window.BNDPreviewData.json(url,valid):fetch(url).then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()}).then(c=>{if(!valid(c))throw Error('Invalid preview response');return c})}
+ function getChapter(slug){const url='/published/chapters/'+slug+'.json?v=free15',valid=c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==="string"&&p.trim());return window.BNDPreviewData?window.BNDPreviewData.json(url,valid):fetch(url).then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()}).then(c=>{if(!valid(c))throw Error('Invalid preview response');return c})}
  function prepareReader(slug){
    const reader=document.getElementById('individual-reader');
    if(reader)window.BNDAssets?.hydrate(reader);

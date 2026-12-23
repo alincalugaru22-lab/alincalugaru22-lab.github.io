@@ -51,7 +51,7 @@ function updateSeries(list){
   button.onclick=()=>{if(!neighbor||busy)return;const origin=lastFocus;closeReader();open(neighbor.slug,origin,true)};
  }
 }
-function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
+function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v=free15',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
 const imagePath=s=>String(s||'').replace(/^\.\//,'/');
 function fallbackBook(slug){if(/^[a-z0-9-]+$/.test(slug))location.assign('/books/'+slug+'/#opening-excerpt')}
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
@@ -72,31 +72,50 @@ function content(target,index,items){
  for(const txt of items)copy.append(el('p',null,txt));
  return copy;
 }
+const FREE_PAGE_LIMIT=15,ART_PAGE_LIMIT=5;
 function makeBalanced(paras){
- const words=paras.flatMap(p=>p.split(/\s+/)).filter(Boolean),result=[];
- // For very short source excerpts (e.g. OVERPARK), evenly split the existing words into five leaves; no duplication.
- for(let i=0;i<5;i++){const a=Math.round(i*words.length/5),b=Math.round((i+1)*words.length/5);result.push([words.slice(a,b).join(' ')])}
+ // Divide a short authentic excerpt into nonempty reading leaves, preserving
+ // every word, order and paragraph boundary. Prefer a nearby sentence break.
+ const tokens=paras.flatMap(p=>p.split(/\s+/).filter(Boolean).map((word,i)=>({word,start:i===0}))),result=[];
+ const count=Math.min(FREE_PAGE_LIMIT,tokens.length);
+ let offset=0;
+ for(let i=0;i<count;i++){
+  const remaining=count-i,ideal=(tokens.length-offset)/remaining;
+  const target=Math.round(ideal),lo=Math.max(1,Math.floor(ideal*.8)),hi=Math.min(tokens.length-offset-(remaining-1),Math.ceil(ideal*1.2));
+  let length=remaining===1?tokens.length-offset:Math.max(1,Math.min(hi,target)),best=Infinity;
+  if(remaining>1)for(let k=lo;k<=hi;k++){
+   const boundary=tokens[offset+k]?.start,terminal=/[.!?…][”"’')\]]*$/.test(tokens[offset+k-1]?.word||'');
+   if(!boundary&&!terminal)continue;
+   const score=Math.abs(k-ideal)+(boundary?0:1.5);
+   if(score<best){best=score;length=k}
+  }
+  const items=[];
+  for(const item of tokens.slice(offset,offset+length)){
+   if(item.start||!items.length)items.push(item.word);else items[items.length-1]+=' '+item.word;
+  }
+  if(items.length)result.push(items);offset+=length;
+ }
  return result;
 }
 function paginate(){
- if(mode==='art'){pages=selected.illustrations.slice(0,5).map(src=>({src:imagePath(src),text:''}));return}
- if(chapter?.facsimile?.length){pages=chapter.facsimile.slice(0,5).map((src,i)=>({src:imagePath(src),text:chapter.pages[i]||''}));return}
- if(chapter?.preserve_page_breaks){pages=chapter.pages.slice(0,5).map(text=>({text,exact:true}));return}
+ if(mode==='art'){pages=selected.illustrations.slice(0,ART_PAGE_LIMIT).map(src=>({src:imagePath(src),text:''}));return}
+ if(chapter?.facsimile?.length){pages=chapter.facsimile.slice(0,FREE_PAGE_LIMIT).map((src,i)=>({src:imagePath(src),text:chapter.pages[i]||''}));return}
+ if(chapter?.preserve_page_breaks){pages=chapter.pages.slice(0,FREE_PAGE_LIMIT).map(text=>({text,exact:true}));return}
  const queue=paragraphs.slice(),all=[];
- for(let i=0;i<5;i++){
+ for(let i=0;i<FREE_PAGE_LIMIT;i++){
   const current=[],c=content(measure,i,current),fits=()=>c.scrollHeight<=c.clientHeight+1;
   while(queue.length){const full=queue[0],p=el('p',null,full);c.append(p);
    if(fits()){current.push(full);queue.shift();continue}
    const words=full.split(/\s+/);let lo=0,hi=words.length;
    while(lo<hi){const m=Math.ceil((lo+hi)/2);p.textContent=words.slice(0,m).join(' ');if(fits())lo=m;else hi=m-1}
    if(lo<Math.min(7,words.length)&&current.length){p.remove();break}
-   if(lo>0){let piece=words.slice(0,lo).join(' ');if(i===4){const sentence=piece.match(/^(.*[.!?…][”"’)]*)/);if(sentence)piece=sentence[1]}current.push(piece);queue[0]=words.slice(lo).join(' ');if(!queue[0])queue.shift()}
+   if(lo>0){let piece=words.slice(0,lo).join(' ');if(i===FREE_PAGE_LIMIT-1){const sentence=piece.match(/^(.*[.!?…][”"’)]*)/);if(sentence)piece=sentence[1]}current.push(piece);queue[0]=words.slice(lo).join(' ');if(!queue[0])queue.shift()}
    else if(!current.length){current.push(words[0]);queue[0]=words.slice(1).join(' ')}
    break
   }
   if(current.length)all.push(current);
  }
- pages=(all.length<5?makeBalanced(paragraphs):all).map(items=>({items}));
+ pages=(all.length<FREE_PAGE_LIMIT?makeBalanced(paragraphs):all).map(items=>({items}));
  measure.replaceChildren();
 }
 function promo(target){
@@ -118,7 +137,7 @@ function render(target,n){
  if(n>=pages.length){promo(target);return}
  const p=pages[n];if(p.src){target.replaceChildren();const picture=el('div','sr-picture'),img=el('img');img.src=p.src;img.alt=p.text||selected.title+' — '+t('Illustrations')+' '+(n+1);picture.append(img);target.append(picture);img.addEventListener('load',()=>{if(!busy&&target===sheet)cached=null},{once:true});img.addEventListener('error',()=>{if(p.text&&img.isConnected){content(target,n,[p.text]);cached=null}},{once:true});return}
  if(p.exact){target.replaceChildren();const copy=el('div','sr-copy sr-preserved'),para=el('p',null,p.text);copy.append(para);target.append(copy);let fs=parseFloat(getComputedStyle(copy).fontSize);while(copy.scrollHeight>copy.clientHeight+1&&fs>15){fs-=.5;copy.style.fontSize=fs+'px'};return}
- content(target,n,p.items)
+ const copy=content(target,n,p.items);if(copy.scrollHeight>copy.clientHeight+1)copy.style.overflowY='auto';
 }
 function controls(){
  const end=pages.length;prev.disabled=busy||page===0;next.disabled=busy||page>=end;font.disabled=busy;font.hidden=mode==='art'||!!chapter?.facsimile?.length;focusBtn.disabled=busy;modeBtn.disabled=busy;modeBtn.hidden=!selected?.illustrations?.length||!chapter;modeBtn.textContent=mode==='chapter'?t('Art'):t('Read');modeBtn.setAttribute('aria-label',mode==='chapter'?t('Illustrations'):t('Read chapter'));counter.textContent=(page+1)+' / '+(end+1);bar.style.width=((page+1)/(end+1)*100)+'%';
