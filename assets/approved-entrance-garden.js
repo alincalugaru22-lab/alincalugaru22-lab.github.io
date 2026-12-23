@@ -95,13 +95,48 @@ function projectNote(plane){
   plane.style.transform='matrix3d('+[(x1-x0+g*x1)/W,(y1-y0+g*y1)/W,0,g/W,(x3-x0+k*x3)/H,(y3-y0+k*y3)/H,0,k/H,0,0,1,0,x0,y0,0,1].join(',')+')';
 }
 document.querySelectorAll('.bnd-door-note').forEach(projectNote);
-let doorGeometry;
+let doorGeometry,openingFrame=0;
+const openingEase=(t,start,duration)=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(t-start)/duration)));
+// Approved mobile film framing: unchanged first 5.8s, then the original
+// 10-second film pans smoothly to the reviewed final crop (783/1280).
+function positionOpening(t=opening.currentTime){
+  if(!doorGeometry||!opening)return;
+  const d=doorGeometry,w=stage.clientWidth;
+  let x=d.x;
+  if(mobile.matches&&['opening','reveal'].includes(stage.dataset.phase)){
+    const center=622+103*openingEase(t,5.8,2.2)+58*openingEase(t,7.9,1.2);
+    const cx=Math.max(w/(2*d.sx),Math.min(d.bw-w/(2*d.sx),center));
+    x=w/2+(d.bw/2-cx)*d.sx;
+  }
+  stage.style.setProperty('--opening-left',x+'px');
+}
+function stopOpeningFrame(){
+  if(!openingFrame)return;
+  if(opening.cancelVideoFrameCallback)opening.cancelVideoFrameCallback(openingFrame);
+  else cancelAnimationFrame(openingFrame);
+  openingFrame=0;
+}
+function watchOpening(_now,meta){
+  openingFrame=0;
+  positionOpening(meta?.mediaTime??opening.currentTime);
+  armOpeningFrame();
+}
+function armOpeningFrame(){
+  if(openingFrame||!mobile.matches||stage.dataset.phase!=='opening'||opening.paused||opening.ended||document.hidden)return;
+  openingFrame=opening.requestVideoFrameCallback?opening.requestVideoFrameCallback(watchOpening):requestAnimationFrame(watchOpening);
+}
+function syncOpeningFrame(){
+  positionOpening();
+  if(!mobile.matches||stage.dataset.phase!=='opening'||opening.paused||opening.ended||document.hidden)stopOpeningFrame();
+  else armOpeningFrame();
+}
 function layout(){
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!geometry)return;
   const d=doorGeometry=geometry.door(w,h),g=geometry.garden(w,h);
   const surface=stage.querySelector('.bnd-door-desktop');
   for(const [k,v] of Object.entries({'--door-sx':d.sx,'--door-sy':d.sy,'--door-left':d.x+'px','--door-top':d.y+'px'}))surface.style.setProperty(k,v);
   for(const [k,v] of Object.entries({'--garden-base-w':g.bw+'px','--garden-base-h':g.bh+'px','--garden-render-w':g.w+'px','--garden-render-h':g.h+'px','--garden-sx':g.sx,'--garden-sy':g.sy,'--garden-left':g.x+'px','--garden-top':g.y+'px','--touch-min':(44/g.sy)+'px','--opening-width':d.w+'px','--opening-height':d.h+'px','--opening-left':d.x+'px','--opening-top':d.y+'px'}))stage.style.setProperty(k,v);
+  syncOpeningFrame();
 }
 function home(){
   const phase=stage.dataset.phase,active=phase==='world'&&stage.dataset.view==='scene'&&(!location.hash||location.hash==='#book');
@@ -124,6 +159,9 @@ function home(){
   layout();
 }
 const opening=document.getElementById('opening-film');
+for(const event of ['playing','pause','seeked','timeupdate','ended','loadeddata'])opening.addEventListener(event,syncOpeningFrame);
+document.addEventListener('visibilitychange',syncOpeningFrame);
+window.addEventListener('pagehide',stopOpeningFrame);
 selectMedia();const warmArrival=()=>{const image=new Image();image.src=file('arrival','.webp');image.decode?.().catch(()=>{});};if('requestIdleCallback' in window)requestIdleCallback(warmArrival,{timeout:500});else setTimeout(warmArrival,150);new MutationObserver(home).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
 new ResizeObserver(layout).observe(stage);window.addEventListener('hashchange',home);
 mobile.addEventListener('change',()=>{
