@@ -1,12 +1,12 @@
 /* V15: extend the approved full-viewport Library frame to its four child views.
    Keep the editorial navigation on the rest of the site and preserve all books,
    scene assets, playback engines and navigation targets. */
-html:has(#book :is(#literary-universe,#coming-soon,#library,#library-index)[aria-hidden="false"]) {
+html:has(#book :is(#literary-universe,#coming-soon,#library,#library-index,#about,#contact)[aria-hidden="false"]) {
   overflow:hidden!important;
   scrollbar-gutter:auto!important;
   scroll-padding-top:0;
 }
-body.v6-responsive:has(#book :is(#literary-universe,#coming-soon,#library,#library-index)[aria-hidden="false"]) {
+body.v6-responsive:has(#book :is(#literary-universe,#coming-soon,#library,#library-index,#about,#contact)[aria-hidden="false"]) {
   grid-template-rows:100svh!important;
   grid-template-rows:100dvh!important;
   place-items:stretch!important;
@@ -15,10 +15,10 @@ body.v6-responsive:has(#book :is(#literary-universe,#coming-soon,#library,#libra
   --bnd-scene-height:100dvh;
   --bnd-frame-height:100dvh;
 }
-body.v6-responsive:has(#book :is(#literary-universe,#coming-soon,#library,#library-index)[aria-hidden="false"]) > :is(.bnd-primary-header,.site-directory,.site-overview,.v6-desktop-backdrop) {
+body.v6-responsive:has(#book :is(#literary-universe,#coming-soon,#library,#library-index,#about,#contact)[aria-hidden="false"]) > :is(.bnd-primary-header,.site-directory,.site-overview,.v6-desktop-backdrop) {
   display:none!important;
 }
-body.v6-responsive > #book:has(:is(#literary-universe,#coming-soon,#library,#library-index)[aria-hidden="false"]) {
+body.v6-responsive > #book:has(:is(#literary-universe,#coming-soon,#library,#library-index,#about,#contact)[aria-hidden="false"]) {
   width:100%!important;
   max-width:none!important;
   height:100svh!important;
@@ -33,7 +33,7 @@ body.v6-responsive > #book:has(:is(#literary-universe,#coming-soon,#library,#lib
   -webkit-mask-image:none!important;
   overflow:hidden!important;
 }
-#book :is(#literary-universe,#coming-soon,#library,#library-index)[aria-hidden="false"] {
+#book :is(#literary-universe,#coming-soon,#library,#library-index,#about,#contact)[aria-hidden="false"] {
   inset:0!important;
   min-height:0!important;
   min-width:0!important;
@@ -175,3 +175,22 @@ body.v6-responsive > #book:has(:is(#literary-universe,#coming-soon,#library,#lib
     -webkit-mask-image:linear-gradient(to bottom,transparent 25%,#000 27.5%,#000 75%,transparent 84%)!important;
   }
 }
+
+/* Quiet editorial scenes: only Home stays visible; the portrait, letter,
+   form and their scroll containers retain the original layout. */
+#book > .bnd-quiet-home{display:none}
+#book:has(:is(#about,#contact)[aria-hidden="false"]) > .bnd-quiet-home{
+  position:absolute!important;
+  display:inline-flex!important;align-items:center;justify-content:center;
+  top:max(8px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+  z-index:17;min-width:76px;min-height:44px;padding:8px 14px;
+  box-sizing:border-box;border:1px solid #e8cf9466;border-radius:4px;
+  background:#151d20c9;color:#eed8a6;
+  text-decoration:none;font:500 clamp(15px,3.8vw,18px)/1.2 Georgia,serif;
+  text-shadow:0 1px 3px #000;backdrop-filter:blur(4px);
+}
+#book > .bnd-quiet-home:focus-visible{outline:2px solid #eed8a6;outline-offset:3px}
+#book:has(:is(#about,#contact)[aria-hidden="false"]) > .chapter-sound,
+#book:has(:is(#about,#contact)[aria-hidden="false"]) > #world-controls,
+#book #about .author-backbar,#book #contact .contact-back{display:none!important}
+#book :is(#about,#contact)[aria-hidden="false"]{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
