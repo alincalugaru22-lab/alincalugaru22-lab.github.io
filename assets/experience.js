@@ -131,7 +131,7 @@ function promo(target){
  const lang=(navigator.language||'en').toLowerCase().split('-'),region=domains[lang[1]]?lang[1]:({fr:'fr',de:'de',es:'es',it:'it',ja:'jp',pt:'br',nl:'nl',pl:'pl',sv:'se',tr:'tr'}[lang[0]]||'us');
  const domain=domains[chosen==='auto'?region:chosen];
  if(domain&&editions.some(e=>e.url)&&!editions.some(e=>e.url?.includes('amazon.'+domain+'/')))add('https://www.amazon.'+domain+'/s?k='+encodeURIComponent(selected.title+' Alin Alex Calugaru'),t('Find on Amazon')+'.'+domain,'sr-local');
- p.append(title,wrap,edition,purchase);target.append(p)
+ p.append(title,wrap,edition,purchase);window.BNDRefinement?.renderRelated(p,selected,()=>root.close());target.append(p)
 }
 function render(target,n){
  if(n>=pages.length){promo(target);return}
@@ -471,7 +471,7 @@ document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.s
     if (!entrance()) stop(true);
     else if (!document.hidden && !userMuted) play();
   }).observe(stage, {attributes:true, attributeFilter:['data-phase']});
-  for (const event of ['reader-open','bnd:book-trailer-open']) window.addEventListener(event,()=>stop(true));
+  for (const event of ['reader-open','bnd:book-trailer-open']) window.addEventListener(event,()=>stop());
   for (const event of ['reader-close','bnd:book-trailer-close']) window.addEventListener(event,()=>{if(entrance())play()});
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();

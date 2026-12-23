@@ -46,10 +46,9 @@
     const video = scene.querySelector('#'+id);
     video.dataset.poster = path + (kind === 'intro' ? '-start.webp' : '-poster.webp');
     const file = path + '-' + kind + '.mp4';
-    video.querySelector('source').src = file;
-    // Setting src on the video itself restarts any parser-selected candidate.
-    video.src = file;
-    video.load();
+    video.querySelector('source').dataset.src = file;
+    video.querySelector('source').removeAttribute('src');
+    video.preload = 'none';
   }
   const intro = scene.querySelector('#library-film');
   intro.addEventListener('error', finalStill);

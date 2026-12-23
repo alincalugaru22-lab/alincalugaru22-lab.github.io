@@ -1,0 +1,33 @@
+/* Preserve the native masters; blend only the photographic scene margins.
+   A matching wide still replaces the hard shadowed rectangle on desktop. */
+@media(min-width:1000px) and (min-aspect-ratio:6/5){
+ #library.published-chapter .published-scene{box-shadow:none!important;border-radius:0!important;
+  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,#000 4%,#000 96%,transparent 100%)}
+ #library.published-chapter .published-footer{background:linear-gradient(transparent,#172319e6 52%,#172319f5 100%);border-radius:0}
+ #book[data-view="published"] #library.published-chapter{background-position:center!important}
+}
+.bnd-shelf-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-block:8px 0;color:#45351e;font-size:14px}
+.bnd-shelf-toggle{display:inline-flex!important;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.bnd-shelf-toggle input{width:20px;height:20px;accent-color:#6d5028}
+.bnd-feed,.bnd-original-edition{color:#654a27;text-underline-offset:3px}
+.bnd-shelf-status:empty,.bnd-related-feedback:empty{display:none}
+.bnd-shelf-status{margin:4px 0;font-size:14px}
+.bnd-book-secondary,.bnd-related-links{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.bnd-book-secondary button,.bnd-book-secondary a,.bnd-related-links button,.bnd-related-links a,.bnd-feed{display:inline-flex;align-items:center;min-height:44px;font:inherit;font-size:13px;border:0;background:transparent;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 3px}
+.bnd-save-book[aria-pressed="true"]{font-weight:700;color:#5a3d13;text-decoration:none}
+.bnd-related{width:min(100%,450px);flex:none;border-top:1px solid #b39c744f;padding-top:6px;color:#523d22;display:grid;gap:0}
+.bnd-related h2{margin:0;font:500 15px/1.3 Georgia,serif}
+.bnd-related-links{justify-content:center}
+.bnd-related-feedback{font-size:13px;margin:0}
+.bnd-share-fallback{max-width:100%;width:100%;font-size:13px}
+#bnd-book-trailer footer{gap:8px;flex-wrap:wrap;justify-content:space-between}
+#bnd-book-trailer .trailer-read{background:#e5c992;color:#22170c;border-color:#e5c992;font-weight:600;max-width:none}
+#bnd-book-trailer .trailer-read:hover{background:#f1ddba}
+#bnd-book-trailer.is-ending .trailer-ending-cover{opacity:1}
+#individual-reader .sr-promo:has(.bnd-related){justify-content:safe center}
+#individual-reader .sr-promo:has(.bnd-related) .sr-cover-wrap{max-height:34%;min-height:70px}
+#individual-reader :is(button,a):focus-visible,#library-index :is(button,a,input,select):focus-visible{outline:2px solid #95733a!important;outline-offset:3px}
+@media(max-width:600px){#library-index .catalog-actions :is(a,button){min-height:44px} .bnd-book-secondary{gap:2px 8px}#bnd-book-trailer footer{justify-content:center}}
+@media(orientation:landscape) and (max-height:500px){#bnd-book-trailer footer{flex-direction:column;align-items:stretch}}
+
+.bnd-card-feedback:empty{display:none}.bnd-card-feedback{font-size:12px;flex-basis:100%}
