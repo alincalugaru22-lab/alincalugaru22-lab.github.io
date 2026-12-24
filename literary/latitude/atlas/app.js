@@ -61,6 +61,8 @@ const layouts=[
 const weather={};
 function loadWeather(){[1,3,4,6].filter(i=>worlds[i].items.some(b=>b.published)).forEach(i=>{if(!weather[i]){weather[i]=new Image();loadImage(weather[i],'assets/weather-'+i+'.webp')}})}
 function coverThumb(book){return book.cover.replace(/\.webp$/,'-256.webp')}
+const markerSlugs=new Set(['nodia','vareth','eradyn','zirat','kryvan','thareon','herythan','karveth','atherion','elyndar']);
+function markerThumb(book){return markerSlugs.has(book.slug)?'assets/markers/'+book.slug+'.webp':coverThumb(book)}
 const covers={};
 function getCover(book){
  if(!book.cover)return null;
@@ -88,7 +90,7 @@ function resizeAtlas(){
 class AsyncGpuRelief{
  constructor(canvas){
   this.canvas=canvas;this.ctx=canvas.getContext('2d');this.ready=false;this.failed=false;this.pending=false;this.latest=null;this.last=null;this.id=0;this.completedKey='';this.software=false;
-  this.worker=new Worker('relief-worker.js?v=20261224-atlas4');
+  this.worker=new Worker('relief-worker.js?v=20261224-atlas5');
   this.worker.onmessage=({data:d})=>{
    if(d.type==='gpu-ready'){this.ready=true;this.software=d.software;requestDraw();return}
    if(d.type==='gpu-software'){this.fail('CPU-emulated WebGL: using software detail worker');return}
@@ -123,7 +125,7 @@ class AsyncGpuRelief{
 class AsyncSoftwareRelief{
  constructor(){
   this.cache=Array(7).fill(null);this.desired=Array(7).fill(null);this.pending=null;this.failed=false;this.serial=0;
-  this.worker=new Worker('relief-worker.js?v=20261224-atlas4');
+  this.worker=new Worker('relief-worker.js?v=20261224-atlas5');
   this.worker.onmessage=({data:d})=>{
    this.pending=null;
    if(d.type==='software'){
@@ -161,7 +163,7 @@ function startFallback(){
 }
 function startEngine(){
  if(engineStarted||!visible())return;engineStarted=true;
- resizeAtlas();loadWeather();
+ resizeAtlas();loadTerrain(current);loadWeather();
  if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
   try{relief=new AsyncGpuRelief(reliefCanvas)}catch(e){startFallback()}
  }else if(typeof window.ReliefAtlas==='function'){
@@ -348,7 +350,7 @@ function drawInitialOverlays(){
   }
   for(let j=0;j<7;j++){
    const a=s.turn+bearing(i,j),z=Math.sin(a),b=w.items[j];if(z<.19||!b.published||!b.cover||(i===current&&j===s.idx))continue;
-   const im=document.createElement('img');im.alt='';im.decoding='async';im.src=coverThumb(b);im.onerror=()=>{if(im.getAttribute('src')!==b.cover)im.src=b.cover};im.className='initial-cover';
+   const im=document.createElement('img');im.alt='';im.decoding='async';im.src=markerThumb(b);im.onerror=()=>{if(im.getAttribute('src')!==b.cover)im.src=b.cover};im.className='initial-cover';
    const x=q.x+q.rx*.69*Math.cos(a),y=q.y+q.ry*.69*z-q.rx*.055;
    Object.assign(im.style,{left:x/1054*100+'%',top:y/1492*100+'%',height:54/1492*100+'%'});
    initialOverlay.append(im)
@@ -376,7 +378,7 @@ function draw(){
 }
 function selectWorld(i){
  if(i<0||i>6)return;
- current=i;loadTerrain(i);updateCamera();if(focused)resizeAtlas();render();requestDraw();
+ current=i;if(ringVisible||engineStarted)loadTerrain(i);updateCamera();if(focused)resizeAtlas();render();requestDraw();
 }
 function pick(idx,direction=0){
  startEngine();const s=state[current];idx=normal(idx);let target=Math.PI/2-bearing(current,idx);target+=Math.round((s.target-target)/TAU)*TAU;
@@ -471,7 +473,7 @@ else window.addEventListener('resize',resizeAtlas,{passive:true});
 if(typeof IntersectionObserver==='function'){
  const io=new IntersectionObserver(entries=>{
   for(const e of entries){if(e.target===viewport)coneVisible=e.isIntersecting;else if(e.target===ring)ringVisible=e.isIntersecting}
-  if(coneVisible){relief?.resume();softwareRelief?.pump()}requestDraw();
+  if(ringVisible)loadTerrain(current);if(coneVisible){relief?.resume();softwareRelief?.pump()}requestDraw();
  },{rootMargin:'80px'});
  io.observe(viewport);io.observe(ring);
 }
@@ -489,7 +491,8 @@ document.addEventListener('visibilitychange',()=>{
  document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')startEngine()});
  // Keep a subtle moving atmosphere in the initial view without repainting a
  // full canvas in a timer. The climate canvas itself is composited with CSS.
- loadWeather();
+ const warmAtmosphere=()=>{if(typeof requestIdleCallback==='function')requestIdleCallback(loadWeather,{timeout:1500});else setTimeout(loadWeather,0)};
+ if(typeof poster.decode==='function')poster.decode().then(warmAtmosphere,warmAtmosphere);else warmAtmosphere();
 // The ocean/volcano animation is independent of navigation and never runs offscreen.
 window.setInterval(()=>{
  if(engineStarted&&visible()&&coneVisible&&!reduced.matches&&!illustrated&&!frame&&relief?.ready&&!relief.software){

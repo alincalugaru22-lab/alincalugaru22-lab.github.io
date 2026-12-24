@@ -8,7 +8,8 @@
 <meta name="description" content="The seven worlds and forty-nine continents of Alin Alex Calugaru’s Latitude 91° literary universe.">
 <title>LATITUDE 91° — The Awakening of Worlds</title>
 <link rel="preload" href="/assets/fonts/ad6a5c3f7d77.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261224-atlas4">
+<link rel="preload" as="image" href="assets/sky.webp" fetchpriority="low">
+<link rel="stylesheet" href="style.css?v=20261224-atlas5">
 <link rel="stylesheet" href="../../../ui/actions.css?v=62">
 <link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
 <body class="embedded">
@@ -25,7 +26,7 @@
   <div class="atlas-viewport" id="atlas-viewport">
    <div id="atlas-art" class="atlas-art">
     <canvas id="atlas-light" width="1" height="1" hidden aria-hidden="true"></canvas>
-    <img id="atlas-poster" src="assets/initial-relief.webp" alt="" aria-hidden="true" width="720" height="1019" fetchpriority="high" decoding="async" hidden>
+    <img id="atlas-poster" src="assets/initial-relief.webp" alt="" aria-hidden="true" width="720" height="1019" fetchpriority="high" decoding="async">
     <canvas id="relief-cone" width="1" height="1" aria-hidden="true"></canvas>
     <canvas id="live-cone" width="1" height="1" role="img" aria-label="Interactive cone of seven individually rotating worlds. Drag a world horizontally to choose from its seven continents."></canvas>
     <div id="initial-overlay" aria-hidden="true" hidden></div>
@@ -46,7 +47,7 @@
   </div>
   <div id="pieces" class="pieces" aria-label="Seven continents"><button type="button" class="piece published" aria-pressed="true" aria-label="Nodia, published">Nodia</button><button type="button" class="piece published" aria-pressed="false" aria-label="Vareth, published">Vareth</button><button type="button" class="piece published" aria-pressed="false" aria-label="Eradyn, published">Eradyn</button><button type="button" class="piece published" aria-pressed="false" aria-label="Zirat, published">Zirat</button><button type="button" class="piece published" aria-pressed="false" aria-label="Kryvan, published">Kryvan</button><button type="button" class="piece published" aria-pressed="false" aria-label="Thareon, published">Thareon</button><button type="button" class="piece published" aria-pressed="false" aria-label="Herythan, published">Herythan</button></div>
   <div class="book">
-   <button id="cover-frame" class="cover-frame released" type="button" aria-label="Read Nodia"><img id="cover" src="/published/covers/nodia-256.webp" alt="Nodia — original cover" decoding="async"><div id="cover-placeholder" hidden></div></button>
+   <button id="cover-frame" class="cover-frame released" type="button" aria-label="Read Nodia"><img id="cover" src="/published/covers/nodia-256.webp" alt="Nodia — original cover" decoding="async" loading="lazy"><div id="cover-placeholder" hidden></div></button>
    <div class="book-details">
     <div id="volume-status" class="status">PUBLISHED</div>
     <h3 id="continent-title" aria-live="polite">Nodia</h3>
@@ -60,7 +61,7 @@
 </main>
 <footer><span>ALIN ALEX CALUGARU</span><span>“Books never die.”</span></footer>
 
-<script defer src="relief.js?v=20261224-atlas4"></script><script defer src="app.js?v=20261224-atlas4"></script>
+<script defer src="relief.js?v=20261224-atlas5"></script><script defer src="app.js?v=20261224-atlas5"></script>
 <script defer src="collection.js?v=20261222-editorial"></script></body>
 </html>
 
