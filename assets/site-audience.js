@@ -7,9 +7,10 @@
   if (location.hostname !== site && location.hostname !== 'www.' + site) return;
   const KEY = 'bnd-audience-consent-v1', MAX_AGE = 180 * 86400000;
   const privacy = /^\/privacy\/?$/.test(location.pathname);
-  const excluded = p => /^\/(?:contact(?:\/|$)|privacy(?:\/|$)|books\/moki(?:-|\/)|series\/moki(?:-|\/)|reading\/rabbit-books-for-kids(?:\/|$))/.test(p);
+  const excluded = p => /^\/(?:contact(?:\/|$)|privacy(?:\/|$)|books\/(?:moki(?:-|\/)|mufilo(?:\/|$))|series\/moki(?:-|\/)|reading\/rabbit-books-for-kids(?:\/|$))/.test(p);
   const signal = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
   let memory = null, panel = null, loaded = false, started = false, lastBook = '';
+  const pending = [], MAX_PENDING = 8, MAX_DELAY = 30000;
   function choice() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -18,8 +19,10 @@
       return (x.value === 'yes' || x.value === 'no') && Date.now() >= x.time && Date.now() - x.time < MAX_AGE ? x.value : null;
     } catch { return memory; }
   }
-  const enabled = () => choice() === 'yes' && !signal() && !excluded(location.pathname) && location.hash !== '#contact';
-  const bookSlugs = new Set(["atherion", "atlas", "christmas-uninvited", "elyndar", "engaged-by-typo", "eradyn", "fuck-earth", "h2l1-happiness-formula", "herythan", "how-to-break-up-in-public", "karveth", "kryvan", "latitude-91-inside-or-outside", "le-code-de-letincelle", "love-sir", "mufilo", "my-angel-my-problem", "my-genius-partner-is-terror", "nodia", "overpark", "pact-with-ailo", "pact-with-ailo-2", "return-to-the-first-age", "thareon", "the-13th-10-03", "the-death-filter", "the-last-step-the-first-trace", "the-spark-code", "the-universe-that-died-twice", "utcn", "vareth", "veritasis", "zidarun-duat", "zirat"]);
+  const childBook = () => /^(?:moki(?:-|$)|mufilo$)/.test(rawBook());
+  const eligible = () => !excluded(location.pathname) && !childBook() && location.hash !== '#contact';
+  const enabled = () => choice() === 'yes' && !signal() && eligible();
+  const bookSlugs = new Set(["atherion", "atlas", "christmas-uninvited", "elyndar", "engaged-by-typo", "eradyn", "fuck-earth", "h2l1-happiness-formula", "herythan", "how-to-break-up-in-public", "karveth", "kryvan", "latitude-91-inside-or-outside", "le-code-de-letincelle", "love-sir", "my-angel-my-problem", "my-genius-partner-is-terror", "nodia", "overpark", "pact-with-ailo", "pact-with-ailo-2", "return-to-the-first-age", "thareon", "the-13th-10-03", "the-death-filter", "the-last-step-the-first-trace", "the-spark-code", "the-universe-that-died-twice", "utcn", "vareth", "veritasis", "zidarun-duat", "zirat"]);
   const cleanSlug = x => bookSlugs.has(x) ? x : "";
   function rawBook() {return new URLSearchParams(location.search).get('read') || history.state?.bndReader || location.pathname.match(/^\/books\/([^/]+)/)?.[1] || ''; }
   function currentBook() { return cleanSlug(rawBook()); }
@@ -43,14 +46,31 @@
     }
     return clean;
   };
+  function discard() { pending.length=0; }
   function send(name,data) {
-    if (enabled() && window.umami?.track) {
-      try {const p = name ? window.umami.track(name,data) : window.umami.track(); p?.catch?.(()=>{});} catch {}
+    if (!enabled()) {discard();return;}
+    if (!started || !window.umami?.track) {
+      // Only already-consented, allowlisted events wait in this document's memory.
+      if (name && pending.length < MAX_PENDING) {
+        const book=cleanSlug(data?.book), retailer=data?.retailer;
+        if (name==='preview_open' && book) pending.push({name,data:{book},time:Date.now()});
+        else if (name==='retailer_click' && ['Amazon','Google Play Books','Kobo','Fnac'].includes(retailer))
+          pending.push({name,data:book?{book,retailer}:{retailer},time:Date.now()});
+      }
+      return;
     }
+    try {const p = name ? window.umami.track(name,data) : window.umami.track(); p?.catch?.(()=>{});} catch {}
+  }
+  function ready() {
+    if (!enabled()) {discard();return;}
+    if (!window.umami?.track) {discard();return;}
+    if (!started) {started=true;send();}
+    const events=pending.splice(0);
+    for(const event of events) if(enabled() && Date.now()-event.time<=MAX_DELAY) send(event.name,event.data);
   }
   function start() {
-    if (!enabled()) return;
-    if (loaded) { if (!started && window.umami?.track) {started=true;send();} return; }
+    if (!enabled()) {discard();return;}
+    if (loaded) {if (window.umami?.track) ready();return;}
     loaded = true;
     const script = document.createElement('script');
     script.src = 'https://cloud.umami.is/script.js';
@@ -63,8 +83,8 @@
       'do-not-track':'true','before-send':'bndAudienceBeforeSend',
       'salt-rotation':'daily'
     }).forEach(([k,v])=>script.setAttribute('data-'+k,v));
-    script.onload = () => {if (enabled()) {started=true;send();}};
-    script.onerror = () => {loaded=false;script.remove();};
+    script.onload = ready;
+    script.onerror = () => {loaded=false;discard();script.remove();};
     document.head.appendChild(script);
   }
   function select(value) {
@@ -72,7 +92,7 @@
     try { localStorage.setItem(KEY,JSON.stringify({value,time:Date.now()})); } catch {}
     panel?.remove(); panel=null;
     updateSettings();
-    if (value==='yes') start(); else started=false;
+    if (value==='yes') start(); else {started=false;discard();}
   }
   const copy = {
     en:['Optional audience statistics','Allow optional audience measurement to help improve this website? No advertising or tracking cookies. Only if you are 15 or older.','Accept','Reject','Privacy'],
@@ -99,7 +119,7 @@
     const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>select(value));return b;
   }
   function show() {
-    if (privacy || excluded(location.pathname) || signal() || choice() || panel || location.hash==='#contact') return;
+    if (privacy || !eligible() || signal() || choice() || panel) return;
     const l=language(), [title,body,yes,no,link]=copy[l];
     panel=document.createElement('aside');panel.id='bnd-audience-choice';panel.lang=l;panel.setAttribute('aria-label',title);
     const heading=document.createElement('strong'); heading.textContent=title;
@@ -115,15 +135,16 @@
   }
   document.getElementById('bnd-audience-allow')?.addEventListener('click',()=>select('yes'));
   document.getElementById('bnd-audience-deny')?.addEventListener('click',()=>select('no'));
-  window.addEventListener('storage',e=>{if(e.key===KEY){memory=null;updateSettings();if(enabled())start();}});
+  window.addEventListener('storage',e=>{if(e.key===KEY){memory=null;updateSettings();if(enabled())start();else {started=false;discard();}}});
   window.addEventListener('reader-open',()=> {
     const b=currentBook();
     lastBook=b;
+    if (!enabled()) {discard();panel?.remove();panel=null;return;}
     if (b) send('preview_open',{book:b});
   });
-  window.addEventListener('reader-close',()=>{lastBook='';});
+  window.addEventListener('reader-close',()=>{lastBook='';if (enabled()) start();else show();});
   document.addEventListener('click',e=>{
-    if (!enabled() || /^moki(?:-|$)/.test(rawBook())) return;
+    if (!enabled()) return;
     const a=e.target instanceof Element?e.target.closest('a[href]'):null;
     if (!a) return;
     let u; try {u=new URL(a.href,location.href);} catch {return;}
@@ -136,7 +157,8 @@
     else if(/(^|\.)fnac\.com$/.test(host))retailer='Fnac';
     if(retailer) {const book=currentBook()||lastBook;send('retailer_click',book?{retailer,book}:{retailer});}
   },true);
-  window.addEventListener('hashchange',()=> {if(location.hash==='#contact') {panel?.remove();panel=null;} else if(choice()==='yes')start();else show();});
+  window.addEventListener('hashchange',()=> {if(!eligible()) {discard();panel?.remove();panel=null;} else if(choice()==='yes')start();else show();});
+  window.addEventListener('pagehide',discard);
   updateSettings();
   if (enabled()) start(); else show();
 })();
