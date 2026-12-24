@@ -1,0 +1,125 @@
+"""Synchronize static public counters and validate book/atlas/SEO coverage.
+
+Run from repository root: python3 .github/quality/catalog_seo.py --write
+CI runs the default read-only check. Book pages, reader content and assets are
+never created from guesses; missing publication artifacts are reported.
+"""
+import argparse
+import json
+import re
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[2]
+BASE = "https://alinalexcalugaru.com"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--write", action="store_true", help="Update deterministic count text only")
+args = parser.parse_args()
+errors = []
+
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+def data(path):
+    return json.loads(read(path))
+
+def require(ok, message):
+    if not ok:
+        errors.append(message)
+
+def schema(path):
+    nodes = []
+    for raw in re.findall(r'<script\b[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', read(path), re.S):
+        doc = json.loads(raw)
+        nodes.extend(doc.get("@graph", [doc]) if isinstance(doc, dict) else doc)
+    return nodes
+
+def urls(path):
+    return {f"{BASE}/books/{slug}/" for slug in re.findall(r'href="(?:\./|/)?books/([a-z0-9-]+)/"', read(path))}
+
+def book_url(slug):
+    return f"{BASE}/books/{slug}/"
+
+catalog = data("published/catalog.json")
+reader = data("published/reader-data.json")
+chapter_index = data("published/chapter-index.json")
+collection = data("literary/latitude/atlas/collection.json")
+slugs = {b["slug"] for b in catalog}
+published = [b for b in collection["books"] if b["published"]]
+series_slugs = {b["slug"] for b in published}
+total, series_total, series_live = len(catalog), collection["volumeCount"], len(published)
+future = series_total - series_live
+require(total == len(slugs), "Duplicate catalogue slugs")
+require(len(reader) == total and {b["slug"] for b in reader} == slugs, "Reader catalogue differs from public catalogue")
+require(set(chapter_index) == slugs, "Chapter index differs from public catalogue")
+require(collection["publishedCount"] == series_live and len(collection["books"]) == series_total, "Atlas counts differ from atlas books")
+require(len(series_slugs) == series_live and series_slugs <= slugs, "Published atlas titles missing from catalogue")
+expected = {book_url(slug) for slug in slugs}
+series_expected = {book_url(slug) for slug in series_slugs}
+for slug in sorted(slugs):
+    page = f"books/{slug}/index.html"
+    chapter = f"published/chapters/{slug}.json"
+    require((ROOT / page).is_file(), f"Missing page: {page}")
+    if (ROOT / page).is_file():
+        html = read(page)
+        require(f'href="{book_url(slug)}"' in html and any(n.get("@type") == "Book" for n in schema(page)), f"Missing book canonical/schema: {slug}")
+    require((ROOT / chapter).is_file(), f"Missing chapter: {chapter}")
+    if (ROOT / chapter).is_file():
+        pages = data(chapter).get("pages", [])
+        require(bool(pages) and all(isinstance(p, str) and p.strip() for p in pages), f"Empty chapter: {slug}")
+
+# Synchronize count phrases only; never invent missing book pages or descriptions.
+def update(path, replacements):
+    old = read(path)
+    new = old
+    for pattern, replacement, minimum in replacements:
+        new, count = re.subn(pattern, replacement, new, flags=re.I)
+        require(count >= minimum, f"{path}: counter marker missing: {pattern}")
+    if new != old:
+        if args.write:
+            (ROOT / path).write_text(new, encoding="utf-8")
+        else:
+            errors.append(f"{path}: stale publication counters (run --write)")
+
+update("index.html", [
+    (r'(data-bnd-catalog-total>)\d+(</span>)', rf'\g<1>{total}\2', 1),
+    (r'(id="published-count"[^>]*>1 / )\d+', rf'\g<1>{total}', 1),
+    (r'(id="book-result"[^>]*>)\d+ titles', rf'\g<1>{total} titles', 1),
+    (r'Browse all \d+ published titles', f'Browse all {total} published titles', 1),
+    (r'Latitude 91° · \d+ published / \d+ planned', f'Latitude 91° · {series_live} published / {series_total} planned', 1),
+    (r'(data-bnd-static-series>)[^<]+(</p>)', rf'\g<1>LATITUDE 91°: {series_live} published volumes of {series_total} planned; {future} forthcoming.\2', 1),
+    (r'(?:Eleven|\d+) are published; \d+ are forthcoming', f'{series_live} are published; {future} are forthcoming', 1),
+])
+update("books/index.html", [(r'Browse \d+ books by', f'Browse {total} books by', 1)])
+update("coming-soon/index.html", [
+    (r'Latitude 91° · \d+ published / \d+ planned', f'Latitude 91° · {series_live} published / {series_total} planned', 1),
+    (r'(?:Eleven|\d+) books are published; the remaining \d+ are forthcoming', f'{series_live} books are published; the remaining {future} are forthcoming', 1),
+])
+update("series/latitude-91/index.html", [
+    (r'Explore the (?:eleven|\d+) published Latitude 91° books', f'Explore the {series_live} published Latitude 91° books', 1),
+    (r'(?:Eleven|\d+) are published; \d+ are forthcoming', f'{series_live} are published; {future} are forthcoming', 1),
+])
+update("series/latitude-91/fr/index.html", [
+    (r'(?:onze|\d+) livres publiés', f'{series_live} livres publiés', 1),
+    (r'(?:Onze|\d+) sont actuellement publiés\s*; les \d+ autres', f'{series_live} sont actuellement publiés ; les {future} autres', 1),
+])
+require(urls("books/index.html") == expected, "Static catalogue links do not match catalogue")
+require(urls("series/latitude-91/index.html") == series_expected, "English series links differ from atlas")
+require(urls("series/latitude-91/fr/index.html") == series_expected, "French series links differ from atlas")
+require({n.get("url") for n in schema("index.html") if n.get("@type") == "Book"} == expected, "Homepage Book schema differs from catalogue")
+for path, wanted in [("books/index.html", expected), ("series/latitude-91/index.html", series_expected)]:
+    items = next(n["mainEntity"] for n in schema(path) if n.get("@type") == "CollectionPage")
+    require(items.get("numberOfItems") == len(wanted), f"{path}: ItemList count mismatch")
+    require({n["url"] for n in items["itemListElement"]} == wanted, f"{path}: ItemList URLs mismatch")
+for path in ["sitemap.xml", "sitemap-images.xml", "sitemap-videos.xml"]:
+    root = ET.fromstring(read(path))
+    entries = [e.find("{*}loc").text for e in root.findall("{*}url")]
+    require(len(entries) == len(set(entries)), f"{path}: duplicate URLs")
+    if path != "sitemap-videos.xml":
+        require(expected <= set(entries), f"{path}: missing book URLs")
+print(f"Catalogue: {total}; Latitude 91°: {series_live}/{series_total} published, {future} forthcoming.")
+if errors:
+    for error in errors:
+        print("ERROR:", error)
+    raise SystemExit(1)
+print("Static catalogue, chapter files, schema, atlas and sitemaps agree.")
