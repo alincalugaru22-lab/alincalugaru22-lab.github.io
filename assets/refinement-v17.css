@@ -51,3 +51,19 @@
   padding-inline:max(16px,calc((100vw - 900px)/2));
  }
 }
+
+/* Purchase and the personal shelf come before optional recommendations.
+   Keep the cover flexible and leave the promotional sheet vertically scrollable
+   when a long title or a larger accessibility font needs room. */
+#individual-reader .sr-promo:has(.bnd-related){justify-content:safe center;gap:clamp(4px,.9vh,9px);overscroll-behavior:contain}
+#individual-reader .sr-promo:has(.bnd-related) .sr-cover-wrap{flex:1 1 0;min-height:60px;max-height:34%}
+#individual-reader .sr-promo .sr-purchase{flex:none;gap:4px}
+#individual-reader .sr-promo .sr-purchase a{min-height:44px;padding-block:6px;box-sizing:border-box}
+#individual-reader .bnd-related-feedback:empty{display:none}
+#individual-reader .bnd-related .bnd-related-links:first-child{margin-bottom:3px}
+#individual-reader .bnd-related .bnd-related-links a{min-height:44px;line-height:1.2}
+@media(max-height:740px){
+ #individual-reader .sr-promo{justify-content:safe flex-start!important}
+ #individual-reader .sr-promo:has(.bnd-related) .sr-cover-wrap{flex:1 0 76px;max-height:24%}
+ #individual-reader .sr-promo h1{font-size:clamp(19px,3.2vh,28px)}
+}

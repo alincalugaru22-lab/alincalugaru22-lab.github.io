@@ -194,3 +194,16 @@ body.v6-responsive > #book:has(:is(#literary-universe,#coming-soon,#library,#lib
 #book:has(:is(#about,#contact)[aria-hidden="false"]) > #world-controls,
 #book #about .author-backbar,#book #contact .contact-back{display:none!important}
 #book :is(#about,#contact)[aria-hidden="false"]{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain}
+
+/* Home is in a reserved navigation band, never on top of editorial prose or
+   the contact form. The original photograph, letter and portrait remain intact. */
+#book:has(:is(#about,#contact)[aria-hidden="false"]){--bnd-editorial-bar:calc(60px + env(safe-area-inset-top,0px))}
+#book :is(#about,#contact)[aria-hidden="false"]{
+ inset:var(--bnd-editorial-bar) 0 0!important;
+ height:auto!important;max-height:none!important;
+ background-clip:padding-box;
+}
+#book:has(:is(#about,#contact)[aria-hidden="false"]) > .bnd-quiet-home{
+ top:calc(8px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));
+}
+#book:has(:is(#about,#contact)[aria-hidden="false"]){background:#211b16!important}

@@ -6,7 +6,7 @@
  host.innerHTML='<div class="photo-pages" aria-hidden="true"><div class="photo-leaf"></div><div class="photo-leaf"></div></div><canvas aria-hidden="true"></canvas>';scene.append(host);
  const leaves=host.querySelectorAll('.photo-leaf'),art=new Map(),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  const geometry={x:24/720,y:445/1280,w:336/720,h:531/1280};
- let active=false,state='closed',index=0,serial=0,timeout=0,preserve=false;
+ let active=false,state='closed',index=0,serial=0,timeout=0,preserve=false,openedOnce=false;
  function source(i){return './published/covers/'+books[i].slug+'.webp'}
  function preload(i){for(const j of [i-2,i-1,i,i+1,i+2])if(j>=0&&j<books.length&&!art.has(j))PhysicalBook.image(source(j)).then(im=>{art.set(j,im);if(!engine.busy&&state==='open')engine.refresh()}).catch(()=>{})}
  function coverPage(w,h,i,side,ink=false){const paint=(c,W,H)=>{
@@ -25,7 +25,7 @@
   const b=books[index];showLeaf(leaves[0],index-1);showLeaf(leaves[1],index);title.textContent=b.title;title.href=b.url;title.dataset.readerSlug=b.slug;count.textContent=(index+1)+' / '+books.length;prev.disabled=engine.busy||index===0;next.disabled=engine.busy||index===books.length-1;status.textContent=b.title+', '+(index+1)+' of '+books.length;preload(index)
  }
  const engine=PhysicalBook.make(host,{photo:geometry,getSpread,getInkSpread:(w,h,d)=>getSpread(w,h,d,true),canTurn:d=>active&&state==='open'&&index+d>=0&&index+d<books.length,onTurn:d=>{index+=d;sync()},onBusy:b=>{host.toggleAttribute('data-turning',b);sync()},onClick:side=>{const i=side==='left'?index-1:index;if(i>=0)window.openPhysicalReader?.(books[i].slug,host)}});
- function setState(v){if(v==='open')GardenBookTrack.clear(inscription,leaves);state=v;section.dataset.bookState=v;controls.inert=v!=='open';host.inert=v!=='open';skip.textContent=v==='closed'?'Open book':'Skip opening';if(v==='open'){sync();requestAnimationFrame(()=>engine.refresh())}else if(v==='closed')requestAnimationFrame(()=>{if(state==='closed')GardenBookTrack.render(scene,inscription,leaves,0)})}
+ function setState(v){if(v==='open'){openedOnce=true;GardenBookTrack.clear(inscription,leaves);}state=v;section.dataset.bookState=v;controls.inert=v!=='open';host.inert=v!=='open';skip.textContent=v==='closed'?'Open book':'Skip opening';if(v==='open'){sync();requestAnimationFrame(()=>engine.refresh())}else if(v==='closed')requestAnimationFrame(()=>{if(state==='closed')GardenBookTrack.render(scene,inscription,leaves,0)})}
  function finish(){if(!active||state==='open')return;++serial;clearTimeout(timeout);film.pause();setState('open');engine.refresh();
    if(!reduce.matches&&!document.hidden)ambient.play().catch(()=>{});
  }
@@ -43,9 +43,9 @@
  q('#published-index').addEventListener('click',()=>{preserve=state==='open'});
  function check(){const visible=section.getAttribute('aria-hidden')==='false'&&location.hash==='#library';
    if(visible&&!active){active=true;sync();
-    if(preserve){preserve=false;setState('open');if(!reduce.matches)ambient.play().catch(()=>{});return}
+    if(preserve||openedOnce){preserve=false;setState('open');if(!reduce.matches)ambient.play().catch(()=>{});return}
     setState('closed');inscription.removeAttribute('data-moving');const id=++serial;setTimeout(()=>{if(id===serial&&active)open()},120)
-   }else if(!visible&&active){active=false;++serial;clearTimeout(timeout);film.pause();ambient.pause();engine.reset();if(!preserve){index=0;setState('closed');film.removeAttribute('data-ready');ambient.removeAttribute('data-ready');film.currentTime=0;ambient.currentTime=0;inscription.removeAttribute('data-moving')}}
+   }else if(!visible&&active){active=false;++serial;clearTimeout(timeout);film.pause();ambient.pause();engine.reset();if(!preserve&&!openedOnce){index=0;setState('closed');film.removeAttribute('data-ready');ambient.removeAttribute('data-ready');film.currentTime=0;ambient.currentTime=0;inscription.removeAttribute('data-moving')}}
  }
  new MutationObserver(check).observe(section,{attributes:true,attributeFilter:['aria-hidden']});window.addEventListener('hashchange',check);
  document.addEventListener('visibilitychange',()=>{if(!active)return;if(document.hidden){film.pause();ambient.pause()}else if(state==='opening')film.play().catch(finish);else if(state==='open'&&!reduce.matches)ambient.play().catch(()=>{})});
