@@ -70,7 +70,7 @@ function getCover(book){
   loadImage(im,coverThumb(book));
  }return covers[book.slug];
 }
-const viewport=by('atlas-viewport'),reliefCanvas=by('relief-cone'),art=by('atlas-art');
+const viewport=by('atlas-viewport'),reliefCanvas=by('relief-cone'),art=by('atlas-art'),poster=by('atlas-poster');
 let relief=null,softwareRelief=null,engineStarted=false,coneVisible=true,ringVisible=true,flatMode=false,scale=1;
 const flatCache=Array(7).fill(null);
 function visible(){return embeddedActive&&!document.hidden}
@@ -86,9 +86,10 @@ function resizeAtlas(){
 class AsyncGpuRelief{
  constructor(canvas){
   this.canvas=canvas;this.ctx=canvas.getContext('2d');this.ready=false;this.failed=false;this.pending=false;this.latest=null;this.last=null;this.id=0;this.completedKey='';this.software=false;
-  this.worker=new Worker('relief-worker.js?v=20261224-atlas2');
+  this.worker=new Worker('relief-worker.js?v=20261224-atlas3');
   this.worker.onmessage=({data:d})=>{
    if(d.type==='gpu-ready'){this.ready=true;this.software=d.software;requestDraw();return}
+   if(d.type==='gpu-software'){this.fail('CPU-emulated WebGL: using software detail worker');return}
    if(d.type==='gpu-error'){this.fail(d.message);return}
    if(d.type==='gpu-frame'){
     this.pending=false;this.last?.close();this.last=d.bitmap;this.completedKey=this.inFlight.key;
@@ -120,11 +121,11 @@ class AsyncGpuRelief{
 class AsyncSoftwareRelief{
  constructor(){
   this.cache=Array(7).fill(null);this.desired=Array(7).fill(null);this.pending=null;this.failed=false;this.serial=0;
-  this.worker=new Worker('relief-worker.js?v=20261224-atlas2');
+  this.worker=new Worker('relief-worker.js?v=20261224-atlas3');
   this.worker.onmessage=({data:d})=>{
    this.pending=null;
    if(d.type==='software'){
-    this.cache[d.i]?.bitmap?.close();this.cache[d.i]={...d,version:++this.serial};requestDraw();
+    this.cache[d.i]?.bitmap?.close();this.cache[d.i]={...d,version:++this.serial};viewport.dataset.softwareDetails=String(this.cache.filter(Boolean).length);requestDraw();
    }else{this.failed=true;this.worker.terminate();console.warn('Atlas software detail unavailable',d.message)}
    this.pump();
   };
@@ -152,13 +153,13 @@ class AsyncSoftwareRelief{
  }
 }
 function startFallback(){
- if(flatMode)return;flatMode=true;loadFlatAssets();
+ if(flatMode)return;flatMode=true;
  try{if(typeof Worker==='function'&&typeof OffscreenCanvas==='function')softwareRelief=new AsyncSoftwareRelief()}catch(e){console.warn('Atlas flat fallback',e)}
  requestDraw();
 }
 function startEngine(){
  if(engineStarted||!visible())return;engineStarted=true;
- resizeAtlas();loadFlatAssets();loadWeather();
+ resizeAtlas();loadWeather();
  if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
   try{relief=new AsyncGpuRelief(reliefCanvas)}catch(e){startFallback()}
  }else if(typeof window.ReliefAtlas==='function'){
@@ -234,6 +235,7 @@ function drawRing(){
 function coastR(a,i){return 1+.007*Math.sin(a*17+i*1.6)+.005*Math.sin(a*39-i*.8)+.004*Math.sin(a*77+i*3.1)}
 function surfacePath(ctx,q,i,turn=0){ctx.beginPath();for(let j=0;j<=180;j++){const a=j/180*TAU,r=coastR(a-turn,i),x=q.x+q.rx*r*Math.cos(a),y=q.y+q.ry*r*Math.sin(a);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()}
 function drawFlatCone(){
+ loadFlatAssets();
  const coneContext=cc;
  cc.clearRect(0,0,1054,1492);
  const progress=allPublished/49;
@@ -295,6 +297,7 @@ function drawReliefOverlays(){
  }
  for(let i=6;i>=0;i--){
   const q=layouts[i],s=state[i],w=worlds[i],depth=32+i*4.5;
+  if(w.items.every(b=>b.published)){cc.save();surfacePath(cc,q,i,s.turn);cc.strokeStyle='#eed19a';cc.lineWidth=5;cc.shadowColor='#efbd6a';cc.shadowBlur=20;cc.stroke();cc.restore()}
   for(let j=0;j<7;j++){
    const a=s.turn+bearing(i,j),f=Math.sin(a),book=w.items[j];if(f<.19)continue;
    const x=q.x+q.rx*.69*Math.cos(a),y=q.y+q.ry*.69*f-q.rx*.055,chosen=i===current&&j===s.idx;
@@ -326,11 +329,20 @@ function drawWeather(time=0){
   const dx=i===1?Math.sin(time*.20)*q.rx*.016:0;wc.drawImage(im,-q.rx+dx,-q.rx,q.rx*2,q.rx*2);wc.restore();
  }
 }
+function initialPose(){
+ // This small first-paint image was rendered from the current real world geometry
+ // and release masks. Never show stale lights if the catalogue changes.
+ if(allPublished!==10||!worlds[1].items.every(b=>b.published)||!worlds[2].items.every((b,j)=>b.published===(j<3)))return false;
+ return state.every((s,i)=>{const a=Math.PI/2-bearing(i,0),d=s.target-a,e=s.turn-a;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<.002&&Math.abs(Math.atan2(Math.sin(e),Math.cos(e)))<.002});
+}
 function drawCone(){
  const rendered=relief?.draw(worlds,state,current,reduced.matches?0:performance.now()/1000)===true;
  viewport.classList.toggle('relief-ready',rendered);
  viewport.dataset.renderMode=rendered?'webgl':flatMode?(softwareRelief&&!softwareRelief.failed?'software-worker':'canvas'):'loading';
- if(rendered)drawReliefOverlays();else drawFlatCone();updateBookPosition();drawWeather(typeof performance!=='undefined'?performance.now()/1000:0);
+ const showPoster=!rendered&&initialPose()&&!poster.dataset.failed;
+ poster.hidden=!showPoster;
+ if(rendered||showPoster)drawReliefOverlays();else drawFlatCone();
+ updateBookPosition();drawWeather(typeof performance!=='undefined'?performance.now()/1000:0);
 }
 function draw(){
  frame=0;if(!visible())return;let moving=false;
@@ -426,6 +438,7 @@ window.addEventListener('message',e=>{
  }else if(e.data.type==='v6:latitude:reader-closed'){readerTrigger?.focus?.({preventScroll:true});readerTrigger=null}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'v6:latitude:back'},window.location.origin)}});
+poster.addEventListener('error',()=>{poster.dataset.failed='true';requestDraw()});
 selectWorld(1);
 resizeAtlas();
 if(typeof ResizeObserver==='function')new ResizeObserver(resizeAtlas).observe(viewport);
