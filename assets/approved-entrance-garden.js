@@ -9,7 +9,7 @@ const arrivalFile=()=>'/garden/arrival-3s-'+mode+'.mp4';
 const arrivalPoster=()=>'/garden/arrival-3s-'+mode+'.webp';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let ambientEpoch=0;
-function canAnimate(){return !document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData&&!/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'');}
+function canAnimate(){return !document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData;}
 function stopAmbient(){ambientEpoch++;ambient.pause();ambient.removeAttribute('data-nature-active');}
 function syncAmbient(){
   if(!activeGarden||!settled||!stage.hasAttribute('data-garden-finished')||!canAnimate()){stopAmbient();return;}
@@ -156,7 +156,7 @@ function home(){
     activeGarden=true;
     orientationPoster=new Image();orientationPoster.src='/garden/petals-'+(mode==='mobile'?'desktop':'mobile')+'.webp';orientationPoster.decode?.().catch(()=>{});
     if(settled)finishGarden();
-    else if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData||/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'')){
+    else if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData){
       finishGarden();
     }else{showArrival();armArrival();}
   }
