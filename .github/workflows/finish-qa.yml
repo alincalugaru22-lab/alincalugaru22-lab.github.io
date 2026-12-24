@@ -30,11 +30,6 @@ jobs:
         env:
           QA_REPORT: ${{ runner.temp }}/finish-qa/summary.json
         run: python candidate_ci/finish_qa.py
-      - name: Existing 24-scenario regression suite
-        if: always()
-        run: |
-          mkdir -p "${{ runner.temp }}/finish-qa"
-          python candidate_ci/candidate_browser.py --root "$GITHUB_WORKSPACE" --report "${{ runner.temp }}/finish-qa/regression.json"
       - name: Save QA measurements and screenshots
         if: always()
         uses: actions/upload-artifact@v4

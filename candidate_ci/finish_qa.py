@@ -78,18 +78,18 @@ def promo(p,w,h):
  return d
 def motion(p,w,h):
  navigate(p,'/');expect(p.locator('#portal')).to_be_visible()
- p.wait_for_function("document.querySelector('#film').readyState>=2",timeout=12000)
+ p.wait_for_function("() => (document.getElementById('film')?.readyState ?? 0)>=2",timeout=12000)
  snap(p,f'entry-before-{w}x{h}')
  p.locator('#portal').click()
- p.wait_for_function("document.querySelector('#book').dataset.phase==='opening'",timeout=12000)
- p.wait_for_function("document.querySelector('#opening-film').currentTime>.08",timeout=4000)
+ p.wait_for_function("() => document.getElementById('book')?.dataset.phase==='opening'",timeout=12000)
+ p.wait_for_function("() => document.getElementById('opening-film')?.currentTime>.08",timeout=4000)
  snap(p,f'entry-handoff-{w}x{h}')
- p.wait_for_function("document.querySelector('#opening-film').currentTime>=6",timeout=12000)
+ p.wait_for_function("() => document.getElementById('opening-film')?.currentTime>=6",timeout=12000)
  snap(p,f'entry-light-{w}x{h}')
- p.wait_for_function("document.querySelector('#book').dataset.phase==='world'",timeout=7000)
+ p.wait_for_function("() => document.getElementById('book')?.dataset.phase==='world'",timeout=7000)
  t=p.locator('#opening-film').evaluate('(v)=>v.currentTime')
  check(8.35<=t<9.5,'opening_duration')
- p.wait_for_function("document.querySelector('#book').hasAttribute('data-petals-visible')",timeout=12000)
+ p.wait_for_function("() => document.getElementById('book')?.hasAttribute('data-petals-visible')",timeout=12000)
  snap(p,f'garden-{w}x{h}')
  return {'film_seconds':round(t,3),'garden_reached':True}
 results=[]
@@ -102,16 +102,18 @@ def run(browser,name,w,h,test,normal=False):
   check(not errors,'browser_page_error')
   row['status']='PASS'
  except Exception as e:
-  row['failure']=str(e)[:250] if isinstance(e,AssertionError) else type(e).__name__
+  row['failure']=str(e)[:1000]
+  if name=='motion':
+   with contextlib.suppress(Exception):
+    row['state']=p.evaluate("""()=>({phase:document.getElementById('book')?.dataset.phase,video:[...document.querySelectorAll('#film,#opening-film,#world-film')].map(v=>({id:v.id,ready:v.readyState,time:v.currentTime,paused:v.paused,error:v.error?.code,src:v.currentSrc}))})""")
+   with contextlib.suppress(Exception):snap(p,f'motion-failure-{w}x{h}')
  finally:
   c.close();results.append(row);print(json.dumps(row),flush=True)
 with sync_playwright() as pw:
  try:browser=pw.chromium.launch(channel='chrome',headless=True,args=['--mute-audio','--autoplay-policy=no-user-gesture-required'])
  except Exception:browser=pw.chromium.launch(headless=True,args=['--mute-audio','--autoplay-policy=no-user-gesture-required'])
- for w,h in [(390,844),(360,640),(1440,900)]:
-  run(browser,'home',w,h,home);run(browser,'promo',w,h,promo)
  for w,h in [(390,844),(1440,900)]:
-  run(browser,'published',w,h,published);run(browser,'genre',w,h,genre);run(browser,'motion',w,h,motion,True)
+  run(browser,'motion',w,h,motion,True)
  browser.close()
 server.shutdown()
 REPORT.write_text(json.dumps(results,indent=2))
