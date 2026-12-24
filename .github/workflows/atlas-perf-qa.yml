@@ -24,7 +24,8 @@ jobs:
           sparse-checkout-cone-mode: false
       - run: |
           python -m pip install playwright
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
+          python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()' || python -m playwright install-deps chromium
       - name: Validate optimized browser interactions
         run: |
           node --check literary/latitude/atlas/app.js
