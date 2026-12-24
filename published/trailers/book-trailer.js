@@ -44,7 +44,7 @@
  function createDialog(){
    if(dialog)return;
    dialog=document.createElement('dialog');dialog.id='bnd-book-trailer';dialog.setAttribute('aria-labelledby','bnd-trailer-title');
-   dialog.innerHTML='<div class="trailer-stage"><header><h2 id="bnd-trailer-title"></h2><button class="trailer-skip" type="button">Skip trailer</button></header><div class="trailer-screen"><video controls playsinline preload="none" aria-label="Cinematic book trailer"></video><img class="trailer-ending-cover" alt=""></div><footer><p class="trailer-status" role="status">Cinematic trailer</p><button class="trailer-retry" type="button" hidden>Retry trailer</button><button class="trailer-read" type="button">Read free preview</button></footer></div>';
+   dialog.innerHTML='<div class="trailer-stage"><header><h2 id="bnd-trailer-title"></h2><button class="trailer-skip" type="button">Skip trailer</button></header><div class="trailer-screen"><video controls playsinline preload="none" aria-label="Cinematic book trailer"></video><img class="trailer-ending-cover" alt=""></div><footer><p class="trailer-status" role="status">Cinematic trailer</p><div class="bnd-caption-controls"></div><button class="trailer-retry" type="button" hidden>Retry trailer</button><button class="trailer-read" type="button">Read free preview</button></footer></div>';
    document.body.append(dialog);video=dialog.querySelector('video');cover=dialog.querySelector('img');title=dialog.querySelector('h2');status=dialog.querySelector('.trailer-status');skip=dialog.querySelector('button');retry=dialog.querySelector('.trailer-retry');read=dialog.querySelector('.trailer-read');read.onclick=()=>{const a=active;if(!a)return;const slug=a.slug;const reader=document.getElementById('individual-reader');markSeen(slug);releaseTrailer(a);a.resolve(true);if(reader?.open)return;const trigger=[...document.querySelectorAll('.bnd-read-choice[data-reader-slug]')].find(x=>x.dataset.readerSlug===slug);if(window.openPhysicalReader)window.openPhysicalReader(slug,trigger);else location.href='/books/'+slug+'/';};retry.onclick=()=>{const a=active;if(!a||a.finishing)return;retry.hidden=true;a.failed=false;video.load();play(a)};
    skip.onclick=()=>finish('skip');dialog.addEventListener('cancel',e=>{e.preventDefault();finish('skip')});
    video.addEventListener('playing',()=>{if(!active||active.finishing)return;if(document.hidden){suspend();return}active.started=true;dialog.classList.remove('is-ending');clearLoad(active);status.textContent=''});
@@ -68,7 +68,7 @@
    // no frame of the underlying library (or a black screen) is exposed.
    dialog.close();dialog.classList.remove('is-ending','is-leaving');
    active=null;preparedChapter=null;
-   video.removeAttribute('src');video.removeAttribute('poster');video.load();cover.removeAttribute('src');
+   window.BNDTrailerCaptions?.detach(video);video.removeAttribute('src');video.removeAttribute('poster');video.load();cover.removeAttribute('src');
    window.dispatchEvent(new Event('bnd:book-trailer-close'));
    if(a.replay)a.trigger?.focus?.({preventScroll:true});
  }
@@ -98,6 +98,7 @@
      video.muted=window.BNDSoundPreference?.enabled===false||navigator.userActivation?.isActive===false;
      dialog.showModal();skip.focus({preventScroll:true});window.dispatchEvent(new Event('bnd:book-trailer-open'));
      video.src='/published/trailers/'+slug+'.mp4?v='+(revisions[slug]||'2');
+     window.BNDTrailerCaptions?.attach(video,slug,dialog.querySelector('.bnd-caption-controls'));
      if(document.hidden)active.resumeOnVisible=true;else play(active);
    });
  }
