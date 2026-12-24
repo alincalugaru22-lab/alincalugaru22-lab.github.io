@@ -1,0 +1,42 @@
+name: Trailer speech accessibility audit
+on:
+  push:
+    branches: [caption-audit-20261224]
+    paths:
+      - 'caption_qa/**'
+      - '.github/workflows/caption-audit.yml'
+permissions:
+  contents: read
+jobs:
+  speech-audit:
+    if: github.ref == 'refs/heads/caption-audit-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /caption_qa/
+            /published/trailers/*.mp4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install open-source speech recognition
+        run: python -m pip install --index-url https://pypi.org/simple faster-whisper==1.2.1
+      - name: Inspect exact existing trailer speech and timings
+        run: |
+          set -euo pipefail
+          python caption_qa/transcribe.py --base-commit a1fb2a6fe27896ffc474200b162dc33ae1ee6d34 --output "$RUNNER_TEMP/caption-audit"
+      - name: Export only transcript audit data
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trailer-transcript-audit
+          path: ${{ runner.temp }}/caption-audit/audit.json
+          if-no-files-found: warn
+          retention-days: 7
