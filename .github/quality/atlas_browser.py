@@ -47,7 +47,7 @@ with sync_playwright() as p:
   assert page.locator('#full-collection li').count()==50
   page.locator('#full-collection li button',has_text='Zirat').click()
   assert page.locator('#continent-title').inner_text()=='Zirat'
-  page.wait_for_function("document.querySelector('#cover').complete&&document.querySelector('#cover').naturalWidth>0")
+  page.locator('#cover').scroll_into_view_if_needed(); page.locator('#cover').evaluate('(im)=>im.decode()'); assert page.locator('#cover').evaluate('(im)=>im.naturalWidth>0')
   # Test pointer rotation on the small world ring.
   page.locator('#ring').scroll_into_view_if_needed();r=page.locator('#ring').bounding_box();page.mouse.move(r['x']+r['width']*.45,r['y']+r['height']*.5);page.mouse.down();page.mouse.move(r['x']+r['width']*.7,r['y']+r['height']*.5,steps=6);page.mouse.up()
   assert page.locator('#continent-title').inner_text()!='Zirat'

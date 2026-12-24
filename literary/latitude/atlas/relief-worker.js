@@ -1,11 +1,32 @@
 'use strict';
-importScripts('relief.js?v=20261224-atlas');
-const {topMesh,wallMesh,glacierMesh,softwareFaces}=self.ReliefGeometry;
-let software=null,layouts=null;
+importScripts('relief.js?v=20261224-atlas2');
+const {topMesh,wallMesh,glacierMesh,softwareFaces,configureGL}=self.ReliefGeometry;
+let software=null,layouts=null,gpu=null;
 const pixelsOf=im=>{const c=new OffscreenCanvas(128,128),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,128,128);return ctx.getImageData(0,0,128,128).data};
 const load=async path=>{const res=await fetch(path);if(!res.ok)throw Error('Missing atlas asset '+path);return createImageBitmap(await res.blob())};
 self.onmessage=async({data:d})=>{
  try{
+  if(d.type==='gpu-init'){
+   const canvas=new OffscreenCanvas(d.width,d.height);
+   gpu=Object.create(self.ReliefAtlas.prototype);gpu.canvas=canvas;gpu.layouts=d.layouts;gpu.parts=Array(7).fill(null);gpu.ready=false;
+   const gl=configureGL(gpu,canvas);
+   canvas.addEventListener?.('webglcontextlost',event=>{event.preventDefault();self.postMessage({type:'gpu-error',message:'WebGL context lost'})});
+   const ext=gl.getExtension('WEBGL_debug_renderer_info'),renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
+   for(const i of [1,2,0,3,4,5,6]){
+    const [tex,cliff,ele]=await Promise.all([load('assets/terrain-'+i+'.webp'),load('assets/cliff-'+i+'.webp'),load('assets/elevation-'+i+'.png')]);
+    const q=d.layouts[i],depth=32+i*4.5,data=pixelsOf(ele),t=gpu.texture(tex),c=gpu.texture(cliff);ele.close();tex.close();cliff.close();
+    const parts=[wallMesh(data,q.rx,depth,17+i*31),topMesh(data,q.rx,17+i*31)];if(i===0)parts.push(glacierMesh(q.rx,depth));
+    gpu.parts[i]=parts.map(mesh=>gpu.buffer(mesh,mesh.material===0?t:c));
+   }
+   gpu.ready=true;self.postMessage({type:'gpu-ready',software:/swiftshader|llvmpipe|software renderer/i.test(renderer)});return;
+  }
+  if(d.type==='gpu-draw'){
+   if(!gpu?.ready)throw Error('GPU not ready');
+   if(gpu.canvas.width!==d.width||gpu.canvas.height!==d.height){gpu.canvas.width=d.width;gpu.canvas.height=d.height}
+   gpu.draw(d.worlds,d.state,d.current,d.time);
+   const bitmap=gpu.canvas.transferToImageBitmap();
+   self.postMessage({type:'gpu-frame',id:d.id,bitmap},[bitmap]);return;
+  }
   if(d.type==='mesh'){
    const parts=[wallMesh(d.pixels,d.r,d.depth,17+d.i*31),topMesh(d.pixels,d.r,17+d.i*31)];
    if(d.i===0)parts.push(glacierMesh(d.r,d.depth));
@@ -31,5 +52,5 @@ self.onmessage=async({data:d})=>{
    const item=software.cache[i],bitmap=await createImageBitmap(item.canvas);
    self.postMessage({type:'software',i,key:d.key,bitmap,left:item.left,top:item.top},[bitmap]);
   }
- }catch(e){self.postMessage({type:'error',i:d.i,key:d.key,message:String(e.message||e)})}
+ }catch(e){self.postMessage({type:d.type.startsWith('gpu-')?'gpu-error':'error',i:d.i,key:d.key,message:String(e.message||e)})}
 };

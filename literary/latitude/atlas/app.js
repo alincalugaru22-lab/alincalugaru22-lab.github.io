@@ -76,17 +76,51 @@ const flatCache=Array(7).fill(null);
 function visible(){return embeddedActive&&!document.hidden}
 function resizeAtlas(){
  const zoom=focused?Math.max(1.32,Math.min(2.82,528/layouts[current].rx)):1;
- const density=Math.min(1.5,window.devicePixelRatio||1);
+ const density=Math.min(focused?1.5:1.25,window.devicePixelRatio||1);
  const w=Math.min(1054,Math.max(360,Math.round((viewport.clientWidth||360)*density*zoom)));
  if(cone.width===w)return;
  const h=Math.round(w*1492/1054);scale=w/1054;
  for(const [canvas,ctx] of [[cone,cc],[climate,wc],[atlas,ac]]){canvas.width=w;canvas.height=h;ctx.setTransform(w/1054,0,0,h/1492,0,0)}
- reliefCanvas.width=w;reliefCanvas.height=h;flatCache.fill(null);requestDraw();
+ reliefCanvas.width=w;reliefCanvas.height=h;relief?.resume();flatCache.fill(null);requestDraw();
+}
+class AsyncGpuRelief{
+ constructor(canvas){
+  this.canvas=canvas;this.ctx=canvas.getContext('2d');this.ready=false;this.failed=false;this.pending=false;this.latest=null;this.last=null;this.id=0;this.completedKey='';this.software=false;
+  this.worker=new Worker('relief-worker.js?v=20261224-atlas2');
+  this.worker.onmessage=({data:d})=>{
+   if(d.type==='gpu-ready'){this.ready=true;this.software=d.software;requestDraw();return}
+   if(d.type==='gpu-error'){this.fail(d.message);return}
+   if(d.type==='gpu-frame'){
+    this.pending=false;this.last?.close();this.last=d.bitmap;this.completedKey=this.inFlight.key;
+    if(visible()&&coneVisible){this.paint();if(!this.presented){this.presented=true;requestDraw()}}
+    this.pump();
+   }
+  };
+  this.worker.onerror=()=>this.fail('GPU worker failed');
+  this.worker.postMessage({type:'gpu-init',layouts,width:canvas.width,height:canvas.height});
+ }
+ fail(message){if(this.failed)return;this.failed=true;this.ready=false;this.worker.terminate();this.last?.close();this.last=null;console.warn('Atlas GPU fallback:',message);startFallback();requestDraw()}
+ paint(){if(!this.last)return;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);this.ctx.drawImage(this.last,0,0,this.canvas.width,this.canvas.height)}
+ resume(){this.paint();this.pump()}
+ pump(){
+  if(!this.ready||this.failed||this.pending||!this.latest||!visible()||!coneVisible||this.latest.key===this.completedKey)return;
+  this.pending=true;this.inFlight=this.latest;this.worker.postMessage(this.latest);
+ }
+ draw(worlds,state,current,time){
+  if(!this.ready||this.failed)return false;
+  const stamp=this.software?0:Math.floor(time*5)/5;
+  const key=[this.canvas.width,this.canvas.height,current,stamp,...state.map(x=>Math.round(x.turn*1000)+':'+x.idx)].join('|');
+  if(this.latest?.key!==key){
+   this.latest={type:'gpu-draw',id:++this.id,key,width:this.canvas.width,height:this.canvas.height,time:stamp,current,state:state.map(({turn,idx})=>({turn,idx})),worlds:worlds.map(w=>({items:w.items.map(b=>({published:b.published}))}))};this.pump();
+  }
+  if(this.last&&(this.canvas.width!==this.last.width||this.canvas.height!==this.last.height))this.paint();
+  return !!this.last;
+ }
 }
 class AsyncSoftwareRelief{
  constructor(){
   this.cache=Array(7).fill(null);this.desired=Array(7).fill(null);this.pending=null;this.failed=false;this.serial=0;
-  this.worker=new Worker('relief-worker.js?v=20261224-atlas');
+  this.worker=new Worker('relief-worker.js?v=20261224-atlas2');
   this.worker.onmessage=({data:d})=>{
    this.pending=null;
    if(d.type==='software'){
@@ -125,8 +159,11 @@ function startFallback(){
 function startEngine(){
  if(engineStarted||!visible())return;engineStarted=true;
  resizeAtlas();loadFlatAssets();loadWeather();
- if(typeof window.ReliefAtlas==='function')relief=new window.ReliefAtlas(reliefCanvas,layouts,requestDraw,startFallback,()=>visible()&&coneVisible,{terrains,cliffs});
- else startFallback();
+ if(typeof Worker==='function'&&typeof OffscreenCanvas==='function'){
+  try{relief=new AsyncGpuRelief(reliefCanvas)}catch(e){startFallback()}
+ }else if(typeof window.ReliefAtlas==='function'){
+  relief=new window.ReliefAtlas(reliefCanvas,layouts,requestDraw,startFallback,()=>visible()&&coneVisible,{terrains,cliffs});
+ }else startFallback();
 }
 
 const allPublished=worlds.reduce((sum,w)=>sum+w.items.filter(b=>b.published).length,0);
@@ -408,7 +445,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(coneVisible)startEngine(
 // The ocean/volcano animation is independent of navigation and never runs offscreen.
 window.setInterval(()=>{
  if(visible()&&coneVisible&&!reduced.matches&&!illustrated&&!frame){
-  const t=performance.now()/1000;if(relief?.ready)relief.draw(worlds,state,current,t);drawWeather(t)
+  const t=performance.now()/1000;if(relief?.ready&&!relief.software)relief.draw(worlds,state,current,t);drawWeather(t)
  }
 },200);
 
