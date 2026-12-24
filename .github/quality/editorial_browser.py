@@ -1,0 +1,83 @@
+"""Responsive editorial cards and original illustrated sample regression.
+Run from repository root with QA_REPORT=/path/report.json python .github/quality/editorial_browser.py.
+External requests, writes to the website and audio/video playback are blocked.
+"""
+import functools,http.server,json,os,re,threading,traceback
+from pathlib import Path
+from urllib.parse import urlsplit
+from playwright.sync_api import sync_playwright,expect
+ROOT=Path.cwd();REPORT=Path(os.environ['QA_REPORT']);OUT=REPORT.parent;OUT.mkdir(parents=True,exist_ok=True)
+ROUTES=[{'path': 'books/index.html', 'cards': 38}, {'path': 'international/de/index.html', 'cards': 3}, {'path': 'international/es/index.html', 'cards': 3}, {'path': 'international/fr/index.html', 'cards': 3}, {'path': 'international/index.html', 'cards': 3}, {'path': 'international/it/index.html', 'cards': 3}, {'path': 'international/pt/index.html', 'cards': 3}, {'path': 'international/ro/index.html', 'cards': 3}, {'path': 'news/index.html', 'cards': 4}, {'path': 'reading/books-about-artificial-intelligence/index.html', 'cards': 4}, {'path': 'reading/books-about-memory-and-identity/index.html', 'cards': 4}, {'path': 'reading/christmas-books/index.html', 'cards': 2}, {'path': 'reading/rabbit-books-for-kids/index.html', 'cards': 4}, {'path': 'reading/science-fiction-about-time-and-fate/index.html', 'cards': 4}, {'path': 'reading/science-fiction-mysteries/index.html', 'cards': 4}, {'path': 'reading/unusual-romantic-comedies/index.html', 'cards': 5}, {'path': 'series/l91-agency/index.html', 'cards': 50}, {'path': 'series/latitude-91/index.html', 'cards': 11}, {'path': 'series/moki-pip/index.html', 'cards': 3}, {'path': 'trailers/index.html', 'cards': 36}]
+CARD='main :is(.book-card,.card)>a:first-child:has(>img):has(>:is(h2,h3))'
+VIEWPORTS=[(320,640),(360,640),(390,844),(430,932),(1440,900)]
+SAMPLES={'moki-pip-the-carrot-map':3,'moki-pip-the-sneezing-wood':1,'moki-pip-the-last-christmas-light':3}
+class Handler(http.server.SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+ def do_POST(self):self.send_error(405)
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT)))
+threading.Thread(target=server.serve_forever,daemon=True).start();origin=f'http://127.0.0.1:{server.server_port}'
+def route(r):
+ u=urlsplit(r.request.url)
+ if not r.request.url.startswith(origin+'/') or r.request.method not in ('GET','HEAD') or re.search(r'\.(?:mp4|webm|mov|mp3|m4a|ogg|wav|aac|flac)(?:$)',u.path,re.I):r.abort();return
+ r.continue_()
+def context(browser,w,h):
+ c=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,locale='en-US',reduced_motion='reduce',has_touch=w<600,is_mobile=w<600,service_workers='block',accept_downloads=False)
+ c.set_default_timeout(12000);c.route('**/*',route)
+ c.add_init_script("""(()=>{HTMLMediaElement.prototype.play=function(){return Promise.reject(new DOMException('QA media disabled','NotAllowedError'))};if(window.AudioScheduledSourceNode)AudioScheduledSourceNode.prototype.start=function(){}})()""")
+ return c
+def check(value,message):
+ if not value:raise AssertionError(message)
+def layout(p):
+ return p.evaluate("""s=>({viewport:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,cards:[...document.querySelectorAll(s)].map(a=>{let i=a.querySelector(':scope>img'),h=a.querySelector(':scope>:is(h2,h3)'),c=a.parentElement,br=e=>e.getBoundingClientRect(),b=br(c),im=br(i),title=br(h),style=getComputedStyle(a);return{title:h.textContent.trim(),display:style.display,cardWidth:b.width,titleWidth:title.width,titleHeight:title.height,titleTop:title.top,imageBottom:im.bottom,imageWidth:im.width,loaded:i.complete&&i.naturalWidth>0,overflow:title.right>b.right+1||title.left<b.left-1}})})""",CARD)
+def validate_layout(d,n,w,loaded):
+ check(len(d['cards'])==n,f'wrong card count {len(d["cards"])} expected {n}')
+ check(d['scrollWidth']<=d['viewport']+1,f'horizontal overflow {d["scrollWidth"]}/{d["viewport"]}')
+ for c in d['cards']:
+  check(not c['overflow'] and c['titleWidth']>=.78*c['cardWidth'] and c['titleWidth']>=.78*c['imageWidth'],f'compressed title: {c}')
+  check(c['titleTop']>=c['imageBottom']-1,f'title not below cover: {c}')
+  if w<=700:check(c['display']=='block',f'wrong mobile display: {c}')
+  if loaded:check(c['loaded'],f'image not loaded: {c["title"]}')
+def navigate(p,path):
+ response=p.goto(origin+path,wait_until='domcontentloaded',timeout=20000)
+ check(response and response.status==200,f'HTTP failure {path}')
+def test_cards(p,entry,w,h):
+ path='/'+entry['path'].removesuffix('index.html');navigate(p,path)
+ p.locator(CARD).first.wait_for(state='visible');before=layout(p);validate_layout(before,entry['cards'],w,False)
+ # Decode every cover, including below-fold lazy covers, to reproduce the recorded late reflow.
+ p.evaluate("""async s=>{const images=[...document.querySelectorAll(s+' > img')];await Promise.all(images.map(async i=>{i.loading='eager';try{await i.decode()}catch{}}))}""",CARD)
+ p.evaluate('() => document.fonts.ready.then(()=>true)');after=layout(p);validate_layout(after,entry['cards'],w,True)
+ if entry['path']=='series/moki-pip/index.html':
+  p.locator('.book-grid').scroll_into_view_if_needed();p.screenshot(path=str(OUT/f'moki-{w}x{h}.png'),timeout=15000)
+ return {'cards':len(after['cards']),'minTitleRatio':round(min(c['titleWidth']/c['cardWidth'] for c in after['cards']),3),'imageLoaded':sum(c['loaded'] for c in after['cards'])}
+def test_sample(p,slug,start,w,h):
+ navigate(p,'/?read='+slug+'&skiptrailer=1#library-index');expect(p.locator('#sr-counter')).to_have_text('1 / 16')
+ for pos in range(1,16):
+  expect(p.locator('#sr-counter')).to_have_text(f'{pos} / 16');pic=p.locator('#sr-sheet .sr-picture img');expect(pic).to_be_visible();p.wait_for_function("() => {let i=document.querySelector('#sr-sheet .sr-picture img');return i?.complete&&i.naturalWidth>0}",timeout=12000)
+  src=pic.get_attribute('src');check(src and src.endswith(f'/{slug}/{start+pos-1:02}.webp'),f'wrong page {pos}: {src}')
+  check(bool(pic.get_attribute('alt').strip()),'missing text alternative')
+  if slug=='moki-pip-the-last-christmas-light' and pos in (1,8,15):p.screenshot(path=str(OUT/f'christmas-{w}x{h}-{pos:02}.png'),timeout=12000)
+  p.locator('#sr-next').press('Enter')
+ expect(p.locator('#sr-counter')).to_have_text('16 / 16');expect(p.locator('.sr-promo')).to_be_visible();check(p.locator('.sr-promo .sr-purchase a').count()>0,'no original purchase link')
+ p.locator('#sr-prev').press('Enter');expect(p.locator('#sr-counter')).to_have_text('15 / 16');expect(p.locator('#sr-sheet .sr-picture img')).to_be_visible()
+ return {'pages':15,'purchase':True,'back':True}
+rows=[]
+def run(browser,w,h,name,fn):
+ c=context(browser,w,h);p=c.new_page();row={'name':name,'viewport':f'{w}x{h}','status':'FAIL'};errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
+ try:
+  row.update(fn(p));check(not errors,'page JS error: '+str(errors[:2]));row['status']='PASS'
+ except Exception as e:
+  row['failure']=str(e)[:1200]
+  try:p.screenshot(path=str(OUT/f'failed-{len(rows)}-{w}x{h}.png'),timeout=5000)
+  except Exception:pass
+ finally:
+  c.close();rows.append(row);print(json.dumps(row),flush=True)
+with sync_playwright() as pw:
+ try:browser=pw.chromium.launch(channel='chrome',headless=True,args=['--mute-audio'])
+ except Exception:browser=pw.chromium.launch(headless=True,args=['--mute-audio'])
+ for w,h in VIEWPORTS:
+  for entry in ROUTES:run(browser,w,h,entry['path'],lambda p,e=entry:test_cards(p,e,w,h))
+ for w,h in [(320,640),(390,844),(1440,900)]:
+  for slug,start in SAMPLES.items():run(browser,w,h,'sample:'+slug,lambda p,s=slug,n=start:test_sample(p,s,n,w,h))
+ browser.close()
+server.shutdown();REPORT.write_text(json.dumps(rows,indent=2));check(all(r['status']=='PASS' for r in rows),f'{sum(r["status"]!="PASS" for r in rows)} FAIL')
+print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys',flush=True)

@@ -27,9 +27,12 @@ main .v6-volume-links>a:hover{background:#e4d7b8;color:#4b300e}
 @media(max-width:700px){
   body>header .wordmark{display:inline-flex;align-items:center;min-height:44px}
   main a:not(.button):not(.bnd-card-choices a),main button,main summary,footer a{min-width:44px;min-height:44px;touch-action:manipulation}
-  main a:not(.button):not(.bnd-card-choices a),footer a{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
-  main .book-card>a:first-child,main .card>a:first-child{display:block}
-  main .book-card :is(h2,h3){overflow-wrap:anywhere}
+  /* A cover-and-title link is a block, not a row flex container. Exclude it
+     from the generic tap-target layout instead of escalating specificity. */
+  main a:not(.button):not(.bnd-card-choices a):not(:is(.book-card,.card)>a:first-child),footer a{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
+  main :is(.book-card,.card)>a:first-child{display:block;width:100%;min-width:0;max-width:100%}
+  main :is(.book-card,.card)>a:first-child>img{display:block;width:100%;height:auto;max-width:100%}
+  main :is(.book-card,.card)>a:first-child>:is(h2,h3){min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal}
   main .letter-buttons>.button{flex-basis:100%}
   main .actions{gap:.65rem}
   main .breadcrumbs{align-items:center}

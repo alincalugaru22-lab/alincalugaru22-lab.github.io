@@ -1,0 +1,80 @@
+name: Editorial card and illustrated preview QA
+on:
+  push:
+    branches: [main, moki-release-20261225]
+    paths:
+      - 'ui/editorial-polish.css'
+      - '**/index.html'
+      - 'published/chapters/**'
+      - 'published/samples/**'
+      - 'assets/experience.js'
+      - '.github/quality/editorial_browser.py'
+      - '.github/workflows/editorial-card-regression.yml'
+  pull_request:
+    paths:
+      - 'ui/editorial-polish.css'
+      - '**/index.html'
+      - 'published/chapters/**'
+      - 'published/samples/**'
+      - 'assets/experience.js'
+      - '.github/quality/editorial_browser.py'
+      - '.github/workflows/editorial-card-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  editorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official Chromium tooling
+        run: |
+          python -m pip install --index-url https://pypi.org/simple playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Static catalogue and SEO check
+        run: python .github/quality/catalog_seo.py
+      - name: 20 editorial pages in five sizes and original illustrated previews
+        env:
+          QA_REPORT: ${{ runner.temp }}/editorial-qa/summary.json
+        run: python .github/quality/editorial_browser.py
+      - name: Save QA measurements and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: editorial-qa
+          path: ${{ runner.temp }}/editorial-qa/
+          if-no-files-found: warn
+          retention-days: 7
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official Chromium tooling
+        run: |
+          python -m pip install --index-url https://pypi.org/simple playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Existing 24-scenario regression suite
+        run: |
+          mkdir -p "${{ runner.temp }}/regression-qa"
+          python candidate_ci/candidate_browser.py --root "$GITHUB_WORKSPACE" --report "${{ runner.temp }}/regression-qa/regression.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regression-qa
+          path: ${{ runner.temp }}/regression-qa/
+          if-no-files-found: warn
+          retention-days: 7
