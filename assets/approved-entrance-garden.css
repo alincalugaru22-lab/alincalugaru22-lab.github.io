@@ -114,13 +114,13 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
  #book[data-garden-home][data-petals-visible] #world-scene{background-image:url('/garden/petals-mobile.webp')!important}
 }
 #book[data-garden-home]:not([data-petals-visible]) #world-scene{
- background-image:url('/garden/v6-arrival-desktop.webp')!important;
+ background-image:url('/garden/arrival-3s-desktop.webp')!important;
  background-size:var(--garden-render-w,100%) var(--garden-render-h,100%)!important;
  background-position:calc(var(--garden-left,50%) - var(--garden-render-w,100%)/2) calc(var(--garden-top,50%) - var(--garden-render-h,100%)/2)!important;
  background-repeat:no-repeat!important;
 }
 @media(max-aspect-ratio:4/5){
- #book[data-garden-home]:not([data-petals-visible]) #world-scene{background-image:url('/garden/v6-arrival-mobile.webp')!important}
+ #book[data-garden-home]:not([data-petals-visible]) #world-scene{background-image:url('/garden/arrival-3s-mobile.webp')!important}
 }
 /* One entrance, one landing; only the natural environment continues moving. */
 #book #world-motion{display:none!important}
@@ -136,3 +136,18 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 #book[data-garden-home] #world-film{z-index:1!important;opacity:0!important;visibility:hidden!important}
 #book[data-garden-home][data-arrival-frame]:not([data-garden-finished]) #world-film{z-index:1!important;opacity:1!important;visibility:visible!important}
 #book[data-garden-home][data-garden-finished] #world-tail[data-nature-active]{z-index:2!important;opacity:1!important;visibility:visible!important}
+
+/* Approved V6 original entrance. The original film is never retimed or regenerated. */
+#bnd-old-door{position:absolute;inset:0;display:none;overflow:hidden;background:#1f1915;z-index:2;pointer-events:none}
+#book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) #bnd-old-door{display:block}
+#book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) #bnd-approved-door{display:none!important}
+#bnd-old-frame{position:absolute;width:768px;height:1344px;left:var(--old-center,50%);top:50%;transform:translate(-50%,-50%) scale(var(--old-scale,1));transform-origin:center;overflow:hidden;isolation:isolate}
+#book[data-view="entrance"] #bnd-old-frame>:is(#film,#entrance-fallback){position:absolute!important;inset:0!important;left:0!important;top:0!important;width:768px!important;height:1344px!important;display:block!important;transform:none!important;object-fit:fill!important;mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;visibility:visible!important;pointer-events:none!important}
+#book[data-view="entrance"] #bnd-old-frame #entrance-fallback{z-index:0!important;opacity:1!important}
+#book[data-view="entrance"] #bnd-old-frame #film{z-index:1!important;opacity:0!important;transition:none!important}
+#book[data-view="entrance"][data-entrance-frame] #bnd-old-frame #film{opacity:1!important}
+#bnd-old-frame .bnd-old-note{z-index:2;font:400 33px/1.06 MagnoliaApproved,Georgia,serif!important;animation:none!important;transition:none!important;white-space:nowrap;pointer-events:none}
+#bnd-old-frame .bnd-old-touch{position:absolute;z-index:2;left:681px;top:565px;transform:translate(-50%,-50%) rotate(90deg);font:bold 20px/1 Georgia,serif;letter-spacing:1.4px;color:#351b0b;text-shadow:0 0 1px #f4d28a;white-space:nowrap;pointer-events:none}
+#book[data-phase="intro"][data-view="entrance"]>.bnd-mood-inscription{left:var(--old-mood-x,50%)!important;top:var(--old-mood-y,17%)!important;width:auto!important;font-size:var(--old-mood-size,14px)!important;transform:translate(-50%,-50%) rotate(-10deg)!important}
+#book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) .entrance-controls{left:var(--old-center,50%)!important;right:auto!important;transform:translateX(-50%)!important;width:min(440px,calc(100% - 24px),calc(var(--old-width,100%) - 24px))!important}
+@media(prefers-reduced-motion:reduce){#book[data-view="entrance"] #bnd-old-frame #film{opacity:0!important}}

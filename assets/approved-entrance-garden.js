@@ -4,8 +4,9 @@ let mode,settled=false,activeGarden=false,arrivalWatch=0,frameRequest=0,orientat
 const variant=()=>mobile.matches?'mobile':'desktop';
 const file=(type,suffix)=>'/garden/v6-'+type+'-'+mode+suffix;
 const finalPoster=()=>'/garden/petals-'+mode+'.webp';
-const landing=()=>mode==='mobile'?8:3;
-const arrivalFile=()=>mode==='mobile'?'/garden/v6-arrival-mobile-original.mp4':file('arrival','.mp4');
+const landing=()=>1;
+const arrivalFile=()=>'/garden/arrival-3s-'+mode+'.mp4';
+const arrivalPoster=()=>'/garden/arrival-3s-'+mode+'.webp';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let ambientEpoch=0;
 function canAnimate(){return !document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData&&!/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'');}
@@ -25,8 +26,8 @@ reducedMotion.addEventListener('change',syncAmbient);
 window.addEventListener('pagehide',stopAmbient);
 function setPoster(src){if(poster.getAttribute('src')!==src)poster.src=src;}
 function preloadPosters(){
-  intro.poster=file('arrival','.webp');
-  setPoster(settled?finalPoster():file('arrival','.webp'));
+  intro.poster=arrivalPoster();
+  setPoster(settled?finalPoster():arrivalPoster());
 }
 function showFinal(){
   if(!mode)return;
@@ -46,7 +47,7 @@ function fallback(){
 }
 function armArrival(){
   clearTimeout(arrivalWatch);
-  if(activeGarden&&!stage.hasAttribute('data-garden-finished')&&!document.hidden)arrivalWatch=setTimeout(fallback,12000);
+  if(activeGarden&&!stage.hasAttribute('data-garden-finished')&&!document.hidden)arrivalWatch=setTimeout(fallback,8000);
 }
 function progress(t=intro.currentTime){
   if(!activeGarden||stage.hasAttribute('data-garden-finished'))return;
@@ -134,6 +135,12 @@ function layout(){
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!geometry)return;
   const d=doorGeometry=geometry.door(w,h),g=geometry.garden(w,h);
   const surface=stage.querySelector('.bnd-door-desktop');
+  // The approved original portrait film is shown at natural proportions.
+  // On wide screens it is framed like the approved demo; other scenes retain their existing wide composition.
+  const scale=Math.max(Math.min(w,h*768/1344)/768,h/1344);
+  const oldCenter=Math.min(w/2,w-16-(681-384)*scale);
+  const oldLeft=oldCenter-384*scale,oldTop=h/2-672*scale;
+  for(const [k,v] of Object.entries({'--old-scale':scale,'--old-center':oldCenter+'px','--old-width':768*scale+'px','--old-mood-x':oldLeft+540*scale+'px','--old-mood-y':oldTop+195*scale+'px','--old-mood-size':Math.max(11,Math.min(18,22*scale))+'px'}))stage.style.setProperty(k,v);
   for(const [k,v] of Object.entries({'--door-sx':d.sx,'--door-sy':d.sy,'--door-left':d.x+'px','--door-top':d.y+'px'}))surface.style.setProperty(k,v);
   for(const [k,v] of Object.entries({'--garden-base-w':g.bw+'px','--garden-base-h':g.bh+'px','--garden-render-w':g.w+'px','--garden-render-h':g.h+'px','--garden-sx':g.sx,'--garden-sy':g.sy,'--garden-left':g.x+'px','--garden-top':g.y+'px','--touch-min':(44/g.sy)+'px','--opening-width':d.w+'px','--opening-height':d.h+'px','--opening-left':d.x+'px','--opening-top':d.y+'px'}))stage.style.setProperty(k,v);
   syncOpeningFrame();
@@ -162,7 +169,7 @@ const opening=document.getElementById('opening-film');
 for(const event of ['playing','pause','seeked','timeupdate','ended','loadeddata'])opening.addEventListener(event,syncOpeningFrame);
 document.addEventListener('visibilitychange',syncOpeningFrame);
 window.addEventListener('pagehide',stopOpeningFrame);
-selectMedia();const warmArrival=()=>{const image=new Image();image.src=file('arrival','.webp');image.decode?.().catch(()=>{});};if('requestIdleCallback' in window)requestIdleCallback(warmArrival,{timeout:500});else setTimeout(warmArrival,150);new MutationObserver(home).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
+selectMedia();const warmArrival=()=>{const image=new Image();image.src=arrivalPoster();image.decode?.().catch(()=>{});};if('requestIdleCallback' in window)requestIdleCallback(warmArrival,{timeout:500});else setTimeout(warmArrival,150);new MutationObserver(home).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
 new ResizeObserver(layout).observe(stage);window.addEventListener('hashchange',home);
 mobile.addEventListener('change',()=>{
   // Rotating the device never restarts the entrance: switch to the matching final artwork.
