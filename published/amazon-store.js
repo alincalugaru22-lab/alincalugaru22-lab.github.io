@@ -5,6 +5,31 @@
  const region=(navigator.language||'').split('-')[1]?.toLowerCase();
  let autoMarket=markets[region]?region:({fr:'fr',de:'de',es:'es',it:'it',ja:'jp',pt:'br',nl:'nl',pl:'pl',sv:'se',tr:'tr'}[(navigator.language||'').split('-')[0]]||'us');
  const original=new WeakMap();let scheduled=false;
+ // A regional search is one action per book; actual edition links stay distinct.
+ const suppressed=new Map();
+ function restore(a){
+  const before=suppressed.get(a);if(!before)return;
+  if(before.display)a.style.setProperty('display',before.display,before.priority);
+  else a.style.removeProperty('display');
+  if(!before.hadStyle&&!a.getAttribute('style'))a.removeAttribute('style');
+  suppressed.delete(a);
+ }
+ function deduplicate(links){
+  const seen=new Map(),duplicates=new Set();
+  for(const a of links){
+   // Scope to a book card/reader or, on a standalone book page, its main content.
+   const scope=a.closest('.catalog-info,.book-card,.card,#individual-reader')||a.closest('li')||a.closest('main')||a.parentElement;
+   const url=new URL(a.getAttribute('href'),location.href);
+   if(url.pathname!=='/s'||!url.searchParams.has('k'))continue;
+   const key=url.hostname+'|'+url.searchParams.get('k');
+   let keys=seen.get(scope);if(!keys){keys=new Set();seen.set(scope,keys);}
+   if(keys.has(key)){duplicates.add(a);if(!suppressed.has(a)){
+    suppressed.set(a,{display:a.style.getPropertyValue('display'),priority:a.style.getPropertyPriority('display'),hadStyle:a.hasAttribute('style')});
+    a.style.setProperty('display','none','important');
+   }}else keys.add(key);
+  }
+  for(const a of suppressed.keys())if(!duplicates.has(a))restore(a);
+ }
  function titleFor(a){
   if(a.closest('#individual-reader'))return document.querySelector('#ir-title')?.textContent;
   return a.closest('li')?.querySelector('.catalog-title')?.textContent || a.closest('.card')?.querySelector('h2')?.textContent || document.querySelector('main h1')?.textContent || '';
@@ -12,7 +37,8 @@
  function apply(){
   scheduled=false;
   const market=selected==='auto'?autoMarket:selected;
-  document.querySelectorAll('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])').forEach(a=>{
+  const links=document.querySelectorAll('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])');
+  links.forEach(a=>{
    const href=a.getAttribute('href');let saved=original.get(a);
    if(!saved || href!==saved.last){saved={url:href,label:a.textContent,last:href};original.set(a,saved);}
    let next=saved.url,label=saved.label;
@@ -27,6 +53,7 @@
    saved.last=next;if(href!==next)a.setAttribute('href',next);
    if(a.textContent!==label)a.textContent=label;
   });
+  deduplicate(links);
   document.querySelectorAll('[data-amazon-store]').forEach(s=>{
    if(s.value!==selected)s.value=selected;
    const automatic=s.querySelector('option[value="auto"]');

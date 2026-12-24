@@ -102,6 +102,17 @@ choices.forEach(choice=>choice.addEventListener('click',()=>select(choice)));
 dialog.querySelector('.bnd-mood-back').addEventListener('click',()=>showChooser());
 dialog.querySelectorAll('.bnd-mood-close').forEach(button=>button.addEventListener('click',()=>dialog.close()));
 dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
+dialog.addEventListener('keydown',event=>{
+ if(event.key!=='Tab'||!dialog.open||event.altKey||event.ctrlKey||event.metaKey)return;
+ const stops=[...dialog.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')].filter(el=>
+  el.tabIndex>=0&&!el.matches(':disabled')&&!el.closest('[hidden],[inert]')&&
+  el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+ if(!stops.length){event.preventDefault();(active?feeling:title).focus({preventScroll:true});return}
+ const first=stops[0],last=stops[stops.length-1],current=document.activeElement;
+ if(!stops.includes(current)||(event.shiftKey?current===first:current===last)){
+  event.preventDefault();(event.shiftKey?last:first).focus();
+ }
+});
 dialog.addEventListener('close',()=>{showChooser(false);trigger.setAttribute('aria-expanded','false');if(trigger.getClientRects().length)trigger.focus({preventScroll:true})});
 trigger.disabled=false;
 })();
