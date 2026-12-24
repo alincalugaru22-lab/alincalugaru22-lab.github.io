@@ -1,0 +1,52 @@
+name: Atlas performance - isolated QA
+on:
+  push:
+    branches: [atlas-performance-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            literary/latitude/atlas
+            published/covers
+            assets/fonts
+            ui
+            .github/quality
+            favicon.svg
+            site.webmanifest
+          sparse-checkout-cone-mode: false
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Validate optimized browser interactions
+        run: |
+          node --check literary/latitude/atlas/app.js
+          node --check literary/latitude/atlas/relief.js
+          node --check literary/latitude/atlas/relief-worker.js
+          python .github/quality/atlas_browser.py
+      - name: Lighthouse on optimized copy only
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/atlas-report"
+          python -m http.server 8765 > "$RUNNER_TEMP/atlas-http.log" 2>&1 &
+          export CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          npm install --prefix "$RUNNER_TEMP/lh" lighthouse@12 --no-audit --no-fund
+          LH="$RUNNER_TEMP/lh/node_modules/.bin/lighthouse"
+          URL=http://127.0.0.1:8765/literary/latitude/atlas/
+          for mode in mobile desktop; do
+            if [ "$mode" = desktop ]; then preset="--preset=desktop"; else preset=""; fi
+            "$LH" "$URL" $preset --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="$RUNNER_TEMP/atlas-report/lighthouse-$mode.json" --quiet
+          done
+          node -e 'for(const m of ["mobile","desktop"]){const r=require(process.env.RUNNER_TEMP+"/atlas-report/lighthouse-"+m+".json");console.log(m,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score*100]))),JSON.stringify(Object.fromEntries(["largest-contentful-paint","total-blocking-time","cumulative-layout-shift"].map(k=>[k,r.audits[k].numericValue]))))}'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-qa-report
+          path: ${{ runner.temp }}/atlas-report
+          retention-days: 7
