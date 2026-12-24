@@ -87,10 +87,141 @@ function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPrev
 const imagePath=s=>String(s||'').replace(/^\.\//,'/');
 function fallbackBook(slug){if(/^[a-z0-9-]+$/.test(slug))location.assign('/books/'+slug+'/#opening-excerpt')}
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+// Verified editorial boundaries for excerpts whose PDF extraction split or fused
+// the chapter title, imprint or setting with narrative text. Nothing is removed
+// from the source; consume an exact prefix, or leave the original parsing intact.
+const editorialIntros={
+ "vareth": {
+  "heading": [
+   "CHAPTER ONE —",
+   "THE PERFECT ORDER"
+  ]
+ },
+ "my-genius-partner-is-terror": {
+  "heading": [
+   "CHAPTER 1 -",
+   "I FOUND A GENIUS"
+  ]
+ },
+ "mufilo": {
+  "heading": [
+   "CHAPTER ONE",
+   "THE BEAUTY OF ORDINARY DAYS"
+  ],
+  "lead": [
+   "Hanamori, Japan"
+  ]
+ },
+ "the-13th-10-03": {
+  "heading": [
+   "CHAPTER ONE —",
+   "THE HIDDEN SYSTEM"
+  ],
+  "lead": [
+   "Switzerland — February 2211"
+  ]
+ },
+ "fuck-earth": {
+  "front": [
+   "FUCK...EARTH!"
+  ],
+  "heading": [
+   "CHAPTER ONE",
+   "ADAPTATION"
+  ]
+ },
+ "return-to-the-first-age": {
+  "front": [
+   "RETURN TO THE FIRST AGE"
+  ],
+  "heading": [
+   "CHAPTER 1 -",
+   "EXHAUSTED"
+  ]
+ },
+ "thareon": {
+  "front": [
+   "LATITUDE 91",
+   "THAREON — VOLUME VII"
+  ],
+  "heading": [
+   "CHAPTER ONE",
+   "THE CITY THAT FELL NINETY-ONE CENTIMETRES"
+  ]
+ },
+ "karveth": {
+  "front": [
+   "LATITUDE 91",
+   "KARVETH"
+  ],
+  "heading": [
+   "CHAPTER ONE",
+   "THE EIGHTH BELL"
+  ]
+ },
+ "the-universe-that-died-twice": {
+  "front": [
+   "PART ONE — THE SHIP IN THE DARK"
+  ],
+  "heading": [
+   "CHAPTER ONE",
+   "The Ninth Mass"
+  ]
+ },
+ "le-code-de-letincelle": {
+  "heading": [
+   "CHAPITRE 1 —",
+   "L’ÉTINCELLE"
+  ],
+  "lead": [
+   "ALIN ALEX CALUGARU"
+  ]
+ },
+ "zidarun-duat": {
+  "heading": [
+   "CHAPTER I",
+   "THE SILENT INTERVAL"
+  ],
+  "lead": [
+   "October 17, 2186"
+  ]
+ },
+ "christmas-uninvited": {
+  "heading": [
+   "1 |",
+   "A Bird in the Hand"
+  ]
+ },
+ "moki-and-the-flower-on-the-hill": {
+  "heading": [
+   "Chapter 1:",
+   "Too Small for Everything"
+  ]
+ }
+};
+let editorialFront=[],editorialLead=[];
+function verifiedIntro(raw,slug){
+ const spec=editorialIntros[slug];if(!spec)return null;
+ const queue=raw.slice();
+ for(const part of [...(spec.front||[]),...spec.heading,...(spec.lead||[])]){
+  const words=part.split(/\s+/);let at=0;
+  while(at<words.length){
+   if(!queue.length)return null;
+   const source=queue[0],tokens=[...source.matchAll(/\S+/g)],take=Math.min(tokens.length,words.length-at);
+   if(!take||tokens.slice(0,take).some((token,i)=>token[0]!==words[at+i]))return null;
+   at+=take;
+   if(take===tokens.length)queue.shift();
+   else queue[0]=source.slice(tokens[take].index);
+  }
+ }
+ return {raw:queue,front:spec.front||[],headings:spec.heading,lead:spec.lead||[]};
+}
 function textParts(){
- const raw=(chapter?.pages||[]).filter(x=>typeof x==='string'&&x.trim()).flatMap(s=>s.split(/\n\s*\n/)).map(s=>s.trim()).filter(Boolean);
- headings=[];
- if(raw.length&&/^(CHAPTER|CHAPITRE|SECTION)\b/i.test(raw[0])&&raw[0].length<100){headings.push(raw.shift());if(raw.length&&raw[0].length<90&&(!/[.!?]$/.test(raw[0])||raw[0]===raw[0].toUpperCase()))headings.push(raw.shift());while(raw.length&&headings.length<3&&raw[0].length<35&&raw[0]===raw[0].toUpperCase()&&!/[.!?]$/.test(raw[0]))headings[1]+=' '+raw.shift()}
+ let raw=(chapter?.pages||[]).filter(x=>typeof x==='string'&&x.trim()).flatMap(s=>s.split(/\n\s*\n/)).map(s=>s.trim()).filter(Boolean);
+ headings=[];editorialFront=[];editorialLead=[];
+ const verified=verifiedIntro(raw,selected?.slug);
+ if(verified){raw=verified.raw;headings=verified.headings;editorialFront=verified.front;editorialLead=verified.lead;}
+ else if(raw.length&&/^(CHAPTER|CHAPITRE|SECTION)\b/i.test(raw[0])&&raw[0].length<100){headings.push(raw.shift());if(raw.length&&raw[0].length<90&&(!/[.!?]$/.test(raw[0])||raw[0]===raw[0].toUpperCase()))headings.push(raw.shift());while(raw.length&&headings.length<3&&raw[0].length<35&&raw[0]===raw[0].toUpperCase()&&!/[.!?]$/.test(raw[0])){if(headings.length===1)headings.push(raw.shift());else headings[1]+=' '+raw.shift()}}
  // Some PDF excerpts contain wrapped lines; keep the original words while joining obvious continuations.
  paragraphs=[];
  for(const text of raw){
@@ -100,7 +231,11 @@ function textParts(){
 }
 function content(target,index,items){
  target.replaceChildren();const copy=el('div','sr-copy');target.append(copy);
- if(index===0&&headings.length){copy.append(el('p','sr-chapter',headings[0]));if(headings.length>1)copy.append(el('h1',null,headings.slice(1).join(' ')))}
+ if(index===0&&headings.length){
+  for(const line of editorialFront)copy.append(el('p','sr-chapter',line));
+  copy.append(el('p','sr-chapter',headings[0]));if(headings.length>1)copy.append(el('h1',null,headings.slice(1).join(' ')));
+  for(const line of editorialLead)copy.append(el('p',null,line));
+ }
  for(const txt of items)copy.append(el('p',null,txt));
  return copy;
 }
