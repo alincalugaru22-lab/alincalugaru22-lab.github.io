@@ -1,0 +1,59 @@
+name: Entrance asset inventory
+on:
+  push:
+    branches: [editorial-polish-20261224]
+    paths: ['.github/workflows/editorial-asset-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            entrance
+            responsive
+          fetch-depth: 1
+      - run: |
+          git ls-tree -r --name-only HEAD | grep -Ei '(door|entrance|study|intro|interface|ambient|opening|portrait|landscape)' | head -250
+          python -m pip install av pillow
+          mkdir -p inventory
+      - run: |
+          python - <<'PY'
+          import av, json
+          from pathlib import Path
+          from PIL import Image, ImageOps, ImageDraw
+          assets=[]
+          for p in sorted(Path('entrance').glob('*')):
+              if p.suffix.lower() not in ('.mp4','.webm','.mov','.webp','.jpg','.png'): continue
+              try:
+                  if p.suffix.lower() in ('.mp4','.webm','.mov'):
+                      with av.open(str(p)) as c:
+                          stream=c.streams.video[0]
+                          duration=float(stream.duration*stream.time_base) if stream.duration else float(c.duration or 0)/1000000
+                          item={'path':str(p),'width':stream.width,'height':stream.height,'duration':duration,'bytes':p.stat().st_size}
+                          frame=next(c.decode(stream)).to_image()
+                  else:
+                      frame=Image.open(p)
+                      item={'path':str(p),'width':frame.width,'height':frame.height,'bytes':p.stat().st_size}
+                  assets.append(item)
+                  frame.thumbnail((360,250))
+                  canvas=Image.new('RGB',(380,300),'#161616')
+                  canvas.paste(frame,((380-frame.width)//2,0))
+                  ImageDraw.Draw(canvas).text((5,255),p.name[:55],fill='white')
+                  ImageDraw.Draw(canvas).text((5,274),str(item['width'])+'x'+str(item['height']),fill='white')
+                  canvas.save('inventory/'+p.stem+'-'+p.suffix[1:]+'.jpg')
+              except Exception as e: print(str(p),str(e))
+          print(json.dumps(assets,indent=2))
+          Path('inventory/assets.json').write_text(json.dumps(assets,indent=2))
+          frames=list(Path('inventory').glob('*.jpg'))
+          sheet=Image.new('RGB',(380*3,300*((len(frames)+2)//3)),'#161616')
+          for i,f in enumerate(frames): sheet.paste(Image.open(f),((i%3)*380,(i//3)*300))
+          sheet.save('inventory/contact-sheet.jpg')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: entrance-inventory
+          path: inventory
+          retention-days: 7
