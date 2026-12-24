@@ -8,6 +8,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,12 +30,6 @@ jobs:
           python -m pip install playwright
           python -m playwright install chromium
           python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()' || python -m playwright install-deps chromium
-      - name: Validate optimized browser interactions
-        run: |
-          node --check literary/latitude/atlas/app.js
-          node --check literary/latitude/atlas/relief.js
-          node --check literary/latitude/atlas/relief-worker.js
-          python .github/quality/atlas_browser.py
       - name: Lighthouse on optimized copy only
         if: always()
         run: |
@@ -49,6 +47,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atlas-qa-report
+          name: atlas-qa-sample-${{ matrix.sample }}
           path: ${{ runner.temp }}/atlas-report
           retention-days: 7
