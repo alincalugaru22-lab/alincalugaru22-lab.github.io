@@ -83,7 +83,7 @@ function updateSeries(list){
   button.onclick=()=>{if(neighbor)transitionReader(neighbor.slug)};
  }
 }
-function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v=free15-r2',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
+function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v='+ (slug==='moki-pip-the-last-christmas-light'?'christmas-art-20261225':'free15-r2'),c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
 const imagePath=s=>String(s||'').replace(/^\.\//,'/');
 function fallbackBook(slug){if(/^[a-z0-9-]+$/.test(slug))location.assign('/books/'+slug+'/#opening-excerpt')}
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
