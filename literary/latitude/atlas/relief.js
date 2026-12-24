@@ -146,19 +146,24 @@ function glacierMesh(r,depth){
   }
  }return {vertices,indices,material:2}
 }
+function configureGL(target,canvas){
+   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL unavailable');
+   target.gl=gl;target.program=gl.createProgram();gl.attachShader(target.program,compile(gl,gl.VERTEX_SHADER,VERT));gl.attachShader(target.program,compile(gl,gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(target.program);if(!gl.getProgramParameter(target.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(target.program));
+   target.attr={};for(const k of ['aPos','aNormal','aUV'])target.attr[k]=gl.getAttribLocation(target.program,k);
+   target.uniform={};for(const k of ['uCenter','uAngle','uTilt','uElevation','uTexture','uRadius','uMask','uSelected','uMaterial','uTerra','uWorld','uTime'])target.uniform[k]=gl.getUniformLocation(target.program,k);
+   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.disable(gl.CULL_FACE);
+
+ return gl;
+}
 class ReliefAtlas{
  constructor(canvas,layouts,onReady,onFailure,active=()=>true,assets=null){
   this.canvas=canvas;this.layouts=layouts;this.onReady=onReady;this.onFailure=onFailure;this.parts=Array(7).fill(null);this.ready=false;this.failed=false;this.worker=null;
   this.active=active;
   try{
-   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL unavailable');
-   this.gl=gl;this.program=gl.createProgram();gl.attachShader(this.program,compile(gl,gl.VERTEX_SHADER,VERT));gl.attachShader(this.program,compile(gl,gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
-   this.attr={};for(const k of ['aPos','aNormal','aUV'])this.attr[k]=gl.getAttribLocation(this.program,k);
-   this.uniform={};for(const k of ['uCenter','uAngle','uTilt','uElevation','uTexture','uRadius','uMask','uSelected','uMaterial','uTerra','uWorld','uTime'])this.uniform[k]=gl.getUniformLocation(this.program,k);
-   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.disable(gl.CULL_FACE);
+   configureGL(this,canvas);
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.fail(Error('WebGL context lost'))});
    if(typeof Worker==='function'){
-    try{this.worker=new Worker('relief-worker.js?v=20261224-atlas');}catch(e){this.worker=null;}
+    try{this.worker=new Worker('relief-worker.js?v=20261224-atlas2');}catch(e){this.worker=null;}
    }
    const duringIdle=fn=>new Promise((resolve,reject)=>{
     const work=()=>{if(this.failed){resolve();return}if(!this.active()){this.resumeWork=()=>schedule();return}try{resolve(fn())}catch(e){reject(e)}};
@@ -311,5 +316,5 @@ class ReliefAtlas{
  const scope=typeof window==='undefined'?self:window;
  scope.ReliefAtlas=ReliefAtlas;
  scope.SoftwareReliefAtlas=SoftwareReliefAtlas;
- scope.ReliefGeometry={topMesh,wallMesh,glacierMesh,softwareFaces};
+ scope.ReliefGeometry={topMesh,wallMesh,glacierMesh,softwareFaces,configureGL};
 })();
