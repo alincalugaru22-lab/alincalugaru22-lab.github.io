@@ -356,6 +356,7 @@ def test_reader(page, origin, expect, mark):
     mark("reader_focus_mode_toggle")
     page.keyboard.press("Escape")
     expect(dialog).to_be_hidden()
+    mark("reader_escape_dialog_closed")
     page.wait_for_function("""() => {
       const q = new URLSearchParams(location.search);
       return !q.has('read') && !q.has('skiptrailer');
