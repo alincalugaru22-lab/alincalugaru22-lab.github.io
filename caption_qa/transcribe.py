@@ -37,14 +37,16 @@ def transcribe(model,audio,lang=None):
  return {'language':info.language,'language_probability':round(info.language_probability,4),'duration':round(info.duration,3),'duration_after_vad':round(info.duration_after_vad,3),'segments':result}
 
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--output',required=True);ap.add_argument('--base-commit',required=True);args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--output',required=True);ap.add_argument('--base-commit',required=True);ap.add_argument('--focus',nargs='*');ap.add_argument('--model',default='small');ap.add_argument('--secondary-model',default='base');args=ap.parse_args()
  paths=sorted(ROOT.glob('*.mp4'))
  assert len(paths)==36, f'Expected 36 approved media files, found {len(paths)}'
  out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
  expected=json.loads(Path('caption_qa/manifest.json').read_text())
  assert set(expected)=={p.name for p in paths}
- model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=4,num_workers=1)
- second=WhisperModel('base',device='cpu',compute_type='int8',cpu_threads=4,num_workers=1)
+ if args.focus:
+  paths=[p for p in paths if p.stem in args.focus];assert len(paths)==len(args.focus)
+ model=WhisperModel(args.model,device='cpu',compute_type='int8',cpu_threads=4,num_workers=1)
+ second=WhisperModel(args.secondary_model,device='cpu',compute_type='int8',cpu_threads=4,num_workers=1)
  records=[]
  for p in paths:
   sha=git_blob(p);assert sha==expected[p.name],f'Media changed: {p.name}'

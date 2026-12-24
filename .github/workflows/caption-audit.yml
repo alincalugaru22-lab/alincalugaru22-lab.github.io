@@ -31,7 +31,7 @@ jobs:
       - name: Inspect exact existing trailer speech and timings
         run: |
           set -euo pipefail
-          python caption_qa/transcribe.py --base-commit a1fb2a6fe27896ffc474200b162dc33ae1ee6d34 --output "$RUNNER_TEMP/caption-audit"
+          python caption_qa/transcribe.py --base-commit a1fb2a6fe27896ffc474200b162dc33ae1ee6d34 --output "$RUNNER_TEMP/caption-audit" --focus atherion love-sir pact-with-ailo-2 --model medium --secondary-model small
       - name: Export only transcript audit data
         if: always()
         uses: actions/upload-artifact@v4
