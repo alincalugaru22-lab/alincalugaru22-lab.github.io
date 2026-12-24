@@ -1,0 +1,192 @@
+name: Caption candidate — browser regression
+
+on:
+  push:
+    branches:
+      - caption-release-20261224
+
+permissions:
+  contents: read
+
+concurrency:
+  group: caption-release-20261224-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-qa:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/caption-release-20261224'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout only candidate source and visual assets
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /candidate_ci/
+            /caption_qa/
+            /index.html
+            /favicon*
+            /icon-*.png
+            /apple-touch-icon.png
+            /site.webmanifest
+            /assets/**/*.js
+            /assets/**/*.css
+            /assets/**/*.json
+            /assets/**/*.woff
+            /assets/**/*.woff2
+            /assets/**/*.ttf
+            /assets/**/*.webp
+            /assets/**/*.png
+            /assets/**/*.jpg
+            /assets/**/*.jpeg
+            /assets/**/*.svg
+            /entrance/**/*.webp
+            /entrance/**/*.png
+            /entrance/**/*.jpg
+            /entrance/**/*.svg
+            /entrance/**/*.woff
+            /entrance/**/*.woff2
+            /garden/**/*.webp
+            /garden/**/*.png
+            /garden/**/*.jpg
+            /garden/**/*.svg
+            /garden/**/*.woff
+            /garden/**/*.woff2
+            /responsive/**/*.webp
+            /responsive/**/*.png
+            /responsive/**/*.jpg
+            /responsive/**/*.svg
+            /library-preview/**/*.js
+            /library-preview/**/*.css
+            /library-preview/**/*.webp
+            /library-preview/**/*.png
+            /library-preview/**/*.jpg
+            /library-preview/**/*.svg
+            /literary/*.webp
+            /literary/*.png
+            /literary/*.jpg
+            /literary/*.svg
+            /ui/**/*.js
+            /ui/**/*.css
+            /ui/**/*.svg
+            /locales/**/*.json
+            /locales/**/*.js
+            /contact/**/*.js
+            /contact/**/*.css
+            /contact/**/*.webp
+            /contact/**/*.png
+            /contact/**/*.jpg
+            /contact/**/*.svg
+            /published/*.js
+            /published/*.css
+            /published/*.json
+            /published/*.webp
+            /published/*.png
+            /published/*.jpg
+            /published/*.svg
+            /published/covers/**/*.webp
+            /published/covers/**/*.png
+            /published/covers/**/*.jpg
+            /published/covers/**/*.jpeg
+            /published/trailers/*.js
+            /published/trailers/*.css
+            /published/trailers/*.jpg
+            /published/trailers/*.webp
+            /published/trailers/*.png
+            /published/chapters/*.json
+            /published/samples/**/*.webp
+            /published/samples/**/*.png
+            /published/samples/**/*.jpg
+            /published/art/**/*.webp
+            /published/art/**/*.png
+            /published/art/**/*.jpg
+            /books/**/trailer/index.html
+            /published/trailers/captions/*.vtt
+            /seo-pages.css
+            /books/the-spark-code/index.html
+            /books/index.html
+            !**/*.mp4
+            !**/*.webm
+            !**/*.mov
+            !**/*.m4v
+            !**/*.m3u8
+            !**/*.mpd
+            !**/*.mp3
+            !**/*.wav
+            !**/*.ogg
+            !**/*.oga
+            !**/*.ogv
+            !**/*.m4a
+            !**/*.aac
+            !**/*.flac
+            !**/*.opus
+            !**/*.aiff
+            !**/*.aif
+            !**/*.mid
+            !**/*.midi
+            !**/*.wma
+            !**/*.wmv
+            !**/*.mkv
+            !**/*.ts
+            !**/*.m4s
+            !**/*.mka
+            !**/*.weba
+            !**/*.mpeg
+            !**/*.mpg
+            !**/*.avi
+            !**/*.3gp
+            !**/*.3g2
+            !**/*.caf
+            !**/*.au
+      - name: Confirm branch and checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/caption-release-20261224
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -f candidate_ci/candidate_browser.py
+          test -f index.html
+          test -f assets/core.js
+          test -f assets/experience.js
+          test -f assets/story-by-mood.js
+          test -f published/reader-data.json
+          test -f published/chapters/the-spark-code.json
+          node --check assets/core.js
+          node --check assets/experience.js
+          node --check assets/story-by-mood.js
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official Playwright and Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://pypi.org/simple playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Run localhost-only poster-mode QA
+        shell: bash
+        env:
+          QA_REPORT: ${{ runner.temp }}/competition-qa/summary.json
+        run: |
+          set -euo pipefail
+          # Never enable Playwright tracing, screenshot or video capture.
+          unset DEBUG PWDEBUG
+          python candidate_ci/candidate_browser.py --root "$GITHUB_WORKSPACE" --report "$QA_REPORT"
+      - name: Validate native caption controls and cue isolation
+        shell: bash
+        run: python caption_qa/test_captions.py
+      - name: Upload sanitized QA summary only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: competition-qa-summary
+          path: ${{ runner.temp }}/competition-qa/summary.json
+          if-no-files-found: warn
+          retention-days: 7

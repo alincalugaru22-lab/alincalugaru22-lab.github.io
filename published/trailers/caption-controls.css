@@ -1,0 +1,16 @@
+/* Optional native-text-track shortcut; no overlay over the picture. */
+.bnd-caption-controls:empty{display:none}
+.bnd-caption-controls{display:flex;justify-content:center;align-items:center;gap:.45rem;margin:.5rem auto 0}
+.bnd-caption-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 .7rem;font:600 .85rem/1 sans-serif;letter-spacing:.06em;border:1px solid #a68b56;border-radius:4px;color:#f1ddba;background:#171410;cursor:pointer;box-sizing:border-box}
+.bnd-caption-toggle[aria-pressed=true]{color:#171410;background:#f1ddba;border-color:#f1ddba}
+.bnd-caption-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.bnd-caption-toggle:disabled{opacity:.55;cursor:default}
+#bnd-book-trailer footer{gap:8px;flex-wrap:wrap}
+#bnd-book-trailer footer .bnd-caption-controls{margin:0}
+#bnd-book-trailer .bnd-caption-toggle{min-width:44px;padding:.5rem .65rem;font:600 .85rem/1 sans-serif}
+#bnd-book-trailer .bnd-caption-toggle[aria-pressed=true]{color:#171410;background:#f1ddba;border-color:#f1ddba}
+#latitude-caption-controls{margin:0}
+.watch-page .bnd-caption-transcript{max-width:65ch;margin:1rem auto;text-align:left;line-height:1.55}
+.watch-page .bnd-caption-transcript summary{cursor:pointer;min-height:44px;display:list-item;padding:.6rem 0;font-weight:600;box-sizing:border-box}
+.watch-page .bnd-caption-transcript summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.watch-page .bnd-caption-transcript p{margin:.65rem 0}
