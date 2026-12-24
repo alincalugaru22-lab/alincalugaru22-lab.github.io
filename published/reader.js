@@ -120,7 +120,7 @@ function paginate(){
 }
 function promo(target){
  target.replaceChildren();const p=el('div','sr-promo'),title=el('h1',null,t('Continue reading')),wrap=el('div','sr-cover-wrap'),im=el('img');
- im.src=base+'covers/'+selected.slug+'.webp';im.alt=selected.title+' — original cover';wrap.append(im);
+ im.src=base+'covers/'+selected.slug+'.webp';im.alt="Cover of "+selected.title+" by Alin Alex Călugăru"+(typeof selected.genre==="string"&&selected.genre.includes(" · ")?" — "+selected.genre.split(" · ").slice(1).join(" · "):"");wrap.append(im);
  const edition=el('p','sr-edition',selected.genre||selected.title),purchase=el('div','sr-purchase');
  const add=(url,label,cls='')=>{if(!url||!/^https:\/\//.test(url))return;const a=el('a',cls,label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.dataset.amazonOriginalEdition='';purchase.append(a)};
  const editions=selected.editions?.length?selected.editions:[{url:selected.buy,format:''}];
@@ -269,7 +269,7 @@ async function open(slug,trigger,forceDirect=false){
  selected=list.find(b=>b.slug===slug);if(!selected){fallbackBook(slug);return}updateSeries(list);
  lastFocus=trigger;chapter=await chapterRequest;
  if(id!==gen)return;if(!chapter&&!selected.illustrations?.length){fallbackBook(slug);return}
- coverImg.src=base+'covers/'+slug+'.webp';coverImg.alt=selected.title+' — original cover';
+ coverImg.src=base+'covers/'+slug+'.webp';coverImg.alt="Cover of "+selected.title+" by Alin Alex Călugăru"+(typeof selected.genre==="string"&&selected.genre.includes(" · ")?" — "+selected.genre.split(" · ").slice(1).join(" · "):"");
  const saved=bookmarks[slug],resume=Number.isInteger(saved?.page)&&saved.page>0;
  const direct=forceDirect||resume||trigger?.classList.contains('bnd-read-choice')||new URLSearchParams(location.search).get('skiptrailer')==='1'||reduced.matches||slow();
  const coverReady=direct?false:await Promise.race([coverImg.decode().then(()=>true).catch(()=>false),new Promise(res=>setTimeout(()=>res(false),650))]);

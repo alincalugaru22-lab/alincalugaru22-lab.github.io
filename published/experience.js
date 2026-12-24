@@ -18,7 +18,7 @@
  function showLeaf(el,i){
    if(el.dataset.page===String(i))return;el.dataset.page=String(i);el.replaceChildren();
    if(i<0){const div=document.createElement('div');div.className='photo-frontmatter';div.innerHTML='<span>ALIN ALEX<br>CALUGARU</span><strong>Published<br>Books</strong>';el.append(div);return}
-   const im=new Image();im.src=source(i);im.alt=books[i].title+' — original cover';im.draggable=false;el.append(im);
+   const im=new Image();im.src=source(i);im.alt="Cover of "+books[i].title+" by Alin Alex Călugăru"+(typeof books[i].genre==="string"&&books[i].genre.includes(" · ")?" — "+books[i].genre.split(" · ").slice(1).join(" · "):"");im.draggable=false;el.append(im);
  }
  function sync(){
   if(!active)return;
