@@ -63,10 +63,10 @@ function baseReaderURL(){const url=new URL(location.href);url.searchParams.delet
 function enterHistory(slug,kind){
  const prior=readerState(),url=new URL(location.href);
  if(kind==='restore'&&prior?.bndReader===slug)return;
- const depth=kind==='series'&&prior?(Number.isSafeInteger(prior.bndReaderDepth)&&prior.bndReaderDepth>0?prior.bndReaderDepth:1)+1:1;
+ const depth=prior?(Number.isSafeInteger(prior.bndReaderDepth)&&prior.bndReaderDepth>0?prior.bndReaderDepth:1)+1:1;
  // A deep link gets a same-document catalogue entry underneath it, so Back
  // and the Books button never have to navigate to an unknown external page.
- if(kind!=='series'&&url.searchParams.has('read'))history.replaceState(withoutReader(history.state),'',baseReaderURL());
+ if(!prior&&url.searchParams.has('read'))history.replaceState(withoutReader(history.state),'',baseReaderURL());
  if(url.searchParams.has('read'))url.searchParams.set('read',slug);
  const state={...withoutReader(history.state),bndReader:slug,bndReaderHash:location.hash,bndReaderDepth:depth};
  history.pushState(state,'',url.pathname+url.search+url.hash);
@@ -80,7 +80,7 @@ function updateSeries(list){
  for(const [key,id,label] of [['prev','sr-volume-prev','Previous volume'],['next','sr-volume-next','Next volume']]){
   const button=$(id),neighbor=list.find(b=>b.slug===v[key]);button.disabled=!neighbor;
   button.replaceChildren(el('span','sr-volume-direction',t(label)));if(neighbor){const short=neighbor.title.replace(/^LATITUDE 91° — /,'').replace(/^Moki & Pip — /,'');button.append(el('strong','sr-neighbor-title',short))}button.title=neighbor?.title||'';button.setAttribute('aria-label',neighbor?t(label)+': '+neighbor.title:t(label));
-  button.onclick=()=>{if(!neighbor||busy||historyClosing)return;const origin=lastFocus;remember();closeReader(true);open(neighbor.slug,origin,true,'series')};
+  button.onclick=()=>{if(neighbor)transitionReader(neighbor.slug)};
  }
 }
 function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v=free15-r2',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
@@ -174,7 +174,7 @@ function promo(target){
   const suffix=(market.startsWith('amazon.')?' · Amazon.'+market.slice(7):'')+(e.format?' · '+t(e.format):'');
   add(e.url,original+suffix);
  }
- p.append(title,wrap,edition,purchase);window.BNDRefinement?.renderRelated(p,selected,()=>closeReader(true));target.append(p)
+ p.append(title,wrap,edition,purchase);window.BNDRefinement?.renderRelated(p,selected,slug=>transitionReader(slug,true));target.append(p)
 }
 function render(target,n){
  if(n>=pages.length){promo(target);return}
@@ -333,15 +333,31 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  if(direct||!coverReady||!chapter){enterReading();return}
  started=true;film.play().catch(enterReading);armTimeout()
 }
-window.openPhysicalReader=async function(slug,trigger){if(root.open||historyClosing||window.BNDReaderOpening)return;window.BNDReaderOpening=true;readCatalog().catch(()=>{});try{if(!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug))await open(slug,trigger)}finally{window.BNDReaderOpening=false}};
+window.openPhysicalReader=async function(slug,trigger){
+ if(root.open||historyClosing||window.BNDReaderOpening)return;window.BNDReaderOpening=true;
+ const ticket=gen;readCatalog().catch(()=>{});
+ try{const proceed=!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug);if(proceed&&ticket===gen)await open(slug,trigger)}finally{window.BNDReaderOpening=false}
+};
+// Both series navigation and editorial recommendations belong to the same
+// reader session. Block competing opens while data or the trailer loads.
+async function transitionReader(slug,withTrailer=false){
+ if(!root.open||busy||historyClosing||window.BNDReaderOpening||!selected||slug===selected.slug||!(/^[a-z0-9-]+$/.test(slug)))return;
+ const origin=lastFocus,previous=selected.slug;
+ window.BNDReaderOpening=true;remember();closeReader(true);const ticket=gen;
+ try{
+  const proceed=!withTrailer||!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug);
+  if(ticket!==gen)return;
+  if(proceed)await open(slug,origin,!withTrailer,'series');
+  else await open(previous,origin,true,'restore');
+ }finally{window.BNDReaderOpening=false}
+}
+function restoreOriginFocus(target,hash){
+ const ticket=gen;setTimeout(()=>{
+  if(ticket!==gen||root.open||location.hash!==hash||!target?.isConnected||target.closest('[inert],[hidden]')||!target.getClientRects().length)return;
+  if(document.activeElement===document.body||document.activeElement===document.documentElement)target.focus({preventScroll:true});
+ },0);
+}
 function cleanUp(keepHistory=false,fromNavigation=false){++gen;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');film.pause();started=false;reading=false;window.dispatchEvent(new Event('reader-close'));if(!fromNavigation||!readerState())lastFocus?.focus?.({preventScroll:true});
- if(fromNavigation&&readerHash===location.hash&&lastFocus?.id==='published-book-title-link'){
-  const target=lastFocus,hash=readerHash,ticket=gen;
-  setTimeout(()=>{
-   if(ticket!==gen||root.open||location.hash!==hash||!target.isConnected||target.closest('[inert],[hidden]')||!target.getClientRects().length)return;
-   if(document.activeElement===document.body||document.activeElement===document.documentElement)target.focus({preventScroll:true});
-  },0);
- }
  if(!keepHistory&&!fromNavigation){
   const state=readerState(),depth=state?.bndReaderDepth;
   if(Number.isSafeInteger(depth)&&depth>0){historyClosing=true;history.go(-depth)}
@@ -363,11 +379,12 @@ function cancelOnNavigation(event){
  if(event.type==='hashchange'&&target)return; // popstate owns managed reader entries
  historyClosing=false;
  const origin=lastFocus?.isConnected?lastFocus:null;
- if(root.open){
-  if(target?.bndReader===selected?.slug&&target.bndReaderPage===page&&target.bndReaderMode===mode)return;
-  closeReader(true,true);
- }else ++gen;
+ const originHash=readerHash;
+ // A new history entry can represent the same slug and page. Always cancel
+ // pending turns and requests before restoring it, rather than guessing equality.
+ if(root.open)closeReader(true,true);else ++gen;
  if(event.type==='popstate'&&target)open(target.bndReader,origin,true,'restore');
+ else if(!target)restoreOriginFocus(origin,originHash);
 }
 window.addEventListener('hashchange',cancelOnNavigation);window.addEventListener('popstate',cancelOnNavigation);
 const requestedBook=new URLSearchParams(location.search).get('read'),restoredReader=readerState();if(restoredReader&&(!requestedBook||restoredReader.bndReader===requestedBook))open(restoredReader.bndReader,null,true,'restore');else if(requestedBook&&/^[a-z0-9-]+$/.test(requestedBook))window.openPhysicalReader(requestedBook,null);

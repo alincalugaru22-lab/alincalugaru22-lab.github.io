@@ -470,10 +470,96 @@ def test_all_readers(page,origin,expect,mark):
         page.wait_for_function("() => !history.state?.bndReader")
 
 
+def advance_to_promo(page,expect):
+    n,total=counter(page)
+    while n<total:
+        page.locator('#sr-next').press('Enter')
+        n+=1
+        assert_counter(page,expect,n,total)
+    expect(page.locator('#sr-sheet .sr-promo')).to_be_visible()
+    return total
+
+def discover_path(page,origin,expect,mark,direct):
+    if direct:
+        visit(page,origin,f'/?read={SLUG}&skiptrailer=1#library-index')
+        link=None
+    else:
+        visit(page,origin,'/#library-index')
+        link=page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SLUG}"]')
+        link.click()
+    dialog=wait_slug(page,expect,SLUG)
+    total=advance_to_promo(page,expect)
+    related=page.locator('#sr-sheet .bnd-related-links a').first
+    href=related.get_attribute('href') or ''
+    slug=href.strip('/').split('/')[-1]
+    require(bool(re.fullmatch(r'[a-z0-9-]+',slug)) and slug!=SLUG,'discover_related_slug')
+    related.click()
+    wait_slug(page,expect,slug)
+    _,target_total=counter(page)
+    assert_counter(page,expect,1,target_total)
+    page.go_back(wait_until='commit',timeout=15000)
+    wait_slug(page,expect,SLUG)
+    assert_counter(page,expect,total,total)
+    page.go_forward(wait_until='commit',timeout=15000)
+    wait_slug(page,expect,slug)
+    assert_counter(page,expect,1,target_total)
+    page.locator('#sr-replay').click()
+    expect(dialog).to_be_hidden()
+    page.wait_for_function("() => !history.state?.bndReader && !new URLSearchParams(location.search).has('read')")
+    if link is not None: expect(link).to_be_focused()
+    mark('discover_history_back_forward_and_exit')
+
+def test_discover_history(page,origin,expect,mark):
+    discover_path(page,origin,expect,mark,False)
+
+def test_discover_deep_link(page,origin,expect,mark):
+    discover_path(page,origin,expect,mark,True)
+
+def test_series_race(page,origin,expect,mark):
+    # Delay only the second chapter's already-authorized local request. This
+    # makes the loading gap deterministic without bypassing the network policy.
+    page.add_init_script("""(() => {const real=window.fetch;
+      window.fetch=function(input,...args){const url=String(input?.url||input);
+      if(url.includes('/published/chapters/moki-pip-the-sneezing-wood.json'))
+       return new Promise(resolve=>setTimeout(resolve,900)).then(()=>real.call(this,input,...args));
+      return real.call(this,input,...args);};})();""")
+    visit(page,origin,'/#library-index')
+    page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SERIES_A}"]').click()
+    dialog=wait_slug(page,expect,SERIES_A)
+    page.locator('#sr-volume-next').click()
+    expect(dialog).to_be_hidden()
+    page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SLUG}"]').click()
+    wait_slug(page,expect,SERIES_B)
+    require(page.evaluate('() => history.state.bndReaderDepth===2'),'series_one_history_entry')
+    mark('series_loading_ignores_competing_activation')
+
+def test_repeated_turn(page,origin,expect,mark):
+    visit(page,origin,f'/?read={SERIES_A}&skiptrailer=1#library-index')
+    wait_slug(page,expect,SERIES_A)
+    _,total=counter(page)
+    page.locator('#sr-volume-next').click()
+    wait_slug(page,expect,SERIES_B)
+    page.locator('#sr-volume-prev').click()
+    wait_slug(page,expect,SERIES_A)
+    assert_counter(page,expect,1,total)
+    page.locator('#sr-next').press('Enter')
+    expect(page.locator('#sr-book')).to_have_class(re.compile(r'\bsr-turning\b'))
+    page.evaluate('history.go(-2)')
+    page.wait_for_function('() => history.state?.bndReaderDepth===1')
+    wait_slug(page,expect,SERIES_A)
+    assert_counter(page,expect,1,total)
+    page.wait_for_timeout(900)
+    assert_counter(page,expect,1,total)
+    require(page.evaluate('() => history.state.bndReaderPage===0'),'old_entry_not_mutated')
+    mark('repeated_volume_back_cancels_active_turn')
+
+
 TESTS = {"skip_intro": test_skip, "mood": test_mood,
          "reader": test_reader, "reader_animated": test_reader, "reader_history": test_history,
          "series_history":test_series_history,"series_deep_link":test_series_deep_link,
-         "all_38_readers":test_all_readers}
+         "all_38_readers":test_all_readers, "discover_history":test_discover_history,
+         "discover_deep_link":test_discover_deep_link,"series_race":test_series_race,
+         "repeated_turn":test_repeated_turn}
 
 
 def run_case(browser, profile, options, case, test, origin, expect):
@@ -485,7 +571,7 @@ def run_case(browser, profile, options, case, test, origin, expect):
         # Fresh storage for every case; no storage export, screenshots, traces,
         # record_video_dir, downloads, browser console logging or text snapshots.
         ctx = browser.new_context(**options, locale="en-US", timezone_id="UTC",
-                                  reduced_motion="no-preference" if case == "reader_animated" else "reduce",
+                                  reduced_motion="no-preference" if case in {"reader_animated","repeated_turn"} else "reduce",
                                   service_workers="block",
                                   accept_downloads=False)
         ctx.set_default_timeout(12000)
