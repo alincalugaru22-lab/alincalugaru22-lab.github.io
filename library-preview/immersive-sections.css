@@ -207,3 +207,10 @@ body.v6-responsive > #book:has(:is(#literary-universe,#coming-soon,#library,#lib
  top:calc(8px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));
 }
 #book:has(:is(#about,#contact)[aria-hidden="false"]){background:#211b16!important}
+
+/* About is an opaque editorial scene. Keep garden media mounted for a seamless
+   return, but never let its pixels or petal labels show through the Home band. */
+#book:has(>#about[aria-hidden="false"]){background:#0f1b2a!important}
+#book:has(>#about[aria-hidden="false"]) > :is(#world-scene,#world-choices){
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;
+}

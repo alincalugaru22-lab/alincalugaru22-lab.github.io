@@ -62,6 +62,22 @@ def test_sample(p,slug,start,w,h):
  expect(p.locator('#sr-counter')).to_have_text('16 / 16');expect(p.locator('.sr-promo')).to_be_visible();check(p.locator('.sr-promo .sr-purchase a').count()>0,'no original purchase link')
  p.locator('#sr-prev').press('Enter');expect(p.locator('#sr-counter')).to_have_text('15 / 16');expect(p.locator('#sr-sheet .sr-picture img')).to_be_visible()
  return {'pages':15,'purchase':True,'back':True}
+def test_about_isolation(p,w,h):
+ navigate(p,'/')
+ p.locator('#skip-intro').click();expect(p.locator('#book')).to_have_attribute('data-phase','world')
+ expect(p.locator('#book')).to_have_attribute('data-garden-finished','')
+ link=p.locator('#world-choices .step--about a');expect(link).to_be_visible(timeout=20000)
+ p.wait_for_function("() => {let i=document.querySelector('#petals-poster');return i?.complete&&i.naturalWidth>0}",timeout=20000)
+ def layers():
+  return p.evaluate("""()=>{const book=document.querySelector('#book'),a=document.querySelector('#about'),g=document.querySelector('#world-scene'),c=document.querySelector('#world-choices'),home=document.querySelector('.bnd-quiet-home'),style=e=>getComputedStyle(e),rect=e=>e.getBoundingClientRect();return {background:style(book).backgroundColor,sceneOpacity:style(g).opacity,sceneVisibility:style(g).visibility,choicesOpacity:style(c).opacity,choicesVisibility:style(c).visibility,top:rect(a).top,homeBottom:rect(home).bottom,homeHeight:rect(home).height,scrollHeight:a.scrollHeight,clientHeight:a.clientHeight,poster:document.querySelector('#petals-poster').naturalWidth}}""")
+ before=layers();check(before['sceneVisibility']=='visible' and before['sceneOpacity']=='1' and before['poster']>0,'garden not rendered before About')
+ link.click();expect(p.locator('#about')).to_have_attribute('aria-hidden','false');expect(p.locator('.bnd-quiet-home')).to_be_visible()
+ d=layers();check(d['sceneOpacity']=='0' and d['sceneVisibility']=='hidden' and d['choicesOpacity']=='0' and d['choicesVisibility']=='hidden','garden layers remain visible under About: '+str(d));check(d['background']=='rgb(15, 27, 42)','editorial home band not opaque navy: '+str(d));check(d['homeHeight']>=44 and d['homeBottom']<=d['top']+1 and d['scrollHeight']>d['clientHeight'],'biography or Home layout changed: '+str(d))
+ p.screenshot(path=str(OUT/f'about-isolated-{w}x{h}.png'),timeout=15000)
+ p.locator('.bnd-quiet-home').click();expect(p.locator('#about')).to_have_attribute('aria-hidden','true');expect(p.locator('#book')).to_have_attribute('data-view','scene');expect(link).to_be_visible(timeout=20000)
+ after=layers();check(after['sceneOpacity']=='1' and after['sceneVisibility']=='visible' and after['poster']>0,'garden not restored: '+str(after))
+ link.click();expect(p.locator('#about')).to_have_attribute('aria-hidden','false');check(layers()['sceneOpacity']=='0','garden visible on second About entry')
+ return {'about':'opaque', 'gardenRestored':True,'secondEntry':True,'homeHeight':d['homeHeight']}
 rows=[]
 def run(browser,w,h,name,fn):
  c=context(browser,w,h);p=c.new_page();row={'name':name,'viewport':f'{w}x{h}','status':'FAIL'};errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
@@ -80,6 +96,7 @@ with sync_playwright() as pw:
   for entry in ROUTES:run(browser,w,h,entry['path'],lambda p,e=entry:test_cards(p,e,w,h))
  for w,h in [(320,640),(390,844),(1440,900)]:
   for slug,start in SAMPLES.items():run(browser,w,h,'sample:'+slug,lambda p,s=slug,n=start:test_sample(p,s,n,w,h))
+ for w,h in VIEWPORTS:run(browser,w,h,"about-garden-isolation",lambda p:test_about_isolation(p,w,h))
  browser.close()
 server.shutdown();REPORT.write_text(json.dumps(rows,indent=2));check(all(r['status']=='PASS' for r in rows),f'{sum(r["status"]!="PASS" for r in rows)} FAIL')
-print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys',flush=True)
+print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys, 5 About garden-isolation journeys',flush=True)
