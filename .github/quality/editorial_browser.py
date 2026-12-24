@@ -55,6 +55,8 @@ def test_sample(p,slug,start,w,h):
   expect(p.locator('#sr-counter')).to_have_text(f'{pos} / 16');pic=p.locator('#sr-sheet .sr-picture img');expect(pic).to_be_visible();p.wait_for_function("() => {let i=document.querySelector('#sr-sheet .sr-picture img');return i?.complete&&i.naturalWidth>0}",timeout=12000)
   src=pic.get_attribute('src');check(src and src.endswith(f'/{slug}/{start+pos-1:02}.webp'),f'wrong page {pos}: {src}')
   check(bool(pic.get_attribute('alt').strip()),'missing text alternative')
+  dimensions=pic.evaluate("""i=>{const a=i.getBoundingClientRect(),b=i.parentElement.getBoundingClientRect();return {fits:a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1,fit:getComputedStyle(i).objectFit,width:a.width,height:a.height,pictureWidth:b.width,pictureHeight:b.height}}""")
+  check(dimensions['fits'] and dimensions['fit']=='contain' and dimensions['width']>=dimensions['pictureWidth']-1 and dimensions['height']>=dimensions['pictureHeight']-1,f'illustration clipped or not contained: {dimensions}')
   if slug=='moki-pip-the-last-christmas-light' and pos in (1,8,15):p.screenshot(path=str(OUT/f'christmas-{w}x{h}-{pos:02}.png'),timeout=12000)
   p.locator('#sr-next').press('Enter')
  expect(p.locator('#sr-counter')).to_have_text('16 / 16');expect(p.locator('.sr-promo')).to_be_visible();check(p.locator('.sr-promo .sr-purchase a').count()>0,'no original purchase link')
