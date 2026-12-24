@@ -394,8 +394,85 @@ def test_history(page, origin, expect, mark):
     mark("reader_books_returns_catalog")
 
 
+SERIES_A="moki-pip-the-carrot-map"
+SERIES_B="moki-pip-the-sneezing-wood"
+
+def wait_slug(page,expect,slug):
+    page.wait_for_function("(slug) => history.state?.bndReader === slug",arg=slug)
+    return ready_reader(page,expect)
+
+def series_path(page,origin,expect,mark,direct):
+    if direct:
+        visit(page,origin,f"/?read={SERIES_A}&skiptrailer=1#library-world")
+    else:
+        visit(page,origin,"/#library-index")
+        page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SERIES_A}"]').click()
+    dialog=wait_slug(page,expect,SERIES_A)
+    n,total=counter(page)
+    assert_counter(page,expect,1,total)
+    for i in [2,3]:
+        page.locator('#sr-next').press('Enter')
+        assert_counter(page,expect,i,total)
+    page.locator('#sr-volume-next').click()
+    wait_slug(page,expect,SERIES_B)
+    _,total_b=counter(page)
+    assert_counter(page,expect,1,total_b)
+    page.locator('#sr-next').press('Enter')
+    assert_counter(page,expect,2,total_b)
+    mark('series_next_volume_position')
+    page.go_back(wait_until='commit',timeout=15000)
+    wait_slug(page,expect,SERIES_A)
+    assert_counter(page,expect,3,total)
+    mark('series_browser_back_restores_previous_page')
+    page.go_forward(wait_until='commit',timeout=15000)
+    wait_slug(page,expect,SERIES_B)
+    assert_counter(page,expect,2,total_b)
+    mark('series_browser_forward_restores_next_page')
+    page.locator('#sr-replay').click()
+    expect(dialog).to_be_hidden()
+    page.wait_for_function("() => !history.state?.bndReader && !new URLSearchParams(location.search).has('read')")
+    require(urlsplit(page.url).fragment==('library-world' if direct else 'library-index'),'series_exit_scene')
+    mark('series_books_returns_to_original_scene')
+
+def test_series_history(page,origin,expect,mark):
+    series_path(page,origin,expect,mark,False)
+
+def test_series_deep_link(page,origin,expect,mark):
+    series_path(page,origin,expect,mark,True)
+
+def test_all_readers(page,origin,expect,mark):
+    # Only public catalogue slugs; no content logged, screenshots or recordings.
+    data=page.request.get(origin+'/published/reader-data.json').json()
+    require(isinstance(data,list) and len(data)==38,'catalogue_38_entries')
+    for i,entry in enumerate(data):
+        slug=entry.get('slug','')
+        require(bool(re.fullmatch(r'[a-z0-9-]+',slug)),'catalogue_slug_valid')
+        visit(page,origin,f'/?read={slug}&skiptrailer=1#library-index')
+        dialog=ready_reader(page,expect)
+        n,total=counter(page)
+        require(n==1 and total==16,'fifteen_content_pages_plus_purchase')
+        for current in range(1,16):
+            assert_counter(page,expect,current,total)
+            page.wait_for_function("""() => {
+               const s=document.getElementById('sr-sheet');
+               const im=s.querySelector('.sr-picture img');
+               return im ? im.complete && im.naturalWidth>0 : (s.innerText||'').trim().length>0;
+            }""")
+            page.locator('#sr-next').press('Enter')
+        assert_counter(page,expect,16,16)
+        expect(page.locator('#sr-sheet .sr-promo')).to_be_visible()
+        require(page.locator('#sr-sheet a[data-amazon-original-edition]').count()>0,'purchase_original_link_present')
+        expect(page.locator('#sr-next')).to_be_disabled()
+        mark(f'catalogue_book_{i+1}_all_pages')
+        page.locator('#sr-replay').click()
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("() => !history.state?.bndReader")
+
+
 TESTS = {"skip_intro": test_skip, "mood": test_mood,
-         "reader": test_reader, "reader_animated": test_reader, "reader_history": test_history}
+         "reader": test_reader, "reader_animated": test_reader, "reader_history": test_history,
+         "series_history":test_series_history,"series_deep_link":test_series_deep_link,
+         "all_38_readers":test_all_readers}
 
 
 def run_case(browser, profile, options, case, test, origin, expect):

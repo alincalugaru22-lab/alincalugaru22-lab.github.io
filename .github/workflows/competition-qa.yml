@@ -98,7 +98,13 @@ jobs:
             /published/trailers/*.jpg
             /published/trailers/*.webp
             /published/trailers/*.png
-            /published/chapters/the-spark-code.json
+            /published/chapters/*.json
+            /published/samples/**/*.webp
+            /published/samples/**/*.png
+            /published/samples/**/*.jpg
+            /published/art/**/*.webp
+            /published/art/**/*.png
+            /published/art/**/*.jpg
             /books/the-spark-code/index.html
             /books/index.html
             !**/*.mp4
