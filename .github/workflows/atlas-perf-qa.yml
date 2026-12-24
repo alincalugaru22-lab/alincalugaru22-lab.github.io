@@ -8,10 +8,6 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        sample: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +26,12 @@ jobs:
           python -m pip install playwright
           python -m playwright install chromium
           python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()' || python -m playwright install-deps chromium
+      - name: Validate optimized browser interactions
+        run: |
+          node --check literary/latitude/atlas/app.js
+          node --check literary/latitude/atlas/relief.js
+          node --check literary/latitude/atlas/relief-worker.js
+          python .github/quality/atlas_browser.py
       - name: Lighthouse on optimized copy only
         if: always()
         run: |
@@ -39,14 +41,16 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/lh" lighthouse@12 --no-audit --no-fund
           LH="$RUNNER_TEMP/lh/node_modules/.bin/lighthouse"
           URL=http://127.0.0.1:8765/literary/latitude/atlas/
+          for sample in 1 2 3; do
           for mode in mobile desktop; do
             if [ "$mode" = desktop ]; then preset="--preset=desktop"; else preset=""; fi
-            "$LH" "$URL" $preset --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="$RUNNER_TEMP/atlas-report/lighthouse-$mode.json" --quiet
+            "$LH" "$URL" $preset --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage --use-angle=swiftshader --enable-unsafe-swiftshader" --output=json --output-path="$RUNNER_TEMP/atlas-report/lighthouse-$mode-$sample.json" --quiet
           done
-          node -e 'for(const m of ["mobile","desktop"]){const r=require(process.env.RUNNER_TEMP+"/atlas-report/lighthouse-"+m+".json");console.log("diagnostics",m,JSON.stringify(r.audits["mainthread-work-breakdown"].details?.items),JSON.stringify(r.audits["long-tasks"].details?.items?.slice(0,8)));console.log(m,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score*100]))),JSON.stringify(Object.fromEntries(["largest-contentful-paint","total-blocking-time","cumulative-layout-shift"].map(k=>[k,r.audits[k].numericValue]))))}'
+          done
+          node -e 'for(const m of ["mobile","desktop"]){let a=[];for(let i=1;i<=3;i++){const r=require(process.env.RUNNER_TEMP+"/atlas-report/lighthouse-"+m+"-"+i+".json");const perf=r.categories.performance.score*100;a.push(perf);console.log("SAMPLE",i,m,JSON.stringify(Object.fromEntries(Object.entries(r.categories).map(([k,v])=>[k,v.score*100]))),JSON.stringify(Object.fromEntries(["largest-contentful-paint","total-blocking-time","cumulative-layout-shift"].map(k=>[k,r.audits[k].numericValue]))))}console.log("MEDIAN",m,a.sort((a,b)=>a-b)[1])}'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atlas-qa-sample-${{ matrix.sample }}
+          name: atlas-qa-report
           path: ${{ runner.temp }}/atlas-report
           retention-days: 7

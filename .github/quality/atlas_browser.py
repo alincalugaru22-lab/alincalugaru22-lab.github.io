@@ -27,6 +27,10 @@ with sync_playwright() as p:
   page.wait_for_timeout(3000)
   page.screenshot(path=str(REPORT/f"{mode}.png"),timeout=60000,animations="disabled")
   metric=page.evaluate("""()=>({mode:document.querySelector('#atlas-viewport').dataset.renderMode,progress:document.querySelector('#progress-label').textContent,res:document.querySelector('#live-cone').width,cls:__qa.cls,lcp:__qa.lcp,tbtApprox:__qa.tasks.reduce((n,t)=>n+Math.max(0,t-50),0),maxTask:Math.max(0,...__qa.tasks)})""")
+  assert metric['res']==1, metric
+  assert page.locator('#ring-poster').count()==1
+  assert page.locator('#atlas-poster').evaluate('(im)=>im.naturalWidth>0')
+  assert not page.evaluate("""()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/assets/weather-')||e.name.includes('/assets/terrain-'))""")
   assert page.locator('#worlds button').count()==7
   assert metric['progress']=='11 / 50 volumes published'
   page.locator('#worlds button',has_text='VAELORA').click()
@@ -52,6 +56,7 @@ with sync_playwright() as p:
   page.locator('#atlas-viewport').scroll_into_view_if_needed()
   page.wait_for_selector('#atlas-viewport[data-render-mode="webgl"],#atlas-viewport[data-render-mode="software-worker"]',state='attached',timeout=60000)
   final_mode=page.locator('#atlas-viewport').get_attribute('data-render-mode')
+  assert page.locator('#live-cone').evaluate('(c)=>c.width>1')
   if mode=='fallback': assert final_mode=='software-worker'
   if final_mode=='software-worker': page.wait_for_selector('#atlas-viewport[data-software-details]',state='attached',timeout=60000)
   page.screenshot(path=str(REPORT/f'{mode}-interactive.png'),timeout=60000,animations='disabled')
