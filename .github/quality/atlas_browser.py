@@ -22,10 +22,8 @@ with sync_playwright() as p:
   page.add_init_script("""window.__qa={tasks:[],cls:0,lcp:0};for(const type of ['longtask','layout-shift','largest-contentful-paint'])try{new PerformanceObserver(l=>{for(const e of l.getEntries()){if(type==='longtask')__qa.tasks.push(e.duration);else if(type==='layout-shift'&&!e.hadRecentInput)__qa.cls+=e.value;else if(type==='largest-contentful-paint')__qa.lcp=e.startTime}}).observe({type,buffered:true})}catch(e){}""")
   if mobile:page.context.new_cdp_session(page).send("Emulation.setCPUThrottlingRate",{"rate":4})
   page.goto(url,wait_until="domcontentloaded",timeout=90000)
-  if mode!="fallback":
-   page.wait_for_selector('#atlas-viewport[data-render-mode="webgl"],#atlas-viewport[data-render-mode="software-worker"]',state="attached",timeout=60000)
-  else:
-   page.wait_for_selector('#atlas-viewport[data-render-mode="software-worker"]',state="attached",timeout=60000)
+  page.wait_for_selector('#atlas-viewport[data-render-mode="poster"]',state="attached",timeout=60000)
+  page.locator('#atlas-poster').evaluate('(im)=>im.decode()')
   page.wait_for_timeout(3000)
   page.screenshot(path=str(REPORT/f"{mode}.png"),timeout=60000,animations="disabled")
   metric=page.evaluate("""()=>({mode:document.querySelector('#atlas-viewport').dataset.renderMode,progress:document.querySelector('#progress-label').textContent,res:document.querySelector('#live-cone').width,cls:__qa.cls,lcp:__qa.lcp,tbtApprox:__qa.tasks.reduce((n,t)=>n+Math.max(0,t-50),0),maxTask:Math.max(0,...__qa.tasks)})""")
@@ -51,7 +49,12 @@ with sync_playwright() as p:
   # Test pointer rotation on the small world ring.
   page.locator('#ring').scroll_into_view_if_needed();r=page.locator('#ring').bounding_box();page.mouse.move(r['x']+r['width']*.45,r['y']+r['height']*.5);page.mouse.down();page.mouse.move(r['x']+r['width']*.7,r['y']+r['height']*.5,steps=6);page.mouse.up()
   assert page.locator('#continent-title').inner_text()!='Zirat'
-  if metric['mode']=='software-worker': page.wait_for_selector('#atlas-viewport[data-software-details]',state='attached',timeout=60000)
+  page.locator('#atlas-viewport').scroll_into_view_if_needed()
+  page.wait_for_selector('#atlas-viewport[data-render-mode="webgl"],#atlas-viewport[data-render-mode="software-worker"]',state='attached',timeout=60000)
+  final_mode=page.locator('#atlas-viewport').get_attribute('data-render-mode')
+  if mode=='fallback': assert final_mode=='software-worker'
+  if final_mode=='software-worker': page.wait_for_selector('#atlas-viewport[data-software-details]',state='attached',timeout=60000)
+  page.screenshot(path=str(REPORT/f'{mode}-interactive.png'),timeout=60000,animations='disabled')
   print(json.dumps({"mode":mode,"metrics":metric,"errors":errors,"tests":"PASS"},ensure_ascii=False),flush=True)
   assert not errors,errors
   browser.close()

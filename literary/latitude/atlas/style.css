@@ -163,3 +163,11 @@ footer{border-color:#8e9da52b;padding:13px 15px;justify-content:space-between;ma
 /* First paint is the true initial atlas relief, never a different illustration. */
 .atlas-art > #atlas-poster[hidden]{display:none}
 .atlas-art > #atlas-poster:not([hidden]){display:block;visibility:visible;filter:none;mask-image:none;object-fit:fill;pointer-events:none}
+
+#initial-overlay{position:absolute;inset:0;pointer-events:none}
+#initial-overlay[hidden]{display:none}
+#initial-overlay img.initial-cover{position:absolute;width:auto;aspect-ratio:2/3;object-fit:contain;transform:translate(-50%,calc(-100% + 2px));filter:none;mask-image:none;box-shadow:0 0 6px #edc17a;border:1px solid #bfa26d}
+#initial-overlay .initial-rim{position:absolute;border:2px solid #eed19a;border-radius:50%;box-shadow:0 0 8px #efbd6a;opacity:.8}
+.atlas-viewport[data-render-mode=poster] #climate-cone,.atlas-viewport[data-render-mode=software-worker] #climate-cone{animation:atlas-atmosphere 5s ease-in-out infinite alternate}
+@keyframes atlas-atmosphere{from{opacity:.68}to{opacity:.9}}
+@media(prefers-reduced-motion:reduce){.atlas-art>#climate-cone{animation:none!important}}

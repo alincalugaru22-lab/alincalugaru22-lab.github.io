@@ -1,5 +1,5 @@
 'use strict';
-importScripts('relief.js?v=20261224-atlas3');
+importScripts('relief.js?v=20261224-atlas4');
 const {topMesh,wallMesh,glacierMesh,softwareFaces,configureGL}=self.ReliefGeometry;
 let software=null,layouts=null,gpu=null;
 const pixelsOf=im=>{const c=new OffscreenCanvas(128,128),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,128,128);return ctx.getImageData(0,0,128,128).data};

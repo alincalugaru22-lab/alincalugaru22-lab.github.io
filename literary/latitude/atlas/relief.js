@@ -163,7 +163,7 @@ class ReliefAtlas{
    configureGL(this,canvas);
    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.fail(Error('WebGL context lost'))});
    if(typeof Worker==='function'){
-    try{this.worker=new Worker('relief-worker.js?v=20261224-atlas3');}catch(e){this.worker=null;}
+    try{this.worker=new Worker('relief-worker.js?v=20261224-atlas4');}catch(e){this.worker=null;}
    }
    const duringIdle=fn=>new Promise((resolve,reject)=>{
     const work=()=>{if(this.failed){resolve();return}if(!this.active()){this.resumeWork=()=>schedule();return}try{resolve(fn())}catch(e){reject(e)}};
