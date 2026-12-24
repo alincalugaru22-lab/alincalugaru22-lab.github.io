@@ -1,0 +1,45 @@
+name: Final polish isolated QA
+on:
+  push:
+    branches: [finish-qa-20261224]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install official Chromium tooling
+        run: |
+          python -m pip install --index-url https://pypi.org/simple playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Verify static consistency
+        run: |
+          node --check assets/core.js
+          node --check assets/experience.js
+          node --check assets/refinement-v17.js
+          python .github/quality/catalog_seo.py
+      - name: Targeted final polish QA (muted local playback)
+        env:
+          QA_REPORT: ${{ runner.temp }}/finish-qa/summary.json
+        run: python candidate_ci/finish_qa.py
+      - name: Existing 24-scenario regression suite
+        if: always()
+        run: |
+          mkdir -p "${{ runner.temp }}/finish-qa"
+          python candidate_ci/candidate_browser.py --root "$GITHUB_WORKSPACE" --report "${{ runner.temp }}/finish-qa/regression.json"
+      - name: Save QA measurements and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-polish-qa
+          path: ${{ runner.temp }}/finish-qa/
+          if-no-files-found: warn
+          retention-days: 7
