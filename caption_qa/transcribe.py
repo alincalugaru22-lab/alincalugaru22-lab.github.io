@@ -8,6 +8,7 @@ from pathlib import Path
 from difflib import SequenceMatcher
 from faster_whisper import WhisperModel
 import av
+import numpy as np
 
 ROOT=Path('published/trailers')
 KNOWN={'h2l1-happiness-formula','nodia','vareth','eradyn','latitude-91-inside-or-outside'}
@@ -18,8 +19,18 @@ def git_blob(p):
 def norm(t):
  return ' '.join(re.findall(r"[\w]+",t.casefold()))
 
-def transcribe(model,p,lang=None):
- segments,info=model.transcribe(str(p),language=lang,task='transcribe',beam_size=5,temperature=0.0,word_timestamps=True,vad_filter=True,vad_parameters={'min_silence_duration_ms':400,'speech_pad_ms':200},condition_on_previous_text=False,compression_ratio_threshold=2.4,log_prob_threshold=-1.0,no_speech_threshold=0.6)
+def decode(p):
+ resampler=av.AudioResampler(format='s16',layout='mono',rate=16000)
+ outputs=[]
+ with av.open(str(p),mode='r') as media:
+  for frame in media.decode(audio=0):
+   for converted in resampler.resample(frame):outputs.append(converted.to_ndarray().reshape(-1))
+  for converted in resampler.resample(None):outputs.append(converted.to_ndarray().reshape(-1))
+ if not outputs:return np.empty(0,dtype=np.float32)
+ return np.concatenate(outputs).astype(np.float32)/32768.0
+
+def transcribe(model,audio,lang=None):
+ segments,info=model.transcribe(audio,language=lang,task='transcribe',beam_size=5,temperature=0.0,word_timestamps=True,vad_filter=True,vad_parameters={'min_silence_duration_ms':400,'speech_pad_ms':200},condition_on_previous_text=False,compression_ratio_threshold=2.4,log_prob_threshold=-1.0,no_speech_threshold=0.6)
  result=[]
  for seg in segments:
   result.append({'start':round(seg.start,3),'end':round(seg.end,3),'text':seg.text.strip(),'avg_logprob':round(seg.avg_logprob,4),'no_speech_prob':round(seg.no_speech_prob,4),'compression_ratio':round(seg.compression_ratio,3),'words':[{'start':round(w.start,3),'end':round(w.end,3),'word':w.word,'probability':round(w.probability,4)} for w in (seg.words or []) if w.start is not None and w.end is not None]})
@@ -44,14 +55,20 @@ def main():
   slug=p.stem
   record={'slug':slug,'git_blob':sha,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'duration':duration,'audio_stream':has_audio,'expected_narrated':slug in KNOWN}
   if has_audio:
-   first=transcribe(model,p,'en' if slug in KNOWN else None)
-   record['primary']=first
-   # Independently decode all nonempty detections and known narrative clips.
-   if first['segments'] or slug in KNOWN:
-    other=transcribe(second,p, 'en' if slug in KNOWN else None);record['secondary']=other
-    a=norm(' '.join(s['text'] for s in first['segments']));b=norm(' '.join(s['text'] for s in other['segments']));record['agreement']=round(SequenceMatcher(None,a,b).ratio(),4) if a and b else 0.0
+   try:
+    audio=decode(p);record['decoded_samples']=len(audio)
+    if len(audio):
+     first=transcribe(model,audio,'en' if slug in KNOWN else None);record['primary']=first
+     if first['segments'] or slug in KNOWN:
+      other=transcribe(second,audio,'en' if slug in KNOWN else None);record['secondary']=other
+      a=norm(' '.join(s['text'] for s in first['segments']));b=norm(' '.join(s['text'] for s in other['segments']));record['agreement']=round(SequenceMatcher(None,a,b).ratio(),4) if a and b else 0.0
+     del audio
+   except Exception as exc:
+    record['error']=f'{type(exc).__name__}: {exc}'
+    print(f'{slug}: decode or ASR error: {record["error"]}',flush=True)
   records.append(record)
   (out/'audit.json').write_text(json.dumps({'base_commit':args.base_commit,'records':records},ensure_ascii=False,indent=2))
   print(f"{slug}: {'audio' if has_audio else 'silent'}; primary segments={len(record.get('primary',{}).get('segments',[]))}; agreement={record.get('agreement','n/a')}",flush=True)
  print(f'Completed {len(records)} exact media audits',flush=True)
+ if any('error' in r for r in records):sys.exit(2)
 if __name__=='__main__':main()
