@@ -112,7 +112,7 @@ h1{font:700 clamp(38px,3.8vw,60px)/1.01 Editorial,Georgia,serif;letter-spacing:-
 .worlds button:before{display:none}.worlds button.has-published:before{display:inline-block;background:#d8b576;width:5px;height:5px;box-shadow:0 0 8px #d8b57666}.worlds button[aria-pressed=true]{background:none;box-shadow:none;border-bottom-color:#e4e6df;color:#fff4df}.worlds button[aria-pressed=true]:before{background:#e8c782;box-shadow:0 0 7px #caa56877}
 .atlas-viewport{width:min(100%,670px);height:auto;max-height:none;aspect-ratio:1054/1492;mask-image:none;overflow:hidden;border-radius:6px;isolation:isolate;background:radial-gradient(ellipse at 50% 40%,#132c38a0 0%,#09162436 47%,transparent 80%)}
 .atlas-viewport:before{opacity:.42;mask-image:linear-gradient(#000 0%,#000 38%,transparent 83%);background:linear-gradient(to bottom,#0a14224d,#091421c9 48%,#07111d00),url('/literary/latitude/atlas/assets/sky.webp') center top/100% 38% no-repeat}
-.atlas-art{transform-origin:50% 50%;transition:transform 1.25s cubic-bezier(.17,.65,.22,1);will-change:transform;animation:arrive 1.15s cubic-bezier(.19,.62,.22,1) both}
+.atlas-art{transform-origin:50% 50%;transition:transform 1.25s cubic-bezier(.17,.65,.22,1);will-change:auto;animation:none}
 @keyframes arrive{from{opacity:1;transform:scale(.985) translateY(.6%)}to{opacity:1;transform:scale(1) translateY(0)}}
 .atlas-viewport.focused .atlas-art{transform:translate(var(--camera-x,0%),var(--camera-y,0%)) scale(var(--camera-scale,2));animation:none}
 .atlas-art > #live-cone{visibility:visible;pointer-events:auto;touch-action:pan-y}.atlas-art > #atlas-light{display:none}.atlas-art > #relief-cone{visibility:hidden}.atlas-viewport.relief-ready .atlas-art > #relief-cone{visibility:visible}
@@ -141,7 +141,7 @@ footer{border-color:#8e9da52b;padding:13px 15px;justify-content:space-between;ma
 #individual-reader[open]{grid-template-columns:minmax(0,1fr);align-items:stretch;justify-items:stretch;gap:0}
 @media(max-height:500px) and (orientation:landscape){#individual-reader[open]{grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:auto 1fr}}
 /* Seamlessly fade the sky plate in all directions instead of revealing a raster edge. */
-.atlas-viewport:before{mask-image:radial-gradient(ellipse at 50% 30%,#000 0%,#0009 38%,transparent 73%);background-size:cover;opacity:.50}
+.atlas-viewport:before{mask-image:none;background:url('assets/sky-fade.webp') center/100% 100% no-repeat;opacity:1}
 
 .atlas-art>#climate-cone{visibility:visible;pointer-events:none;z-index:3;mix-blend-mode:screen;opacity:.85}
 
@@ -168,6 +168,12 @@ footer{border-color:#8e9da52b;padding:13px 15px;justify-content:space-between;ma
 #initial-overlay[hidden]{display:none}
 #initial-overlay img.initial-cover{position:absolute;width:auto;aspect-ratio:2/3;object-fit:contain;transform:translate(-50%,calc(-100% + 2px));filter:none;mask-image:none;box-shadow:0 0 6px #edc17a;border:1px solid #bfa26d}
 #initial-overlay .initial-rim{position:absolute;border:2px solid #eed19a;border-radius:50%;box-shadow:0 0 8px #efbd6a;opacity:.8}
-.atlas-viewport[data-render-mode=poster] #climate-cone,.atlas-viewport[data-render-mode=software-worker] #climate-cone{animation:atlas-atmosphere 5s ease-in-out infinite alternate}
+/* The initial weather and sky are rendered once from the original artwork.
+   Composited animated layers are created only when the atlas is explored. */
+.atlas-art > #atlas-poster:not([hidden]) ~ #climate-cone{visibility:hidden;animation:none}
+.atlas-viewport[data-render-mode=software-worker] #climate-cone{animation:atlas-atmosphere 5s ease-in-out infinite alternate}
+#ring-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#ring-poster[hidden]{display:none}
+#ring{position:relative}
 @keyframes atlas-atmosphere{from{opacity:.68}to{opacity:.9}}
 @media(prefers-reduced-motion:reduce){.atlas-art>#climate-cone{animation:none!important}}
