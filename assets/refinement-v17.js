@@ -54,11 +54,11 @@ let loaded=false;async function originalEditions(){if(loaded)return;loaded=true;
  }
  }catch{loaded=false}}
 const section=document.getElementById('library-index');if(section){const activate=()=>{if(section.getAttribute('aria-hidden')==='false')originalEditions()};new MutationObserver(activate).observe(section,{attributes:true,attributeFilter:['aria-hidden']});activate()}
-function renderRelated(container,selected,close){
+function renderRelated(container,selected,openRelated){
  const current=catalog.find(b=>b.slug===selected.slug);if(!current)return;
  const candidates=catalog.filter(b=>b.slug!==current.slug).sort((a,b)=>{const score=x=>Number(x.lang===current.lang)*2+Number(x.genre.split('|').some(g=>current.genre.split('|').includes(g)))*4+Number(x.slug===selected.series?.next)*20+Number(x.slug===selected.series?.prev)*10;return score(b)-score(a)});
  const box=make('div','bnd-related'),heading=make('h2','',t('Discover next')),nav=make('div','bnd-related-links');box.append(heading);
- for(const b of candidates.slice(0,2)){const a=make('a','',b.title);a.href='/books/'+b.slug+'/';a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!window.openPhysicalReader)return;e.preventDefault();close();setTimeout(()=>{const trigger=catalog.find(x=>x.slug===b.slug)?.row.querySelector('.bnd-read-choice');window.openPhysicalReader(b.slug,trigger)},80)});nav.append(a)}
+ for(const b of candidates.slice(0,2)){const a=make('a','',b.title);a.href='/books/'+b.slug+'/';a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||typeof openRelated!=='function')return;e.preventDefault();openRelated(b.slug)});nav.append(a)}
  const controls=make('div','bnd-related-links'),feedback=make('p','bnd-related-feedback');feedback.setAttribute('role','status');controls.append(saveButton(selected.slug),action('bnd-share-book','Share book',()=>share(current,feedback)));box.append(nav,controls,feedback);container.append(box);
 }
 window.BNDRefinement={t,renderRelated};refresh();

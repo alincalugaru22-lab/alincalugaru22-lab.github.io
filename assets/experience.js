@@ -33,7 +33,12 @@ function refreshBookmarks(){
  }
 }
 function remember(){
- if(!selected||!reading||mode==='art')return;
+ if(!selected||!reading)return;
+ const state=readerState();
+ if(state?.bndReader===selected.slug&&(state.bndReaderPage!==page||state.bndReaderMode!==mode)){
+  history.replaceState({...state,bndReaderPage:page,bndReaderMode:mode},'');
+ }
+ if(mode==='art')return;
  bookmarks[selected.slug]={page:Math.min(page,Math.max(0,pages.length-1)),mode,updatedAt:Date.now()};
  try{localStorage.setItem(bookmarkKey,JSON.stringify(bookmarks))}catch{}
  refreshBookmarks();
@@ -45,6 +50,27 @@ function setFocus(on,relayout=true){
 }
 focusBtn.onclick=()=>{if(!busy)setFocus(!focused)};
 refreshBookmarks();
+let readerHash=null,historyClosing=false;
+// Store each reader visit separately, including its exact page and mode.
+function readerState(){
+ const state=history.state;
+ return state&&typeof state.bndReader==='string'&&/^[a-z0-9-]+$/.test(state.bndReader)&&state.bndReaderHash===location.hash?state:null;
+}
+function withoutReader(state){
+ const copy={...(state||{})};for(const key of ['bndReader','bndReaderHash','bndReaderDepth','bndReaderPage','bndReaderMode'])delete copy[key];return copy;
+}
+function baseReaderURL(){const url=new URL(location.href);url.searchParams.delete('read');url.searchParams.delete('skiptrailer');return url.pathname+url.search+url.hash}
+function enterHistory(slug,kind){
+ const prior=readerState(),url=new URL(location.href);
+ if(kind==='restore'&&prior?.bndReader===slug)return;
+ const depth=prior?(Number.isSafeInteger(prior.bndReaderDepth)&&prior.bndReaderDepth>0?prior.bndReaderDepth:1)+1:1;
+ // A deep link gets a same-document catalogue entry underneath it, so Back
+ // and the Books button never have to navigate to an unknown external page.
+ if(!prior&&url.searchParams.has('read'))history.replaceState(withoutReader(history.state),'',baseReaderURL());
+ if(url.searchParams.has('read'))url.searchParams.set('read',slug);
+ const state={...withoutReader(history.state),bndReader:slug,bndReaderHash:location.hash,bndReaderDepth:depth};
+ history.pushState(state,'',url.pathname+url.search+url.hash);
+}
 let catalogPromise=null,selected=null,chapter=null,paragraphs=[],headings=[],page=0,pages=[],mode='chapter',busy=false,reading=false,started=false,timer,resizeTimer,zoom=false,gesture=null,motion=null,raf=0,cached=null,gen=0,lastFocus=null,handledCloses=0;
 function readCatalog(){return catalogPromise||(catalogPromise=jsonPreview(base+'reader-data.json?v=series-nav-20261223',a=>Array.isArray(a)&&a.length>0&&a.every(b=>typeof b.slug==='string'&&Array.isArray(b.illustrations))).catch(e=>{catalogPromise=null;throw e}))}
 function updateSeries(list){
@@ -54,7 +80,7 @@ function updateSeries(list){
  for(const [key,id,label] of [['prev','sr-volume-prev','Previous volume'],['next','sr-volume-next','Next volume']]){
   const button=$(id),neighbor=list.find(b=>b.slug===v[key]);button.disabled=!neighbor;
   button.replaceChildren(el('span','sr-volume-direction',t(label)));if(neighbor){const short=neighbor.title.replace(/^LATITUDE 91° — /,'').replace(/^Moki & Pip — /,'');button.append(el('strong','sr-neighbor-title',short))}button.title=neighbor?.title||'';button.setAttribute('aria-label',neighbor?t(label)+': '+neighbor.title:t(label));
-  button.onclick=()=>{if(!neighbor||busy)return;const origin=lastFocus;closeReader(true);open(neighbor.slug,origin,true)};
+  button.onclick=()=>{if(neighbor)transitionReader(neighbor.slug)};
  }
 }
 function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v=free15-r2',c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
@@ -148,7 +174,7 @@ function promo(target){
   const suffix=(market.startsWith('amazon.')?' · Amazon.'+market.slice(7):'')+(e.format?' · '+t(e.format):'');
   add(e.url,original+suffix);
  }
- p.append(title,wrap,edition,purchase);window.BNDRefinement?.renderRelated(p,selected,()=>closeReader(true));target.append(p)
+ p.append(title,wrap,edition,purchase);window.BNDRefinement?.renderRelated(p,selected,slug=>transitionReader(slug,true));target.append(p)
 }
 function render(target,n){
  if(n>=pages.length){promo(target);return}
@@ -157,7 +183,14 @@ function render(target,n){
  const copy=content(target,n,p.items);if(copy.scrollHeight>copy.clientHeight+1)copy.style.overflowY='auto';
 }
 function controls(){
- const end=pages.length;prev.disabled=busy||page===0;next.disabled=busy||page>=end;font.disabled=busy;themeBtn.disabled=busy;font.hidden=mode==='art'||!!chapter?.facsimile?.length;focusBtn.disabled=busy;modeBtn.disabled=busy;modeBtn.hidden=!selected?.illustrations?.length||!chapter;modeBtn.textContent=mode==='chapter'?t('Art'):t('Read');modeBtn.setAttribute('aria-label',mode==='chapter'?t('Illustrations'):t('Read chapter'));counter.textContent=(page+1)+' / '+(end+1);counter.setAttribute('aria-label',page<end?'Page '+(page+1)+' of '+end:'End of free preview');bar.style.width=((page+1)/(end+1)*100)+'%';
+ const end=pages.length,active=document.activeElement;
+ prev.disabled=page===0;next.disabled=page>=end;
+ for(const button of [prev,next]){
+  if(busy)button.setAttribute('aria-disabled','true');else button.removeAttribute('aria-disabled');
+ }
+ // At a genuine boundary, keep focus in the reader rather than a disabled button.
+ if(root.open&&reading&&((active===prev&&prev.disabled)||(active===next&&next.disabled)))book.focus({preventScroll:true});
+ font.disabled=busy;themeBtn.disabled=busy;font.hidden=mode==='art'||!!chapter?.facsimile?.length;focusBtn.disabled=busy;modeBtn.disabled=busy;modeBtn.hidden=!selected?.illustrations?.length||!chapter;modeBtn.textContent=mode==='chapter'?t('Art'):t('Read');modeBtn.setAttribute('aria-label',mode==='chapter'?t('Illustrations'):t('Read chapter'));counter.textContent=(page+1)+' / '+(end+1);counter.setAttribute('aria-label','Page '+(page+1)+' of '+(end+1)+(page===end?' — End of free preview':''));bar.style.width=((page+1)/(end+1)*100)+'%';
 }
 function switchMode(which){if(busy)return;mode=which;root.dataset.readerMode=which;page=0;paginate();draw();book.focus({preventScroll:true})}
 function soundLabel(){const on=!!window.BNDGardenAudio?.enabled;sound.hidden=!window.BNDGardenAudio;sound.setAttribute('aria-pressed',String(on));sound.setAttribute('aria-label',t(on?'Sound off':'Sound on'));sound.title=t(on?'Sound off':'Sound on')}
@@ -279,7 +312,7 @@ film.addEventListener('playing',()=>{if(!root.open||reading||document.hidden){fi
 window.SurfaceTrack.follow(film,renderTrack);
 film.addEventListener('timeupdate',()=>{if(started&&film.currentTime>=OPEN_AT)enterReading()});
 film.addEventListener('ended',enterReading);film.addEventListener('error',enterReading);
-async function open(slug,trigger,forceDirect=false){
+async function open(slug,trigger,forceDirect=false,historyKind='new'){
  if(root.open||!(/^[a-z0-9-]+$/.test(slug)))return;const id=++gen;
  const chapterRequest=readChapter(slug).catch(()=>null);
  let list;try{list=await readCatalog()}catch{if(id===gen)fallbackBook(slug);return}if(id!==gen)return;
@@ -287,34 +320,74 @@ async function open(slug,trigger,forceDirect=false){
  lastFocus=trigger;chapter=await chapterRequest;
  if(id!==gen)return;if(!chapter&&!selected.illustrations?.length){fallbackBook(slug);return}
  coverImg.src=base+'covers/'+slug+'.webp';coverImg.alt="Cover of "+selected.title+" by Alin Alex Călugăru"+(typeof selected.genre==="string"&&selected.genre.includes(" · ")?" — "+selected.genre.split(" · ").slice(1).join(" · "):"");
- const saved=bookmarks[slug],resume=saved?.mode!=='art'&&Number.isInteger(saved?.page)&&saved.page>0;
+ const restored=historyKind==='restore'?readerState():null,saved=bookmarks[slug],resume=saved?.mode!=='art'&&Number.isInteger(saved?.page)&&saved.page>0;
  const direct=forceDirect||resume||trigger?.classList.contains('bnd-read-choice')||new URLSearchParams(location.search).get('skiptrailer')==='1'||reduced.matches||slow();
  const coverReady=direct?false:await Promise.race([coverImg.decode().then(()=>true).catch(()=>false),new Promise(res=>setTimeout(()=>res(false),650))]);
  if(id!==gen)return;
  window.BNDAssets?.hydrate(root);page=0;busy=false;reading=false;started=false;
- mode=chapter?'chapter':'art';textParts();zoom=preferences.zoom;setFocus(false,false);font.setAttribute('aria-pressed',String(zoom));applyTheme();
+ mode=restored?.bndReaderMode==='art'&&selected.illustrations?.length?'art':chapter?'chapter':'art';textParts();zoom=preferences.zoom;setFocus(false,false);font.setAttribute('aria-pressed',String(zoom));applyTheme();
  root.style.setProperty('--font-size',zoom?'clamp(20px,2.9vmin,25px)':'clamp(17px,2.4vmin,22px)');root.dataset.readerMode='opening';$('ir-title').textContent=selected.title;$('sr-opening-title').textContent=selected.title;
  sheet.lang=slug==='le-code-de-letincelle'?'fr':'en';$('sr-replay').textContent=t('Books');$('sr-opening-back').textContent=t('Books');$('sr-skip').textContent=t('Skip opening');prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();
  opening.hidden=false;reader.hidden=false;reader.inert=true;reader.setAttribute('aria-hidden','true');movie.classList.remove('sr-playing');film.pause();film.currentTime=0;film.playbackRate=1.28;
- root.showModal();if(!new URLSearchParams(location.search).has('read')){const state={...(history.state||{}),bndReader:slug,bndReaderHash:location.hash};if(history.state?.bndReader)history.replaceState(state,'');else history.pushState(state,'')}paginate();if(resume)page=Math.min(saved.page,Math.max(0,pages.length-1));draw();if(!direct&&coverReady){setupInk();renderTrack(0)}window.dispatchEvent(new Event('reader-open'));$('sr-opening-back').focus({preventScroll:true});
+ readerHash=location.hash;root.showModal();enterHistory(slug,historyKind);paginate();if(restored&&Number.isSafeInteger(restored.bndReaderPage))page=Math.max(0,Math.min(restored.bndReaderPage,pages.length));else if(resume&&mode!=='art')page=Math.min(saved.page,Math.max(0,pages.length-1));draw();if(!direct&&coverReady){setupInk();renderTrack(0)}window.dispatchEvent(new Event('reader-open'));$('sr-opening-back').focus({preventScroll:true});
  if(direct||!coverReady||!chapter){enterReading();return}
  started=true;film.play().catch(enterReading);armTimeout()
 }
-window.openPhysicalReader=async function(slug,trigger){if(root.open||window.BNDReaderOpening)return;window.BNDReaderOpening=true;readCatalog().catch(()=>{});try{if(!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug))await open(slug,trigger)}finally{window.BNDReaderOpening=false}};
-function cleanUp(keepHistory=false,fromNavigation=false){++gen;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');film.pause();started=false;reading=false;const url=new URL(location.href);if(url.searchParams.has('read')){url.searchParams.delete('read');url.searchParams.delete('skiptrailer');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}window.dispatchEvent(new Event('reader-close'));lastFocus?.focus?.({preventScroll:true});if(!keepHistory&&!fromNavigation&&history.state?.bndReader&&history.state.bndReaderHash===location.hash)history.back()}
+window.openPhysicalReader=async function(slug,trigger){
+ if(root.open||historyClosing||window.BNDReaderOpening)return;window.BNDReaderOpening=true;
+ const ticket=gen;readCatalog().catch(()=>{});
+ try{const proceed=!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug);if(proceed&&ticket===gen)await open(slug,trigger)}finally{window.BNDReaderOpening=false}
+};
+// Both series navigation and editorial recommendations belong to the same
+// reader session. Block competing opens while data or the trailer loads.
+async function transitionReader(slug,withTrailer=false){
+ if(!root.open||busy||historyClosing||window.BNDReaderOpening||!selected||slug===selected.slug||!(/^[a-z0-9-]+$/.test(slug)))return;
+ const origin=lastFocus,previous=selected.slug;
+ window.BNDReaderOpening=true;remember();closeReader(true);const ticket=gen;
+ try{
+  const proceed=!withTrailer||!window.BNDBookTrailer||await window.BNDBookTrailer.beforeOpen(slug);
+  if(ticket!==gen)return;
+  if(proceed)await open(slug,origin,!withTrailer,'series');
+  else await open(previous,origin,true,'restore');
+ }finally{window.BNDReaderOpening=false}
+}
+function restoreOriginFocus(target,hash){
+ const ticket=gen;setTimeout(()=>{
+  if(ticket!==gen||root.open||location.hash!==hash||!target?.isConnected||target.closest('[inert],[hidden]')||!target.getClientRects().length)return;
+  if(document.activeElement===document.body||document.activeElement===document.documentElement)target.focus({preventScroll:true});
+ },0);
+}
+function cleanUp(keepHistory=false,fromNavigation=false){++gen;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');film.pause();started=false;reading=false;window.dispatchEvent(new Event('reader-close'));if(!fromNavigation||!readerState())lastFocus?.focus?.({preventScroll:true});
+ if(!keepHistory&&!fromNavigation){
+  const state=readerState(),depth=state?.bndReaderDepth;
+  if(Number.isSafeInteger(depth)&&depth>0){historyClosing=true;history.go(-depth)}
+  else if(state||new URLSearchParams(location.search).has('read'))history.replaceState(withoutReader(history.state),'',baseReaderURL());
+ }
+}
 function closeReader(keepHistory=false,fromNavigation=false){if(root.open){++handledCloses;root.close();cleanUp(keepHistory===true,fromNavigation)}}
 root.addEventListener('close',()=>{if(handledCloses){--handledCloses;return}if(!root.open)cleanUp()});
 root.addEventListener('cancel',e=>{e.preventDefault();closeReader()});$('sr-replay').onclick=closeReader;$('sr-opening-back').onclick=closeReader;$('sr-skip').onclick=enterReading;
 prev.onclick=()=>turn(-1);next.onclick=()=>turn(1);modeBtn.onclick=()=>switchMode(mode==='chapter'?'art':'chapter');
 font.onclick=()=>{if(busy)return;zoom=!zoom;root.style.setProperty('--font-size',zoom?'clamp(20px,2.9vmin,25px)':'clamp(17px,2.4vmin,22px)');font.setAttribute('aria-pressed',String(zoom));preferences.zoom=zoom;savePreferences();page=Math.min(page,pages.length);draw()};
-root.addEventListener('keydown',e=>{if(!reading||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();turn(e.key==='ArrowRight'?1:-1)}});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&root.open){e.preventDefault();e.stopPropagation();closeReader();return}if(!reading||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();turn(e.key==='ArrowRight'?1:-1)}});
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!root.open)return;if(busy){cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning')}paginate();page=Math.min(page,pages.length);draw();if(!reading)renderTrack(film.currentTime)},100)});
 document.addEventListener('visibilitychange',()=>{if(!root.open||reading)return;if(document.hidden){clearTimeout(timer);timer=0;film.pause()}else if(started){armTimeout();film.play().catch(enterReading)}});
 reduced.addEventListener?.('change',()=>{if(root.open&&!reading&&reduced.matches)enterReading()});
 window.addEventListener('v6:language-ready',()=>{refreshBookmarks();if(!root.open||busy)return;setFocus(focused,false);readCatalog().then(updateSeries).catch(()=>{});prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();draw()});
-function cancelOnNavigation(event){if(root.open){closeReader(false,true);return}++gen;if(event.type==='popstate'&&history.state?.bndReader&&history.state.bndReaderHash===location.hash&&/^[a-z0-9-]+$/.test(history.state.bndReader))open(history.state.bndReader,null,true)}
+function cancelOnNavigation(event){
+ const target=readerState();
+ if(event.type==='hashchange'&&target)return; // popstate owns managed reader entries
+ historyClosing=false;
+ const origin=lastFocus?.isConnected?lastFocus:null;
+ const originHash=readerHash;
+ // A new history entry can represent the same slug and page. Always cancel
+ // pending turns and requests before restoring it, rather than guessing equality.
+ if(root.open)closeReader(true,true);else ++gen;
+ if(event.type==='popstate'&&target)open(target.bndReader,origin,true,'restore');
+ else if(!target)restoreOriginFocus(origin,originHash);
+}
 window.addEventListener('hashchange',cancelOnNavigation);window.addEventListener('popstate',cancelOnNavigation);
-const requestedBook=new URLSearchParams(location.search).get('read');if(requestedBook&&/^[a-z0-9-]+$/.test(requestedBook))window.openPhysicalReader(requestedBook,null);
+const requestedBook=new URLSearchParams(location.search).get('read'),restoredReader=readerState();if(restoredReader&&(!requestedBook||restoredReader.bndReader===requestedBook))open(restoredReader.bndReader,null,true,'restore');else if(requestedBook&&/^[a-z0-9-]+$/.test(requestedBook))window.openPhysicalReader(requestedBook,null);
 window.addEventListener('pagehide',()=>film.pause());
 document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const link=e.target.closest('#published-book-title-link,#books-results a[data-reader-slug],#about a[href*="/books/"]');if(!link||root.open||e.defaultPrevented)return;const slug=link.dataset.readerSlug||new URL(link.href).pathname.split('/').filter(Boolean).pop();if(!slug)return;e.preventDefault();e.stopPropagation();window.openPhysicalReader(slug,link)});
 })(),(()=>{"use strict";const section=document.getElementById("latitude-atlas"),frame=document.getElementById("latitude-atlas-frame"),loading=document.getElementById("latitude-atlas-loading"),intro=document.getElementById("latitude-atlas-intro"),cta=document.getElementById("latitude-explore-link"),trailer=document.getElementById("latitude-trailer");if(!(section&&frame&&loading&&intro))return;const books=new Set(["nodia","vareth","eradyn","zirat","latitude-91-inside-or-outside","kryvan","thareon","herythan","karveth","atherion","elyndar"]);let loaded=!1,requested=!1,readerBusy=!1,readerFromAtlas=!1,childTrigger=!1;const active=()=>"#latitude-atlas"===location.hash&&!section.inert,send=(type,extra={})=>{loaded&&frame.contentWindow?.postMessage({type:type,...extra},location.origin)},sync=()=>{const on=active()&&!document.hidden&&!document.querySelector("#individual-reader[open]")&&!readerBusy;active()&&!requested&&(requested=!0,loading.hidden=!1,frame.src=frame.dataset.src),send("v6:latitude:active",{active:on})};async function open(slug,trigger,fromChild=!1){if(active()&&books.has(slug)&&!readerBusy&&!document.querySelector("#individual-reader[open]")&&"function"==typeof window.openPhysicalReader){readerBusy=!0,readerFromAtlas=!0,childTrigger=fromChild,sync();try{await window.openPhysicalReader(slug,trigger)}finally{readerBusy=!1,document.querySelector("#individual-reader[open]")||(readerFromAtlas=!1,childTrigger=!1,sync())}}}frame.addEventListener("load",()=>{requested&&(loaded=!0,frame.setAttribute("data-ready",""),loading.hidden=!0,sync())}),window.addEventListener("v6:latitude:chapter",sync),window.addEventListener("hashchange",sync),document.addEventListener("visibilitychange",sync),trailer?.addEventListener("ended",()=>cta?.setAttribute("data-trailer-ended","")),trailer?.addEventListener("play",()=>cta?.removeAttribute("data-trailer-ended")),intro.addEventListener("click",()=>open("latitude-91-inside-or-outside",intro)),window.addEventListener("message",event=>{if(event.origin!==location.origin||event.source!==frame.contentWindow||!active()||!event.data||"object"!=typeof event.data)return;const d=event.data;"v6:latitude:read"===d.type&&"string"==typeof d.slug&&books.has(d.slug)?open(d.slug,frame,!0):"v6:latitude:back"!==d.type||document.querySelector("#individual-reader[open]")||window.v6Navigate?.("#literary-universe")}),window.addEventListener("reader-open",()=>{active()&&sync()}),window.addEventListener("reader-close",()=>{readerFromAtlas&&(readerBusy=!1,readerFromAtlas=!1,sync(),childTrigger&&send("v6:latitude:reader-closed"),childTrigger=!1)}),window.addEventListener("pagehide",()=>send("v6:latitude:active",{active:!1})),sync()})(),(()=>{"use strict";let enabled=!1;try{enabled="true"===sessionStorage.getItem("bnd-sound-enabled")}catch{}window.BNDSoundPreference={get enabled(){return enabled},set(value){enabled=!!value;try{sessionStorage.setItem("bnd-sound-enabled",String(enabled))}catch{}window.dispatchEvent(new CustomEvent("v6:audio-preference",{detail:{enabled:enabled}}))}}})(),(() => {
@@ -556,4 +629,30 @@ document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.s
  window.addEventListener('reader-open',label);
  window.addEventListener('v6:language-ready',label);
  visibility();
-})(),(()=>{"use strict";const markets={us:["United States","com"],gb:["United Kingdom","co.uk"],ca:["Canada","ca"],au:["Australia","com.au"],ie:["Ireland","ie"],in:["India","in"],sg:["Singapore","sg"],za:["South Africa","co.za"],be:["Belgium","com.be"],br:["Brazil","com.br"],eg:["Egypt","eg"],fr:["France","fr"],de:["Germany","de"],it:["Italy","it"],jp:["Japan","co.jp"],mx:["Mexico","com.mx"],nl:["Netherlands","nl"],pl:["Poland","pl"],sa:["Saudi Arabia","sa"],es:["Spain","es"],se:["Sweden","se"],tr:["Türkiye","com.tr"],ae:["United Arab Emirates","ae"]};let selected="auto";try{const saved=sessionStorage.getItem("bnd-amazon-store");(markets[saved]||"original"===saved)&&(selected=saved)}catch{}const region=(navigator.language||"").split("-")[1]?.toLowerCase();let autoMarket=markets[region]?region:{fr:"fr",de:"de",es:"es",it:"it",ja:"jp",pt:"br",nl:"nl",pl:"pl",sv:"se",tr:"tr"}[(navigator.language||"").split("-")[0]]||"us";const original=new WeakMap;let scheduled=!1;function apply(){scheduled=!1;const market="auto"===selected?autoMarket:selected;document.querySelectorAll('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])').forEach(a=>{const href=a.getAttribute("href");let saved=original.get(a);saved&&href===saved.last||(saved={url:href,label:a.textContent,last:href},original.set(a,saved));let next=saved.url,label=saved.label;if(markets[market]){const host="www.amazon."+markets[market][1],url=new URL(saved.url,location.href),title=function(a){return a.closest("#individual-reader")?document.querySelector("#ir-title")?.textContent:a.closest("li")?.querySelector(".catalog-title")?.textContent||a.closest(".card")?.querySelector("h2")?.textContent||document.querySelector("main h1")?.textContent||""}(a);if(url.hostname!==host&&url.hostname!==host.slice(4)){if(!title)return;next="https://"+host+"/s?k="+encodeURIComponent(title+" Alin Alex Calugaru"),label="Find on Amazon."+markets[market][1]}}saved.last=next,href!==next&&a.setAttribute("href",next),a.textContent!==label&&(a.textContent=label)}),document.querySelectorAll("[data-amazon-store]").forEach(s=>{s.value!==selected&&(s.value=selected);const automatic=s.querySelector('option[value="auto"]');if(automatic){const label="Auto · Amazon."+markets[autoMarket][1];automatic.textContent!==label&&(automatic.textContent=label)}})}function selector(){const label=document.createElement("label");label.className="amazon-market";const caption=document.createElement("span");caption.textContent="Amazon store",caption.title="Suggested from browser settings; choose another store if needed.";const select=document.createElement("select");select.dataset.amazonStore="",select.setAttribute("aria-label","Choose Amazon store"),select.add(new Option("Automatic — your country","auto")),select.add(new Option("Original edition link","original"));for(const[key,[country,domain]]of Object.entries(markets))select.add(new Option(country+" — Amazon."+domain,key));return select.value=selected,select.addEventListener("change",()=>{selected=select.value;try{sessionStorage.setItem("bnd-amazon-store",selected)}catch{}apply()}),label.append(caption,select),label}const catalogue=document.querySelector("#library-index .book-filters fieldset");catalogue&&catalogue.append(selector());const options=document.querySelector("#individual-reader .ir-options");options&&options.append(selector()),!document.querySelector("#book")&&document.querySelector('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])')&&document.querySelector("main")?.prepend(selector());new MutationObserver(()=>{scheduled||(scheduled=!0,queueMicrotask(apply))}).observe(document.body,{subtree:!0,childList:!0,attributes:!0,attributeFilter:["href"]}),apply()})();
+})(),(()=>{"use strict";const markets={us:["United States","com"],gb:["United Kingdom","co.uk"],ca:["Canada","ca"],au:["Australia","com.au"],ie:["Ireland","ie"],in:["India","in"],sg:["Singapore","sg"],za:["South Africa","co.za"],be:["Belgium","com.be"],br:["Brazil","com.br"],eg:["Egypt","eg"],fr:["France","fr"],de:["Germany","de"],it:["Italy","it"],jp:["Japan","co.jp"],mx:["Mexico","com.mx"],nl:["Netherlands","nl"],pl:["Poland","pl"],sa:["Saudi Arabia","sa"],es:["Spain","es"],se:["Sweden","se"],tr:["Türkiye","com.tr"],ae:["United Arab Emirates","ae"]};let selected="auto";try{const saved=sessionStorage.getItem("bnd-amazon-store");(markets[saved]||"original"===saved)&&(selected=saved)}catch{}const region=(navigator.language||"").split("-")[1]?.toLowerCase();let autoMarket=markets[region]?region:{fr:"fr",de:"de",es:"es",it:"it",ja:"jp",pt:"br",nl:"nl",pl:"pl",sv:"se",tr:"tr"}[(navigator.language||"").split("-")[0]]||"us";const original=new WeakMap;let scheduled=!1;
+ // A regional search is one action per book; actual edition links stay distinct.
+ const suppressed=new Map();
+ function restore(a){
+  const before=suppressed.get(a);if(!before)return;
+  if(before.display)a.style.setProperty('display',before.display,before.priority);
+  else a.style.removeProperty('display');
+  if(!before.hadStyle&&!a.getAttribute('style'))a.removeAttribute('style');
+  suppressed.delete(a);
+ }
+ function deduplicate(links){
+  const seen=new Map(),duplicates=new Set();
+  for(const a of links){
+   // Scope to a book card/reader or, on a standalone book page, its main content.
+   const scope=a.closest('.catalog-info,.book-card,.card,#individual-reader')||a.closest('li')||a.closest('main')||a.parentElement;
+   const url=new URL(a.getAttribute('href'),location.href);
+   if(url.pathname!=='/s'||!url.searchParams.has('k'))continue;
+   const key=url.hostname+'|'+url.searchParams.get('k');
+   let keys=seen.get(scope);if(!keys){keys=new Set();seen.set(scope,keys);}
+   if(keys.has(key)){duplicates.add(a);if(!suppressed.has(a)){
+    suppressed.set(a,{display:a.style.getPropertyValue('display'),priority:a.style.getPropertyPriority('display'),hadStyle:a.hasAttribute('style')});
+    a.style.setProperty('display','none','important');
+   }}else keys.add(key);
+  }
+  for(const a of suppressed.keys())if(!duplicates.has(a))restore(a);
+ }
+function apply(){scheduled=!1;const market="auto"===selected?autoMarket:selected;const links=document.querySelectorAll('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])');links.forEach(a=>{const href=a.getAttribute("href");let saved=original.get(a);saved&&href===saved.last||(saved={url:href,label:a.textContent,last:href},original.set(a,saved));let next=saved.url,label=saved.label;if(markets[market]){const host="www.amazon."+markets[market][1],url=new URL(saved.url,location.href),title=function(a){return a.closest("#individual-reader")?document.querySelector("#ir-title")?.textContent:a.closest("li")?.querySelector(".catalog-title")?.textContent||a.closest(".card")?.querySelector("h2")?.textContent||document.querySelector("main h1")?.textContent||""}(a);if(url.hostname!==host&&url.hostname!==host.slice(4)){if(!title)return;next="https://"+host+"/s?k="+encodeURIComponent(title+" Alin Alex Calugaru"),label="Find on Amazon."+markets[market][1]}}saved.last=next,href!==next&&a.setAttribute("href",next),a.textContent!==label&&(a.textContent=label)}),deduplicate(links),document.querySelectorAll("[data-amazon-store]").forEach(s=>{s.value!==selected&&(s.value=selected);const automatic=s.querySelector('option[value="auto"]');if(automatic){const label="Auto · Amazon."+markets[autoMarket][1];automatic.textContent!==label&&(automatic.textContent=label)}})}function selector(){const label=document.createElement("label");label.className="amazon-market";const caption=document.createElement("span");caption.textContent="Amazon store",caption.title="Suggested from browser settings; choose another store if needed.";const select=document.createElement("select");select.dataset.amazonStore="",select.setAttribute("aria-label","Choose Amazon store"),select.add(new Option("Automatic — your country","auto")),select.add(new Option("Original edition link","original"));for(const[key,[country,domain]]of Object.entries(markets))select.add(new Option(country+" — Amazon."+domain,key));return select.value=selected,select.addEventListener("change",()=>{selected=select.value;try{sessionStorage.setItem("bnd-amazon-store",selected)}catch{}apply()}),label.append(caption,select),label}const catalogue=document.querySelector("#library-index .book-filters fieldset");catalogue&&catalogue.append(selector());const options=document.querySelector("#individual-reader .ir-options");options&&options.append(selector()),!document.querySelector("#book")&&document.querySelector('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])')&&document.querySelector("main")?.prepend(selector());new MutationObserver(()=>{scheduled||(scheduled=!0,queueMicrotask(apply))}).observe(document.body,{subtree:!0,childList:!0,attributes:!0,attributeFilter:["href"]}),apply()})();

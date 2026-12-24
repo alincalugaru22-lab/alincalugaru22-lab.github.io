@@ -19,7 +19,6 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-pha
 #book[data-view="entrance"] #portal{inset:0!important;z-index:5!important;cursor:pointer}
 /* Controls stay off the artwork itself, while the actual door remains clickable. */
 #book[data-view="entrance"] .entrance-controls,#book[data-view="entrance"] #entrance-music{z-index:6!important}
-#book[data-phase="opening"] :is(.entrance-controls,#entrance-music){opacity:0!important;pointer-events:none}
 #book[data-phase="world"][data-garden-home] #world-scene{background:#272b1a!important;inset:0!important;overflow:hidden}
 #book[data-garden-home] #world-scene>:is(img,video){position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:var(--garden-render-w,100%)!important;height:var(--garden-render-h,100%)!important;transform:translate(-50%,-50%)!important;object-fit:fill!important;mask-image:none!important;-webkit-mask-image:none!important;visibility:visible!important;display:block!important;filter:none!important}
 #book[data-garden-home] #world-scene>img{opacity:1!important}
@@ -60,7 +59,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 #book[data-view="entrance"] .entrance-controls{position:absolute!important;left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(440px,calc(100% - 24px))!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;align-items:center!important;background:#201a16a6!important;border-radius:8px;opacity:.92!important}
 #book[data-view="entrance"] .entrance-controls :is(#skip-intro,#return-library,#entrance-music){position:static!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;min-height:44px!important;width:100%!important;min-width:0!important;padding:5px!important;background:none!important;border:0!important;font:400 14px/1.1 Georgia,serif!important;color:#fff4d8!important;text-shadow:0 1px 3px #000!important;opacity:1!important;letter-spacing:0!important}
 #book[data-view="entrance"] .entrance-controls :is(#skip-intro,#return-library,#entrance-music)::before,#book[data-view="entrance"] .entrance-controls :is(#skip-intro,#return-library,#entrance-music)::after,#book[data-view="entrance"] .entrance-controls::before{display:none!important}
-#book[data-phase="opening"] .entrance-controls{opacity:0!important;pointer-events:none!important}
+#book[data-view="entrance"][data-phase="opening"] .entrance-controls{opacity:1!important;pointer-events:auto!important;transition:none}
 #book[data-phase="loading"] .entrance-controls #return-library,#book[data-phase="opening"] .entrance-controls #return-library{visibility:hidden!important}
 #book[data-garden-home] #world-controls button::before,#book[data-garden-home] #world-controls button::after{display:none!important}
 
@@ -151,3 +150,21 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 #book[data-phase="intro"][data-view="entrance"]>.bnd-mood-inscription{left:var(--old-mood-x,50%)!important;top:var(--old-mood-y,17%)!important;width:auto!important;font-size:var(--old-mood-size,14px)!important;transform:translate(-50%,-50%) rotate(-10deg)!important}
 #book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) .entrance-controls{left:var(--old-center,50%)!important;right:auto!important;transform:translateX(-50%)!important;width:min(440px,calc(100% - 24px),calc(var(--old-width,100%) - 24px))!important}
 @media(prefers-reduced-motion:reduce){#book[data-view="entrance"] #bnd-old-frame #film{opacity:0!important}}
+
+/* Keyboard-only indicator aligned with the approved portrait door. The portal
+   keeps its original full-scene hit area; the outline cannot escape the viewport. */
+#book[data-view="entrance"][data-phase="intro"] #portal:focus-visible{
+ outline:none!important;
+}
+#book[data-view="entrance"][data-phase="intro"] #portal:focus-visible::after{
+ content:"";position:absolute;pointer-events:none;
+ left:max(5px,calc(var(--old-center,50%) + 26px * var(--old-scale,1)));
+ right:max(5px,calc(100% - var(--old-center,50%) - 316px * var(--old-scale,1)));
+ top:17%;bottom:34%;border-radius:4px;
+ border:3px solid #ffe6ae;box-shadow:0 0 0 2px #241511;
+}
+@media(forced-colors:active){
+ #book[data-view="entrance"][data-phase="intro"] #portal:focus-visible::after{
+  border-color:Highlight;box-shadow:none;
+ }
+}
