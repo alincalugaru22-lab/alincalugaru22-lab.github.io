@@ -7,7 +7,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: https://alinalexcalugaru.com; font-src 'self' data:; connect-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="The seven worlds and forty-nine continents of Alin Alex Calugaru’s Latitude 91° literary universe.">
 <title>LATITUDE 91° — The Awakening of Worlds</title>
-<link rel="stylesheet" href="style.css">
+<link rel="preload" href="/assets/fonts/ad6a5c3f7d77.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20261224-atlas">
 <link rel="stylesheet" href="../../../ui/actions.css?v=62">
 <link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
 <body class="embedded">
@@ -16,39 +17,39 @@
  <section class="intro" aria-label="Literary universe">
   <h1>The Awakening of Worlds</h1>
   <p class="subtitle">50 volumes. One introduction. Forty-nine continents.</p>
-  <div class="progress"><div class="progress-track"><span id="progress-fill"></span></div><span id="progress-label"></span></div>
+  <div class="progress"><div class="progress-track"><span id="progress-fill" style="width:22%"></span></div><span id="progress-label">11 / 50 volumes published</span></div>
   <details id="full-collection" class="full-collection"><summary>Explore all 50 volumes</summary><p>Volume I opens the universe. Volumes II–L form the 49-continent atlas. Unpublished continents stay dark. Terra closes the collection in the author’s confirmed order, from Europa (XLIV) to Antarktikos (L).</p><ol aria-label="Complete 50-volume collection"></ol></details>
  </section>
  <section class="atlas" aria-label="The seven-world cosmic atlas">
-  <nav id="worlds" aria-label="Select a world" class="worlds"></nav>
+  <nav id="worlds" aria-label="Select a world" class="worlds"><button type="button" aria-pressed="false">TERRA</button><button type="button" aria-pressed="true" class="has-published">NODERRA</button><button type="button" aria-pressed="false" class="has-published">VAELORA</button><button type="button" aria-pressed="false">ORYNDRA</button><button type="button" aria-pressed="false">THALYRA</button><button type="button" aria-pressed="false">AETHERRA</button><button type="button" aria-pressed="false">ZERYTHRA</button></nav>
   <div class="atlas-viewport" id="atlas-viewport">
    <div id="atlas-art" class="atlas-art">
     <canvas id="atlas-light" width="1054" height="1492" hidden aria-hidden="true"></canvas>
     <canvas id="relief-cone" width="1054" height="1492" aria-hidden="true"></canvas>
     <canvas id="live-cone" width="1054" height="1492" role="img" aria-label="Interactive cone of seven individually rotating worlds. Drag a world horizontally to choose from its seven continents."></canvas>
     <canvas id="climate-cone" width="1054" height="1492" aria-hidden="true"></canvas>
-    <button id="atlas-book" class="atlas-book" type="button" aria-label="Open the selected published book"><img id="atlas-cover" alt=""></button>
+    <button id="atlas-book" class="atlas-book" type="button" aria-label="Open the selected published book"><img id="atlas-cover" alt="Nodia — original cover" decoding="async"></button>
    </div>
    <div class="atlas-tools"><button id="focus-btn" class="quiet-button" type="button" aria-pressed="false">Explore world</button><span id="atlas-hint">Drag the worlds to rotate</span></div>
    <button id="mode-btn" type="button" hidden aria-pressed="false">Original sketch</button>
   </div>
  </section>
  <section class="reader" aria-label="World explorer">
-  <div class="world-heading"><div><p class="eyebrow" id="world-number"></p><h2 id="world-title"></h2></div><span id="world-count"></span></div>
-  <p id="world-geography" class="world-geography"></p>
+  <div class="world-heading"><div><p class="eyebrow" id="world-number">VOLUMES II–VIII</p><h2 id="world-title">Noderra</h2></div><span id="world-count">7 of 7 published</span></div>
+  <p id="world-geography" class="world-geography">Seven distinct continents, cut off by violently storming oceans. From arid Zirat to icy Kryvan and the highlands of Herythan.</p>
   <div class="orbital">
    <canvas id="ring" width="640" height="292" aria-label="Selected world's rotating landscape. Drag to rotate or choose a continent."></canvas>
    <button id="prev" type="button" class="orbit-btn previous" aria-label="Previous continent">‹</button>
    <button id="next" type="button" class="orbit-btn next" aria-label="Next continent">›</button>
   </div>
-  <div id="pieces" class="pieces" aria-label="Seven continents"></div>
+  <div id="pieces" class="pieces" aria-label="Seven continents"><button type="button" class="piece published" aria-pressed="true" aria-label="Nodia, published">Nodia</button><button type="button" class="piece published" aria-pressed="false" aria-label="Vareth, published">Vareth</button><button type="button" class="piece published" aria-pressed="false" aria-label="Eradyn, published">Eradyn</button><button type="button" class="piece published" aria-pressed="false" aria-label="Zirat, published">Zirat</button><button type="button" class="piece published" aria-pressed="false" aria-label="Kryvan, published">Kryvan</button><button type="button" class="piece published" aria-pressed="false" aria-label="Thareon, published">Thareon</button><button type="button" class="piece published" aria-pressed="false" aria-label="Herythan, published">Herythan</button></div>
   <div class="book">
-   <button id="cover-frame" class="cover-frame" type="button" aria-label="Read selected book"><img id="cover" alt=""><div id="cover-placeholder" hidden></div></button>
+   <button id="cover-frame" class="cover-frame released" type="button" aria-label="Read Nodia"><img id="cover" src="/published/covers/nodia-256.webp" alt="Nodia — original cover" decoding="async"><div id="cover-placeholder" hidden></div></button>
    <div class="book-details">
-    <div id="volume-status" class="status"></div>
-    <h3 id="continent-title" aria-live="polite"></h3>
-    <p id="volume-label"></p>
-    <div class="book-actions"><button class="book-link" id="read-link" type="button">Read free preview</button><a class="book-link secondary" id="book-link" target="_blank" rel="noopener noreferrer">Amazon</a></div>
+    <div id="volume-status" class="status">PUBLISHED</div>
+    <h3 id="continent-title" aria-live="polite">Nodia</h3>
+    <p id="volume-label">Volume II</p>
+    <div class="book-actions"><button class="book-link" id="read-link" type="button">Read free preview</button><a class="book-link secondary" id="book-link" href="https://www.amazon.com/dp/B0HR2Z7FVL" target="_blank" rel="noopener noreferrer">Amazon</a></div>
     <p class="coming-note" id="coming-note"></p>
    </div>
   </div>
@@ -57,7 +58,7 @@
 </main>
 <footer><span>ALIN ALEX CALUGARU</span><span>“Books never die.”</span></footer>
 
-<script src="relief.js?v=48"></script><script src="app.js?v=20261222-editorial"></script>
-<script src="collection.js?v=20261222-editorial"></script></body>
+<script defer src="relief.js?v=20261224-atlas"></script><script defer src="app.js?v=20261224-atlas"></script>
+<script defer src="collection.js?v=20261222-editorial"></script></body>
 </html>
 

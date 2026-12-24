@@ -147,34 +147,78 @@ function glacierMesh(r,depth){
  }return {vertices,indices,material:2}
 }
 class ReliefAtlas{
- constructor(canvas,layouts,onReady){
-  this.canvas=canvas;this.layouts=layouts;this.onReady=onReady;this.parts=Array(7).fill(null);this.ready=false;
+ constructor(canvas,layouts,onReady,onFailure,active=()=>true,assets=null){
+  this.canvas=canvas;this.layouts=layouts;this.onReady=onReady;this.onFailure=onFailure;this.parts=Array(7).fill(null);this.ready=false;this.failed=false;this.worker=null;
+  this.active=active;
   try{
-   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)return;
+   const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL unavailable');
    this.gl=gl;this.program=gl.createProgram();gl.attachShader(this.program,compile(gl,gl.VERTEX_SHADER,VERT));gl.attachShader(this.program,compile(gl,gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(this.program);if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
    this.attr={};for(const k of ['aPos','aNormal','aUV'])this.attr[k]=gl.getAttribLocation(this.program,k);
    this.uniform={};for(const k of ['uCenter','uAngle','uTilt','uElevation','uTexture','uRadius','uMask','uSelected','uMaterial','uTerra','uWorld','uTime'])this.uniform[k]=gl.getUniformLocation(this.program,k);
    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);gl.disable(gl.CULL_FACE);
-   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.ready=false;this.onReady?.()});
-   for(let i=0;i<7;i++){
-    const tex=new Image(),cliff=new Image(),elevation=new Image();
-    let topLoaded=false,cliffLoaded=false,heightLoaded=false;
-    const finish=()=>{if(!topLoaded||!cliffLoaded||!heightLoaded)return;try{const q=layouts[i],data=imagePixels(elevation),depth=32+i*4.5;
-      const t=this.texture(tex),c=this.texture(cliff),meshTop=this.buffer(topMesh(data,q.rx,17+i*31),t),side=this.buffer(wallMesh(data,q.rx,depth,17+i*31),c);
-      const parts=[side,meshTop];if(i===0)parts.push(this.buffer(glacierMesh(q.rx,depth),c));
-      this.parts[i]=parts;this.ready=this.parts.every(Boolean);if(this.ready)this.onReady?.();
-    }catch(e){this.ready=false;console.warn('Relief mesh fallback',e)}};
-    tex.onload=()=>{topLoaded=true;finish()};cliff.onload=()=>{cliffLoaded=true;finish()};elevation.onload=()=>{heightLoaded=true;finish()};elevation.src='assets/elevation-'+i+'.png';
-    tex.src='assets/terrain-'+i+'.webp';cliff.src='assets/cliff-'+i+'.webp';
+   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();this.fail(Error('WebGL context lost'))});
+   if(typeof Worker==='function'){
+    try{this.worker=new Worker('relief-worker.js?v=20261224-atlas');}catch(e){this.worker=null;}
    }
-  }catch(e){console.warn('WebGL relief unavailable',e);this.ready=false}
+   const duringIdle=fn=>new Promise((resolve,reject)=>{
+    const work=()=>{if(this.failed){resolve();return}if(!this.active()){this.resumeWork=()=>schedule();return}try{resolve(fn())}catch(e){reject(e)}};
+    const schedule=()=>{if(typeof requestIdleCallback==='function')requestIdleCallback(work,{timeout:200});else setTimeout(work,16)};
+    schedule();
+   });
+   // GPU uploads and geometry jobs are serialized, not seven competing load callbacks.
+   const load=(url,existing)=>new Promise((resolve,reject)=>{
+    const im=existing||new Image(),done=()=>resolve(im),fail=()=>reject(Error('Missing atlas asset '+url));
+    if(im.naturalWidth){done();return}
+    if(im.getAttribute('src')&&im.complete){fail();return}
+    im.addEventListener('load',done,{once:true});im.addEventListener('error',fail,{once:true});
+    if(!im.getAttribute('src')){im.decoding='async';im.src=url}
+   });
+   const order=[1,2,0,3,4,5,6];
+   this.pendingGeometry=new Map();
+   if(this.worker){
+    this.worker.onmessage=({data})=>{
+     const job=this.pendingGeometry.get(data.i);if(!job)return;this.pendingGeometry.delete(data.i);
+     if(data.type==='mesh')job.resolve(data.parts);else job.reject(Error(data.message||'Geometry worker failed'));
+    };
+    this.worker.onerror=()=>{for(const job of this.pendingGeometry.values())job.reject(Error('Geometry worker unavailable'));this.pendingGeometry.clear();this.worker?.terminate();this.worker=null};
+   }
+   const build=async(i,elevation)=>{
+    const q=layouts[i],depth=32+i*4.5;
+    const pixels=imagePixels(elevation);
+    if(this.worker){
+     try{return await new Promise((resolve,reject)=>{this.pendingGeometry.set(i,{resolve,reject});this.worker.postMessage({type:'mesh',i,r:q.rx,depth,pixels},[pixels.buffer])})}
+     catch(e){if(this.failed)throw e;this.worker?.terminate();this.worker=null;}
+    }
+    // Older browsers retain the exact geometry, one world per idle slice.
+    return duringIdle(()=>{const data=imagePixels(elevation),parts=[wallMesh(data,q.rx,depth,17+i*31),topMesh(data,q.rx,17+i*31)];if(i===0)parts.push(glacierMesh(q.rx,depth));return parts;});
+   };
+   (async()=>{
+    for(const i of order){
+     if(this.failed)return;
+     // Start IO together but only decode/construct one world's mesh at a time.
+     const [tex,cliff,elevation]=await Promise.all([load('assets/terrain-'+i+'.webp',assets?.terrains[i]),load('assets/cliff-'+i+'.webp',assets?.cliffs[i]),load('assets/elevation-'+i+'.png')]);
+     if(this.failed)return;
+     const meshes=await build(i,elevation);if(this.failed)return;
+     await duringIdle(()=>{const t=this.texture(tex),c=this.texture(cliff);this.parts[i]=meshes.map(mesh=>this.buffer(mesh,mesh.material===0?t:c));});
+    }
+    if(this.failed)return;
+    this.worker?.terminate();this.worker=null;this.ready=this.parts.every(Boolean);this.onReady?.();
+   })().catch(e=>{if(!this.failed)this.fail(e)});
+  }catch(e){this.fail(e)}
+ }
+ resume(){const work=this.resumeWork;this.resumeWork=null;work?.()}
+ fail(error){
+  if(this.failed)return;this.failed=true;this.ready=false;this.resumeWork=null;
+  this.worker?.terminate();this.worker=null;
+  for(const job of this.pendingGeometry?.values()||[])job.reject(error);this.pendingGeometry?.clear();
+  console.warn('WebGL relief fallback',error.message);this.onFailure?.();this.onReady?.();
  }
  texture(im){
   const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);return t;
  }
- buffer(mesh,texture){const gl=this.gl,v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(mesh.vertices),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(mesh.indices),gl.STATIC_DRAW);return{v,i,count:mesh.indices.length,texture,material:mesh.material}}
+ buffer(mesh,texture){const gl=this.gl,v=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices instanceof Float32Array?mesh.vertices:new Float32Array(mesh.vertices),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices instanceof Uint16Array?mesh.indices:new Uint16Array(mesh.indices),gl.STATIC_DRAW);return{v,i,count:mesh.indices.length,texture,material:mesh.material}}
  draw(worlds,state,current,time=0){
   if(!this.ready||!this.gl)return false;
   const gl=this.gl,u=this.uniform,a=this.attr;
@@ -226,7 +270,7 @@ class ReliefAtlas{
    if(!this.faces[i])return false;const q=this.layouts[i],mask=w.items.reduce((m,b,j)=>m+(b.published?Math.pow(2,j):0),0),angleKey=Math.round(turn*(fast?45:85))/(fast?45:85),key=angleKey+':'+mask+':'+fast;
    let cached=this.cache[i];
    if(!cached||cached.key!==key){
-    const pad=64,ww=Math.ceil(q.rx*2+pad*2),hh=Math.ceil(q.ry*2+pad*2),c=cached?.canvas??document.createElement('canvas');c.width=ww;c.height=hh;const x=c.getContext('2d');
+    const pad=64,ww=Math.ceil(q.rx*2+pad*2),hh=Math.ceil(q.ry*2+pad*2),c=cached?.canvas??(typeof document==='undefined'?new OffscreenCanvas(ww,hh):document.createElement('canvas'));c.width=ww;c.height=hh;const x=c.getContext('2d');
     const originX=q.rx+pad,originY=q.ry+pad,cs=Math.cos(angleKey),sn=Math.sin(angleKey),tilt=q.ry/q.rx,ct=Math.sqrt(1-tilt*tilt),projected=[];
     for(const f of this.faces[i]){
      const pp=f.p.map(([a,h,z])=>{const xx=a*cs-z*sn,zz=a*sn+z*cs;return[originX+xx,originY+zz*tilt-h*ct,zz*ct+h*tilt]});
@@ -239,7 +283,7 @@ class ReliefAtlas{
     }
     projected.sort((a,b)=>a.depth-b.depth);
     x.lineJoin='round';
-    const tex=this.images[i],tw=tex.naturalWidth,th=tex.naturalHeight;
+    const tex=this.images[i],tw=tex.naturalWidth||tex.width,th=tex.naturalHeight||tex.height;
     function path(f){x.beginPath();x.moveTo(f.pp[0][0],f.pp[0][1]);x.lineTo(f.pp[1][0],f.pp[1][1]);x.lineTo(f.pp[2][0],f.pp[2][1]);x.closePath()}
     for(const f of projected){
      path(f);x.fillStyle=f.color;x.strokeStyle=f.color;x.lineWidth=.55;x.fill();x.stroke();
@@ -263,6 +307,9 @@ class ReliefAtlas{
    ctx.save();ctx.globalAlpha=.96;ctx.drawImage(cached.canvas,cached.left,cached.top);ctx.restore();return true;
   }
  }
- window.ReliefAtlas=ReliefAtlas;
- window.SoftwareReliefAtlas=SoftwareReliefAtlas;
+ // Geometry functions also run unchanged in the dedicated worker.
+ const scope=typeof window==='undefined'?self:window;
+ scope.ReliefAtlas=ReliefAtlas;
+ scope.SoftwareReliefAtlas=SoftwareReliefAtlas;
+ scope.ReliefGeometry={topMesh,wallMesh,glacierMesh,softwareFaces};
 })();
