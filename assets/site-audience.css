@@ -1,0 +1,10 @@
+#bnd-audience-choice{position:fixed;z-index:10000;left:max(.65rem,env(safe-area-inset-left));bottom:max(.65rem,env(safe-area-inset-bottom));width:min(23rem,calc(100vw - 1.3rem));box-sizing:border-box;padding:.7rem .8rem;border:1px solid #9a7a4e;border-radius:8px;color:#f8f3e8;background:#182635;box-shadow:0 6px 24px #0005;font:400 .9rem/1.35 Georgia,serif;text-align:left;}
+#bnd-audience-choice strong{font-size:.96rem;}#bnd-audience-choice p{margin:.35rem 0 .45rem;}
+#bnd-audience-choice .bnd-audience-buttons{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+#bnd-audience-choice button,.bnd-audience-settings button{min-height:44px;min-width:44px;border:1px solid #c5ae80;background:#f8f3e8;color:#182635;border-radius:4px;padding:.3rem .65rem;font:600 .9rem/1.15 Georgia,serif;cursor:pointer;}
+#bnd-audience-choice button{flex:1 1 4.5rem;}
+#bnd-audience-choice a{display:inline-flex;min-height:44px;align-items:center;color:#f8f3e8;text-decoration:underline;padding:.2rem;}
+#bnd-audience-choice a:focus-visible,#bnd-audience-choice button:focus-visible,.bnd-audience-settings button:focus-visible{outline:2px solid #dfb55c;outline-offset:3px;}
+.bnd-audience-settings{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.75rem 0;}
+html:has(#individual-reader[open]) #bnd-audience-choice{display:none!important;}
+@media(max-width:500px){#bnd-audience-choice{font-size:.82rem;padding:.5rem .65rem;}#bnd-audience-choice strong{font-size:.88rem;}}
