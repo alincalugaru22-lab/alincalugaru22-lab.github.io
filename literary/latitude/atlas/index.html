@@ -8,7 +8,7 @@
 <meta name="description" content="The seven worlds and forty-nine continents of Alin Alex Calugaru’s Latitude 91° literary universe.">
 <title>LATITUDE 91° — The Awakening of Worlds</title>
 <link rel="preload" href="/assets/fonts/ad6a5c3f7d77.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261224-atlas3">
+<link rel="stylesheet" href="style.css?v=20261224-atlas4">
 <link rel="stylesheet" href="../../../ui/actions.css?v=62">
 <link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
 <body class="embedded">
@@ -24,11 +24,12 @@
   <nav id="worlds" aria-label="Select a world" class="worlds"><button type="button" aria-pressed="false">TERRA</button><button type="button" aria-pressed="true" class="has-published">NODERRA</button><button type="button" aria-pressed="false" class="has-published">VAELORA</button><button type="button" aria-pressed="false">ORYNDRA</button><button type="button" aria-pressed="false">THALYRA</button><button type="button" aria-pressed="false">AETHERRA</button><button type="button" aria-pressed="false">ZERYTHRA</button></nav>
   <div class="atlas-viewport" id="atlas-viewport">
    <div id="atlas-art" class="atlas-art">
-    <canvas id="atlas-light" width="1054" height="1492" hidden aria-hidden="true"></canvas>
+    <canvas id="atlas-light" width="1" height="1" hidden aria-hidden="true"></canvas>
     <img id="atlas-poster" src="assets/initial-relief.webp" alt="" aria-hidden="true" width="720" height="1019" fetchpriority="high" decoding="async" hidden>
-    <canvas id="relief-cone" width="1054" height="1492" aria-hidden="true"></canvas>
-    <canvas id="live-cone" width="1054" height="1492" role="img" aria-label="Interactive cone of seven individually rotating worlds. Drag a world horizontally to choose from its seven continents."></canvas>
-    <canvas id="climate-cone" width="1054" height="1492" aria-hidden="true"></canvas>
+    <canvas id="relief-cone" width="1" height="1" aria-hidden="true"></canvas>
+    <canvas id="live-cone" width="1" height="1" role="img" aria-label="Interactive cone of seven individually rotating worlds. Drag a world horizontally to choose from its seven continents."></canvas>
+    <div id="initial-overlay" aria-hidden="true" hidden></div>
+    <canvas id="climate-cone" width="1" height="1" aria-hidden="true"></canvas>
     <button id="atlas-book" class="atlas-book" type="button" aria-label="Open the selected published book"><img id="atlas-cover" alt="Nodia — original cover" decoding="async"></button>
    </div>
    <div class="atlas-tools"><button id="focus-btn" class="quiet-button" type="button" aria-pressed="false">Explore world</button><span id="atlas-hint">Drag the worlds to rotate</span></div>
@@ -59,7 +60,7 @@
 </main>
 <footer><span>ALIN ALEX CALUGARU</span><span>“Books never die.”</span></footer>
 
-<script defer src="relief.js?v=20261224-atlas3"></script><script defer src="app.js?v=20261224-atlas3"></script>
+<script defer src="relief.js?v=20261224-atlas4"></script><script defer src="app.js?v=20261224-atlas4"></script>
 <script defer src="collection.js?v=20261222-editorial"></script></body>
 </html>
 
