@@ -17,6 +17,7 @@ jobs:
             published/covers
             assets/fonts
             ui
+            entrance/ornament.svg
             .github/quality
             favicon.svg
             site.webmanifest

@@ -159,3 +159,7 @@ footer{border-color:#8e9da52b;padding:13px 15px;justify-content:space-between;ma
 @media(max-width:600px){.full-collection ol{grid-template-columns:1fr}}
 
 #read-link[hidden],#book-link[hidden]{display:none!important}
+
+/* First paint is the true initial atlas relief, never a different illustration. */
+.atlas-art > #atlas-poster[hidden]{display:none}
+.atlas-art > #atlas-poster:not([hidden]){display:block;visibility:visible;filter:none;mask-image:none;object-fit:fill;pointer-events:none}

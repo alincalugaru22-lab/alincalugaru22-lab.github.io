@@ -1,5 +1,5 @@
 'use strict';
-importScripts('relief.js?v=20261224-atlas2');
+importScripts('relief.js?v=20261224-atlas3');
 const {topMesh,wallMesh,glacierMesh,softwareFaces,configureGL}=self.ReliefGeometry;
 let software=null,layouts=null,gpu=null;
 const pixelsOf=im=>{const c=new OffscreenCanvas(128,128),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,128,128);return ctx.getImageData(0,0,128,128).data};
@@ -9,16 +9,21 @@ self.onmessage=async({data:d})=>{
   if(d.type==='gpu-init'){
    const canvas=new OffscreenCanvas(d.width,d.height);
    gpu=Object.create(self.ReliefAtlas.prototype);gpu.canvas=canvas;gpu.layouts=d.layouts;gpu.parts=Array(7).fill(null);gpu.ready=false;
-   const gl=configureGL(gpu,canvas);
+   const context=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false,preserveDrawingBuffer:false});
+   if(!context)throw Error('WebGL unavailable');
+   const ext=context.getExtension('WEBGL_debug_renderer_info'),renderer=ext?context.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
+   // CPU-emulated WebGL competes with the UI for CPU. Prefer the original
+   // software projection worker on these devices, not a second GPU renderer.
+   if(/swiftshader|llvmpipe|software renderer/i.test(renderer)){self.postMessage({type:'gpu-software'});return}
+   const gl=configureGL(gpu,canvas,context);
    canvas.addEventListener?.('webglcontextlost',event=>{event.preventDefault();self.postMessage({type:'gpu-error',message:'WebGL context lost'})});
-   const ext=gl.getExtension('WEBGL_debug_renderer_info'),renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):'';
    for(const i of [1,2,0,3,4,5,6]){
     const [tex,cliff,ele]=await Promise.all([load('assets/terrain-'+i+'.webp'),load('assets/cliff-'+i+'.webp'),load('assets/elevation-'+i+'.png')]);
     const q=d.layouts[i],depth=32+i*4.5,data=pixelsOf(ele),t=gpu.texture(tex),c=gpu.texture(cliff);ele.close();tex.close();cliff.close();
     const parts=[wallMesh(data,q.rx,depth,17+i*31),topMesh(data,q.rx,17+i*31)];if(i===0)parts.push(glacierMesh(q.rx,depth));
     gpu.parts[i]=parts.map(mesh=>gpu.buffer(mesh,mesh.material===0?t:c));
    }
-   gpu.ready=true;self.postMessage({type:'gpu-ready',software:/swiftshader|llvmpipe|software renderer/i.test(renderer)});return;
+   gpu.ready=true;self.postMessage({type:'gpu-ready',software:false});return;
   }
   if(d.type==='gpu-draw'){
    if(!gpu?.ready)throw Error('GPU not ready');

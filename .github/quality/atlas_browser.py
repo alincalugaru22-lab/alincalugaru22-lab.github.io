@@ -23,7 +23,7 @@ with sync_playwright() as p:
   if mobile:page.context.new_cdp_session(page).send("Emulation.setCPUThrottlingRate",{"rate":4})
   page.goto(url,wait_until="domcontentloaded",timeout=90000)
   if mode!="fallback":
-   page.wait_for_selector('#atlas-viewport[data-render-mode="webgl"]',state="attached",timeout=60000)
+   page.wait_for_selector('#atlas-viewport[data-render-mode="webgl"],#atlas-viewport[data-render-mode="software-worker"]',state="attached",timeout=60000)
   else:
    page.wait_for_selector('#atlas-viewport[data-render-mode="software-worker"]',state="attached",timeout=60000)
   page.wait_for_timeout(3000)
@@ -51,6 +51,7 @@ with sync_playwright() as p:
   # Test pointer rotation on the small world ring.
   page.locator('#ring').scroll_into_view_if_needed();r=page.locator('#ring').bounding_box();page.mouse.move(r['x']+r['width']*.45,r['y']+r['height']*.5);page.mouse.down();page.mouse.move(r['x']+r['width']*.7,r['y']+r['height']*.5,steps=6);page.mouse.up()
   assert page.locator('#continent-title').inner_text()!='Zirat'
+  if metric['mode']=='software-worker': page.wait_for_selector('#atlas-viewport[data-software-details]',state='attached',timeout=60000)
   print(json.dumps({"mode":mode,"metrics":metric,"errors":errors,"tests":"PASS"},ensure_ascii=False),flush=True)
   assert not errors,errors
   browser.close()
