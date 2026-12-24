@@ -1,0 +1,226 @@
+name: Isolated cinematic transition measurement
+on:
+  push:
+    branches: [editorial-media-qa-20261224]
+    paths: ['.github/workflows/editorial-media-qa.yml']
+permissions:
+  contents: read
+jobs:
+  visual-timing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /editorial_qa/
+            /index.html
+            /favicon*
+            /icon-*.png
+            /apple-touch-icon.png
+            /site.webmanifest
+            /assets/**/*.js
+            /assets/**/*.css
+            /assets/**/*.json
+            /assets/**/*.woff
+            /assets/**/*.woff2
+            /assets/**/*.ttf
+            /assets/**/*.webp
+            /assets/**/*.png
+            /assets/**/*.jpg
+            /assets/**/*.jpeg
+            /assets/**/*.svg
+            /entrance/**/*.webp
+            /entrance/**/*.png
+            /entrance/**/*.jpg
+            /entrance/**/*.svg
+            /entrance/**/*.woff
+            /entrance/**/*.woff2
+            /garden/**/*.webp
+            /garden/**/*.png
+            /garden/**/*.jpg
+            /garden/**/*.svg
+            /garden/**/*.woff
+            /garden/**/*.woff2
+            /responsive/**/*.webp
+            /responsive/**/*.png
+            /responsive/**/*.jpg
+            /responsive/**/*.svg
+            /library-preview/**/*.js
+            /library-preview/**/*.css
+            /library-preview/**/*.webp
+            /library-preview/**/*.png
+            /library-preview/**/*.jpg
+            /library-preview/**/*.svg
+            /literary/*.webp
+            /literary/*.png
+            /literary/*.jpg
+            /literary/*.svg
+            /ui/**/*.js
+            /ui/**/*.css
+            /ui/**/*.svg
+            /locales/**/*.json
+            /locales/**/*.js
+            /contact/**/*.js
+            /contact/**/*.css
+            /contact/**/*.webp
+            /contact/**/*.png
+            /contact/**/*.jpg
+            /contact/**/*.svg
+            /published/*.js
+            /published/*.css
+            /published/*.json
+            /published/*.webp
+            /published/*.png
+            /published/*.jpg
+            /published/*.svg
+            /published/covers/**/*.webp
+            /published/covers/**/*.png
+            /published/covers/**/*.jpg
+            /published/covers/**/*.jpeg
+            /published/trailers/*.js
+            /published/trailers/*.css
+            /published/trailers/*.jpg
+            /published/trailers/*.webp
+            /published/trailers/*.png
+            /published/chapters/*.json
+            /published/samples/**/*.webp
+            /published/samples/**/*.png
+            /published/samples/**/*.jpg
+            /published/art/**/*.webp
+            /published/art/**/*.png
+            /published/art/**/*.jpg
+            /books/the-spark-code/index.html
+            /books/index.html
+            !**/*.mp4
+            !**/*.webm
+            !**/*.mov
+            !**/*.m4v
+            !**/*.m3u8
+            !**/*.mpd
+            !**/*.mp3
+            !**/*.wav
+            !**/*.ogg
+            !**/*.oga
+            !**/*.ogv
+            !**/*.m4a
+            !**/*.aac
+            !**/*.flac
+            !**/*.opus
+            !**/*.aiff
+            !**/*.aif
+            !**/*.mid
+            !**/*.midi
+            !**/*.wma
+            !**/*.wmv
+            !**/*.mkv
+            !**/*.ts
+            !**/*.m4s
+            !**/*.mka
+            !**/*.weba
+            !**/*.mpeg
+            !**/*.mpg
+            !**/*.avi
+            !**/*.3gp
+            !**/*.3g2
+            !**/*.caf
+            !**/*.au
+            /entrance/door-ambient-planar-v43.mp4
+            /entrance/door-opening-stable.mp4
+            /entrance/door-v6-lettered.mp4
+            /entrance/door-desktop-v6.mp4
+            /garden/arrival-3s-desktop.mp4
+            /garden/arrival-3s-mobile.mp4
+            /garden/v6-nature-desktop.mp4
+            /garden/v6-nature-mobile.mp4
+      - run: |
+          python -m pip install playwright==1.62.0 pillow av
+          python -m playwright install --with-deps chromium
+      - run: |
+          python - <<'PY'
+          import time, json, os, threading, functools, http.server
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from playwright.sync_api import sync_playwright
+          from PIL import Image,ImageDraw
+          import av
+          root=Path.cwd()
+          out=Path(os.environ['RUNNER_TEMP'])/'editorial-media'
+          out.mkdir(parents=True,exist_ok=True)
+          allow={'/entrance/door-ambient-planar-v43.mp4','/entrance/door-v6-lettered.mp4','/entrance/door-desktop-v6.mp4','/entrance/door-opening-stable.mp4','/garden/arrival-3s-desktop.mp4','/garden/arrival-3s-mobile.mp4','/garden/v6-nature-desktop.mp4','/garden/v6-nature-mobile.mp4'}
+          # Inspect only the video stream of the existing authorized footage.
+          rows=[]
+          for file in sorted(Path('entrance').glob('*.mp4')):
+           with av.open(str(file)) as c:
+            v=c.streams.video[0];duration=float(v.duration*v.time_base)
+            for t in (0,1.5,4,7):
+             if t>=duration: continue
+             c.seek(int(t/v.time_base),stream=v,backward=True)
+             img=next((x.to_image() for x in c.decode(v) if float(x.pts*v.time_base)>=t-.05),None)
+             if img is not None:
+              img.thumbnail((440,320));rows.append((file.name+' | '+str(t)+'s',img.copy()))
+          sheet=Image.new('RGB',(440*4,350*((len(rows)+3)//4)),'#141414');d=ImageDraw.Draw(sheet)
+          for i,(label,img) in enumerate(rows):
+           x=i%4*440;y=i//4*350;sheet.paste(img,(x+(440-img.width)//2,y));d.text((x+4,y+323),label,fill='white')
+          sheet.save(out/'opening-frames.jpg')
+          class Handler(http.server.SimpleHTTPRequestHandler):
+           def log_message(self,*a): pass
+           def send_head(self):
+            p=urlsplit(self.path).path
+            suffix=Path(p).suffix.lower()
+            if suffix in ('.mp4','.webm','.mov','.wav','.mp3','.m4a','.ogg','.aac','.flac') and p not in allow:
+             self.send_error(403);return None
+            return super().send_head()
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          origin='http://127.0.0.1:'+str(server.server_port)
+          report=[]
+          with sync_playwright() as p:
+           browser=p.chromium.launch(headless=True,args=['--mute-audio','--disable-background-networking','--autoplay-policy=no-user-gesture-required'])
+           for name,w,h in [('desktop',1440,900),('mobile',390,844)]:
+            ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,locale='en-US',reduced_motion='no-preference',service_workers='block',is_mobile=name=='mobile',has_touch=name=='mobile')
+            def route(r):
+             u=urlsplit(r.request.url)
+             if u.netloc!=urlsplit(origin).netloc or (r.request.resource_type=='media' and u.path not in allow):r.abort()
+             elif Path(u.path).suffix.lower() in ('.mp3','.wav','.m4a','.aac','.ogg','.flac'):r.abort()
+             else:r.continue_()
+            ctx.route('**/*',route)
+            ctx.add_init_script("""(() => {
+              const play=HTMLMediaElement.prototype.play;
+              HTMLMediaElement.prototype.play=function(){ if(this.tagName==='AUDIO')return Promise.reject(new Error('Audio blocked'));this.muted=true;return play.call(this);};
+              if(globalThis.AudioScheduledSourceNode)AudioScheduledSourceNode.prototype.start=function(){};
+              window.events=[];const log=(n,x={})=>window.events.push({n,t:performance.now(),...x});
+              document.addEventListener('DOMContentLoaded',()=>{for(const id of ['film','opening-film','world-film']){const el=document.getElementById(id);for(const n of ['playing','ended','error','waiting'])el.addEventListener(n,()=>log(id+':'+n,{time:el.currentTime,width:el.videoWidth,height:el.videoHeight}));}
+              new MutationObserver(()=>{log('phase:'+document.getElementById('book').dataset.phase)}).observe(document.getElementById('book'),{attributes:true,attributeFilter:['data-phase']});
+              document.getElementById('portal').addEventListener('click',()=>log('portal:click'),{capture:true});
+              });
+            })()""")
+            page=ctx.new_page()
+            page.goto(origin+'/',wait_until='domcontentloaded')
+            try:
+             page.wait_for_function("() => document.getElementById('film').currentTime > .4",timeout=12000)
+             page.screenshot(path=str(out/(name+'-intro.png')))
+             page.locator('#portal').click()
+             page.wait_for_function("() => document.getElementById('book').dataset.phase==='world'",timeout=25000)
+             page.wait_for_function("() => document.getElementById('book').hasAttribute('data-petals-visible')",timeout=14000)
+             page.screenshot(path=str(out/(name+'-garden.png')))
+            except Exception as e:
+             report.append({'profile':name,'error':str(type(e).__name__)})
+            events=page.evaluate('window.events')
+            report.append({'profile':name,'events':events,'ambient':page.locator('#film').evaluate('(el)=>({w:el.videoWidth,h:el.videoHeight,src:el.currentSrc})'),'opening':page.locator('#opening-film').evaluate('(el)=>({w:el.videoWidth,h:el.videoHeight,src:el.currentSrc,duration:el.duration})'),'phase':page.locator('#book').get_attribute('data-phase')})
+            ctx.close()
+           browser.close()
+          server.shutdown()
+          (out/'timing.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editorial-media-evidence
+          path: ${{ runner.temp }}/editorial-media/
+          retention-days: 7
