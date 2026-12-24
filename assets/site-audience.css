@@ -8,3 +8,5 @@
 .bnd-audience-settings{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.75rem 0;}
 html:has(#individual-reader[open]) #bnd-audience-choice{display:none!important;}
 @media(max-width:500px){#bnd-audience-choice{font-size:.82rem;padding:.5rem .65rem;}#bnd-audience-choice strong{font-size:.88rem;}}
+/* Keep the existing cinematic entrance and scene buttons free on narrow screens. */
+@media(max-width:700px){body:has(#book) #bnd-audience-choice{bottom:calc(max(.65rem,env(safe-area-inset-bottom)) + 70px);}}
