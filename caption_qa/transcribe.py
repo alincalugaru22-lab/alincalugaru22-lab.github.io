@@ -7,6 +7,7 @@ import argparse, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 from difflib import SequenceMatcher
 from faster_whisper import WhisperModel
+import av
 
 ROOT=Path('published/trailers')
 KNOWN={'h2l1-happiness-formula','nodia','vareth','eradyn','latitude-91-inside-or-outside'}
@@ -36,8 +37,11 @@ def main():
  records=[]
  for p in paths:
   sha=git_blob(p);assert sha==expected[p.name],f'Media changed: {p.name}'
-  probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_type,codec_name,duration','-of','json',str(p)],text=True))
-  duration=float(probe['format']['duration']);has_audio=any(s['codec_type']=='audio' for s in probe.get('streams',[]));slug=p.stem
+  with av.open(str(p),mode='r') as media:
+   has_audio=bool(media.streams.audio)
+   duration=media.duration / av.time_base if media.duration is not None else max((float(st.duration * st.time_base) for st in media.streams if st.duration is not None),default=0.0)
+  assert duration>0, f'Invalid media duration: {p.name}'
+  slug=p.stem
   record={'slug':slug,'git_blob':sha,'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'duration':duration,'audio_stream':has_audio,'expected_narrated':slug in KNOWN}
   if has_audio:
    first=transcribe(model,p,'en' if slug in KNOWN else None)
