@@ -54,6 +54,6 @@
  .studio-name{left:610px;top:197px;width:19px;height:181px}
  .studio-author{left:609px;top:404px;width:19px;height:55px;font-size:11px}
  /* A clean gold inscription on the door, rather than a floating opaque button. */
- .studio-target.studio-door .studio-target-label{bottom:-5px;padding:4px 8px;background:#3d2415b8;border:1px solid #d3b4778f;box-shadow:0 2px 6px #1f120d66;color:#fff4d8;font-size:15px;font-weight:500;letter-spacing:.05em}
+ .studio-target.studio-door .studio-target-label{left:52%;top:24px;bottom:auto;transform:translate(-50%,0) rotate(-2deg);padding:3px 7px;background:#542b20b3;border:1px solid #d3b4778f;box-shadow:0 1px 3px #1f120d66;color:#fff4d8;font-size:12px;font-weight:500;letter-spacing:.025em;line-height:1.15}
  #studio-site-nav a{background:#30241d80;border-color:#c3a36a66;color:#fff6e2;font-weight:500;box-shadow:none}
 }
