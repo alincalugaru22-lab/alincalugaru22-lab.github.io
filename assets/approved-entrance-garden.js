@@ -154,7 +154,6 @@ function home(){
   if(phase==='loading'||phase==='opening')preloadPosters();
   if(active&&!activeGarden){
     activeGarden=true;
-    orientationPoster=new Image();orientationPoster.src='/garden/petals-'+(mode==='mobile'?'desktop':'mobile')+'.webp';orientationPoster.decode?.().catch(()=>{});
     if(settled)finishGarden();
     else if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData){
       finishGarden();
@@ -169,7 +168,7 @@ const opening=document.getElementById('opening-film');
 for(const event of ['playing','pause','seeked','timeupdate','ended','loadeddata'])opening.addEventListener(event,syncOpeningFrame);
 document.addEventListener('visibilitychange',syncOpeningFrame);
 window.addEventListener('pagehide',stopOpeningFrame);
-selectMedia();const warmArrival=()=>{const image=new Image();image.src=arrivalPoster();image.decode?.().catch(()=>{});};if('requestIdleCallback' in window)requestIdleCallback(warmArrival,{timeout:500});else setTimeout(warmArrival,150);new MutationObserver(home).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
+selectMedia();new MutationObserver(home).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
 new ResizeObserver(layout).observe(stage);window.addEventListener('hashchange',home);
 mobile.addEventListener('change',()=>{
   // Rotating the device never restarts the entrance: switch to the matching final artwork.

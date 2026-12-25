@@ -21,7 +21,7 @@
 .author-profile .reading section{margin:0 0 48px}
 .author-profile .reading h2{font:700 clamp(28px,3.8vw,38px)/1.15 Editorial,Georgia,serif;letter-spacing:-.02em;color:#142734;margin:0 0 24px}
 .author-profile .reading p{margin:0 0 22px}
-.author-profile .reading section .kicker{margin-bottom:13px;color:#846b3d}
+.author-profile .reading section .kicker{margin-bottom:13px;color:#785f33}
 .author-profile .quiet-quote{font:italic 400 28px/1.5 Georgia,serif;border:0;border-left:1px solid #b79c67;margin:40px 0;padding:5px 0 5px 28px;color:#40524f}
 .author-profile .closing{background:#0f1b2a;color:#f6f1e7;padding:58px 25px 48px;text-align:center}
 .author-profile .closing .kicker{color:#c8b07c}
@@ -60,3 +60,6 @@
 .author-profile .hero-inner{width:100%;min-width:0}
 .author-profile .portrait{max-width:none}
 .author-profile .profile-name{color:inherit}
+
+/* Keep the shared editorial blockquote background off the dark motto. */
+.author-profile .closing blockquote{background:transparent;color:#f6f1e7;border:0}
