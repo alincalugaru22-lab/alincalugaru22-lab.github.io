@@ -5,6 +5,7 @@ CI runs the default read-only check. Book pages, reader content and assets are
 never created from guesses; missing publication artifacts are reported.
 """
 import argparse
+from datetime import date, datetime
 import json
 import re
 from pathlib import Path
@@ -117,6 +118,58 @@ for path in ["sitemap.xml", "sitemap-images.xml", "sitemap-videos.xml"]:
     require(len(entries) == len(set(entries)), f"{path}: duplicate URLs")
     if path != "sitemap-videos.xml":
         require(expected <= set(entries), f"{path}: missing book URLs")
+# Google VideoObject requires a full ISO 8601 date-time with a timezone.
+# The video sitemap permits a calendar date, which must agree with the
+# calendar date in the structured data. Never invent publication days.
+video_date_pattern = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})")
+def video_datetime(value):
+    if not isinstance(value, str) or not video_date_pattern.fullmatch(value):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed if parsed.utcoffset() is not None else None
+    except ValueError:
+        return None
+
+video_root = ET.fromstring(read("sitemap-videos.xml"))
+video_urls = set()
+video_count = 0
+for entry in video_root.findall("{*}url"):
+    url = entry.findtext("{*}loc", "")
+    if not url.startswith(BASE + "/") or not url.endswith("/"):
+        require(False, f"Invalid video sitemap page URL: {url}")
+        continue
+    page = url[len(BASE) + 1:] + "index.html"
+    video_urls.add(url)
+    require((ROOT / page).is_file(), f"Missing video page: {page}")
+    if not (ROOT / page).is_file():
+        continue
+    objects = [node for node in schema(page) if node.get("@type") == "VideoObject"]
+    require(len(objects) == 1, f"{page}: expected exactly one VideoObject")
+    if len(objects) != 1:
+        continue
+    video_count += 1
+    uploaded = video_datetime(objects[0].get("uploadDate"))
+    require(uploaded is not None, f"{page}: invalid VideoObject uploadDate or missing timezone")
+    videos = entry.findall("{*}video")
+    require(len(videos) == 1, f"{page}: expected exactly one sitemap video")
+    if len(videos) != 1:
+        continue
+    published_on = videos[0].findtext("{*}publication_date", "")
+    try:
+        sitemap_date = date.fromisoformat(published_on) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", published_on) else None
+        if sitemap_date is None:
+            sitemap_datetime = video_datetime(published_on)
+            sitemap_date = sitemap_datetime.date() if sitemap_datetime else None
+    except ValueError:
+        sitemap_date = None
+    require(sitemap_date is not None, f"{page}: invalid sitemap publication_date")
+    require(uploaded is not None and sitemap_date == uploaded.date(), f"{page}: VideoObject and sitemap publication dates disagree")
+for page in ROOT.glob("books/*/trailer/index.html"):
+    relative = page.relative_to(ROOT).as_posix()
+    if any(node.get("@type") == "VideoObject" for node in schema(relative)):
+        require(f"{BASE}/{relative.removesuffix('index.html')}" in video_urls, f"{relative}: missing video sitemap entry")
+print(f"VideoObject uploadDate checks: {video_count} video pages.")
 print(f"Catalogue: {total}; Latitude 91°: {series_live}/{series_total} published, {future} forthcoming.")
 if errors:
     for error in errors:
