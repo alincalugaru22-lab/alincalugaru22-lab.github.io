@@ -35,7 +35,7 @@
 #bnd-mood-dialog[data-theme="children"]{--mood-paper:#f0f2d9;--mood-ink:#344526;--mood-muted:#53683c;--mood-accent:#575f2c;--mood-line:#c9d2a7;--mood-card:#fbf9e8}
 #bnd-mood-dialog .bnd-mood-experience{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);height:100%;background:var(--mood-paper);color:var(--mood-ink)}
 #bnd-mood-dialog .bnd-mood-scene{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:0;isolation:isolate;overflow:hidden;color:#fff8e6;background:#302d24}
-#bnd-mood-dialog .bnd-mood-scene-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;z-index:-2}
+#bnd-mood-dialog :is(.bnd-mood-scene-art,.bnd-calm-backdrop){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;z-index:-2}
 #bnd-mood-dialog .bnd-mood-scene::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0c1010b0 0%,#13160f20 25%,#10181112 45%,#14130c80 70%,#100e0bea 100%)}
 #bnd-mood-dialog .bnd-mood-scene-nav{display:flex;justify-content:space-between;align-items:center;padding:clamp(12px,2vw,24px);gap:10px}
 #bnd-mood-dialog .bnd-mood-back,#bnd-mood-dialog .bnd-mood-scene .bnd-mood-close{height:44px;padding:0 13px;color:#fff5df;border:1px solid #f1e3be80;background:#151811b5;border-radius:4px;text-shadow:0 1px 3px #000;cursor:pointer;font:400 16px/1 Georgia,serif}
@@ -74,11 +74,15 @@
  #bnd-mood-dialog .bnd-mood-book img{width:min(100%,142px)}
  #bnd-mood-dialog .bnd-mood-book strong{font-size:15px}
 }
+@media(max-width:680px) and (max-height:520px){
+ #bnd-mood-dialog .bnd-mood-scene-copy{padding-block:4px 8px}
+ #bnd-mood-dialog .bnd-mood-scene-copy p{max-width:48ch}
+}
 @media(max-width:340px){#book>.bnd-mood-inscription{font-size:clamp(11px,calc(var(--opening-width,100%) * .01175),16px)}#bnd-mood-dialog .bnd-mood-chooser{padding:12px 10px}#bnd-mood-dialog .bnd-mood-choice-copy small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#bnd-mood-dialog::backdrop{backdrop-filter:none}#bnd-mood-dialog *{transition:none!important}}
-#bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-art{object-position:72% 45%}
-#bnd-mood-dialog[data-theme="adventure"] .bnd-mood-scene-art{object-position:50% 40%}
-#bnd-mood-dialog[data-theme="laughter"] .bnd-mood-scene-art{object-position:center 42%}
+#bnd-mood-dialog[data-theme="calm"] :is(.bnd-mood-scene-art,.bnd-calm-backdrop){object-position:72% 45%}
+#bnd-mood-dialog[data-theme="adventure"] :is(.bnd-mood-scene-art,.bnd-calm-backdrop){object-position:50% 40%}
+#bnd-mood-dialog[data-theme="laughter"] :is(.bnd-mood-scene-art,.bnd-calm-backdrop){object-position:center 42%}
 /* A compact landscape viewport must show all choices without a clipped last row. */
 @media(min-width:681px) and (max-height:560px){
  #bnd-mood-dialog .bnd-mood-chooser{padding:14px 18px;gap:12px}
@@ -98,15 +102,23 @@
 
 /* CALM desktop only: a living editorial garden, with original cover art on dimensional book objects. */
 #bnd-mood-dialog .bnd-mood-book-face{display:contents}
-#bnd-mood-dialog .bnd-calm-backdrop,#bnd-mood-dialog .bnd-calm-motion{display:none}
+/* Share the approved clips across layouts. The poster stays visible until a
+   decoded frame is ready. The compact layout keeps the original scene crop. */
+#bnd-mood-dialog .bnd-calm-backdrop video{opacity:0}
+#bnd-mood-dialog .bnd-calm-backdrop[data-playing="intro"] video[data-calm-clip="intro"],
+#bnd-mood-dialog .bnd-calm-backdrop[data-playing="ambient"] video[data-calm-clip="ambient"]{opacity:1}
+@media not all and (min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog .bnd-calm-backdrop{position:absolute;inset:0;pointer-events:none;z-index:-2}
+ #bnd-mood-dialog .bnd-calm-backdrop img{display:none}
+ #bnd-mood-dialog .bnd-calm-backdrop video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:inherit}
+ #bnd-mood-dialog .bnd-mood-scene-nav{gap:6px}
+ #bnd-mood-dialog .bnd-calm-motion{min-height:44px;padding:0 10px;border:1px solid #f1e3be80;border-radius:4px;color:#fff5df;background:#151811cf;cursor:pointer;font:400 14px/1.1 Georgia,serif}
+}
 @media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
  #bnd-mood-dialog[data-live-calm="true"]{width:100vw;height:100dvh;border:0;border-radius:0;background:#17231b;color:#fff4df;--mood-ink:#fff5e3;--mood-muted:#e7dec9;--mood-accent:#f5dbad;--mood-line:#eddbc44d}
  #bnd-mood-dialog[data-live-calm="true"] .bnd-mood-experience{position:relative;display:grid;grid-template-columns:minmax(0,63%) 1fr;grid-template-rows:auto minmax(0,1fr);height:100%;isolation:isolate;background:transparent;overflow:auto;align-content:start}
  #bnd-mood-dialog[data-live-calm="true"] .bnd-calm-backdrop{display:block;position:fixed;inset:0;pointer-events:none;z-index:-3;background:#18241d}
  #bnd-mood-dialog[data-live-calm="true"] .bnd-calm-backdrop :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% center}
- #bnd-mood-dialog[data-live-calm="true"] .bnd-calm-backdrop video{opacity:0}
- #bnd-mood-dialog[data-live-calm="true"] .bnd-calm-backdrop[data-playing="intro"] video[data-calm-clip="intro"],
- #bnd-mood-dialog[data-live-calm="true"] .bnd-calm-backdrop[data-playing="ambient"] video[data-calm-clip="ambient"]{opacity:1}
  #bnd-mood-dialog[data-live-calm="true"] .bnd-calm-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,13,.83),rgba(8,18,13,.67) 38%,rgba(8,18,13,.26) 62%,transparent 84%),linear-gradient(0deg,#0b1711a0,transparent 36%)}
  #bnd-mood-dialog[data-live-calm="true"] .bnd-mood-scene{grid-column:1/-1;background:transparent;overflow:visible;isolation:auto}
  #bnd-mood-dialog[data-live-calm="true"] .bnd-mood-scene-art,#bnd-mood-dialog[data-live-calm="true"] .bnd-mood-scene::after{display:none}
@@ -258,14 +270,19 @@
 }
 @media(max-width:900px),(max-aspect-ratio:6/5){
  #bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser{padding:14px 14px 20px;gap:14px}
- #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading{grid-template-columns:1fr auto}
- #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading h2{grid-column:1;text-align:left;font-size:clamp(24px,5.3vw,37px)}
- #bnd-mood-dialog[data-screen="choose"] .bnd-mood-close{grid-column:2}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading h2{grid-column:1;text-align:left;text-wrap:balance;font-size:clamp(24px,5.3vw,37px)}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-portal-motion{grid-column:2}
  #bnd-mood-dialog[data-screen="choose"] .bnd-mood-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(137px,1fr));gap:12px}
  #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice{border-radius:34px 34px 4px 4px;min-height:137px}
  #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy{padding:12px 11px;gap:3px}
  #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy strong{font-size:clamp(20px,5vw,28px)}
  #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy small{font-size:12px}
+}
+@media(max-width:540px){
+ #bnd-mood-dialog[data-screen="choose"] .bnd-portal-motion{position:relative;width:44px;height:44px;padding:0;font-size:0}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-portal-motion::before{content:"";position:absolute;inset:0;margin:auto;width:13px;height:16px;border-inline:4px solid currentColor}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-portal-motion[data-paused]::before{width:0;height:0;border:8px solid transparent;border-left:13px solid currentColor;border-right:0}
 }
 @media(min-width:1000px) and (max-height:650px) and (min-aspect-ratio:6/5){
  #bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser{padding:12px 5vw 16px;gap:12px}
@@ -329,7 +346,7 @@
 }
 
 
-#bnd-mood-dialog[data-theme="romance"] .bnd-mood-scene-art{object-position:82% center}
+#bnd-mood-dialog[data-theme="romance"] :is(.bnd-mood-scene-art,.bnd-calm-backdrop){object-position:82% center}
 #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="romance"] :is(img,video){object-position:90% center}
 @media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
  #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-shelf{display:flex;flex-direction:column;align-self:stretch;padding-bottom:70px}
@@ -377,7 +394,7 @@
 }
 
 
-#bnd-mood-dialog[data-theme="laughter"] .bnd-mood-scene-art{object-position:82% center}
+#bnd-mood-dialog[data-theme="laughter"] :is(.bnd-mood-scene-art,.bnd-calm-backdrop){object-position:82% center}
 #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="laughter"] :is(img,video){object-position:96% center}
 @media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
  #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-shelf{display:flex;flex-direction:column;align-self:stretch;padding-bottom:70px}
@@ -425,7 +442,7 @@
 }
 
 
-#bnd-mood-dialog[data-theme="children"] .bnd-mood-scene-art{object-position:12% center}
+#bnd-mood-dialog[data-theme="children"] :is(.bnd-mood-scene-art,.bnd-calm-backdrop){object-position:12% center}
 #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="children"] :is(img,video){object-position:12% center}
 @media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
  #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-experience{grid-template-columns:minmax(0,48%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}

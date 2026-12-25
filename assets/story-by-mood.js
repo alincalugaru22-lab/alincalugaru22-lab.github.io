@@ -15,7 +15,11 @@ let catalog=[["the-spark-code","The Spark Code","English · Romance, speculative
 let active=null,loaded=false,refreshPromise=null,lastChoice=null,quotePromise=null,quoteList=[],quoteIndex=0,quoteTicket=0;
 const recommendation=document.getElementById('bnd-mood-recommendation');
 const calmBackdrop=dialog.querySelector('.bnd-calm-backdrop'),calmIntro=calmBackdrop.querySelector('[data-calm-clip="intro"]'),calmAmbient=calmBackdrop.querySelector('[data-calm-clip="ambient"]'),calmPoster=calmBackdrop.querySelector('img'),calmMotion=dialog.querySelector('.bnd-calm-motion');
-const calmDesktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)'),calmReduced=matchMedia('(prefers-reduced-motion:reduce)');
+// Use the same players for the compact header and the full desktop scene.
+// Mount once, before setting sources, so rotation never reparents a playing video.
+art.after(calmBackdrop);
+dialog.querySelector('.bnd-mood-back').after(calmMotion);
+const calmReduced=matchMedia('(prefers-reduced-motion:reduce)');
 let calmTicket=0,calmUserPaused=false,calmSession=false,calmPhase='intro',liveMood=null;
 const cinematicSources={
  calm:{intro:null,ambient:'/assets/mood/calm-waterfall-v5.mp4',poster:'/assets/mood/calm-waterfall-v5-poster.webp',label:'garden'},
@@ -28,27 +32,44 @@ const cinematicSources={
 const calmClips=[calmIntro,calmAmbient];
 const activeCalmVideo=()=>calmPhase==='intro'?calmIntro:calmAmbient;
 const calmBlocked=()=>document.hidden||calmReduced.matches||!!navigator.connection?.saveData;
+const entrance=document.getElementById('book'),entranceFilm=document.getElementById('film');
+let resumeEntrance=false;
+function holdEntrance(){
+ if(!dialog.open||!entranceFilm||entranceFilm.paused||entrance?.dataset.phase!=='intro')return;
+ resumeEntrance=true;entranceFilm.pause();
+}
+function restoreEntrance(){
+ const resume=resumeEntrance;resumeEntrance=false;
+ if(!resume||dialog.open||calmBlocked()||entrance.dataset.phase!=='intro'||entrance.hasAttribute('data-background-paused'))return;
+ if(matchMedia('(max-aspect-ratio:4/5)').matches)entranceFilm.play().catch(()=>{});
+}
+entranceFilm?.addEventListener('play',holdEntrance);
 function pauseCalmClips(){calmClips.forEach(v=>v.pause());}
 function releaseCalm(){
  ++calmTicket;pauseCalmClips();calmClips.forEach(v=>{v.removeAttribute('src');v.preload='none';v.load()});
  calmBackdrop.hidden=true;calmMotion.hidden=true;delete dialog.dataset.liveCalm;delete calmBackdrop.dataset.playing;calmSession=false;calmUserPaused=false;calmPhase='intro';liveMood=null;
 }
 function motionLabel(){
+ if(!calmSession)return;
  const label=(activeCalmVideo().paused?'Play ':'Pause ')+(cinematicSources[liveMood]?.label||'scene');
  calmMotion.textContent=label;calmMotion.setAttribute('aria-label',label+' animation');
 }
 function prepareCalm(){
- if(!calmIntro.getAttribute('src')&&calmPhase==='intro'){calmIntro.preload='auto';calmIntro.src=cinematicSources[liveMood].intro;}
+ if(!calmIntro.getAttribute('src')&&calmPhase==='intro'){
+  // Prime the continuous decoder path. WebKit can stall on the first frames
+  // of these short muted MP4s. Restore one-shot playback as soon as time advances.
+  calmIntro.loop=true;calmIntro.preload='auto';calmIntro.src=cinematicSources[liveMood].intro;
+ }
  if(!calmAmbient.getAttribute('src')){calmAmbient.preload='auto';calmAmbient.loop=true;calmAmbient.src=cinematicSources[liveMood].ambient;}
 }
 function startCalm(){
  if(!calmSession||calmBlocked()||calmUserPaused)return;
  if(calmPhase==='intro'&&calmIntro.ended)calmPhase='ambient';
  prepareCalm();const video=activeCalmVideo(),ticket=++calmTicket;
- video.play().then(()=>{if(!calmSession||calmBlocked()||calmUserPaused||video!==activeCalmVideo())video.pause();motionLabel()}).catch(motionLabel);
+ video.play().then(()=>{if(ticket!==calmTicket)return;if(!calmSession||calmBlocked()||calmUserPaused||video!==activeCalmVideo())video.pause();motionLabel()}).catch(()=>{if(ticket===calmTicket)motionLabel()});
 }
 function syncCalm(){
- const enabled=Object.hasOwn(cinematicSources,active)&&dialog.open&&calmDesktop.matches;
+ const enabled=Object.hasOwn(cinematicSources,active)&&dialog.open;
  if(!enabled){if(calmSession)releaseCalm();return;}
  if(calmSession&&liveMood!==active)releaseCalm();
  if(!calmSession){calmSession=true;liveMood=active;calmPhase=cinematicSources[liveMood].intro?'intro':'ambient';calmBackdrop.hidden=false;dialog.dataset.liveCalm='true';calmPoster.src=cinematicSources[liveMood].poster;}
@@ -58,26 +79,45 @@ function syncCalm(){
  motionLabel();
 }
 calmClips.forEach(video=>{
- video.addEventListener('playing',()=>{if(calmSession&&video===activeCalmVideo()){calmBackdrop.dataset.playing=calmPhase;motionLabel()}});
+ video.addEventListener('playing',()=>{
+  const ticket=calmTicket;
+  const reveal=()=>{
+   if(ticket===calmTicket&&calmSession&&!calmBlocked()&&!video.paused&&video===activeCalmVideo()){
+    calmBackdrop.dataset.playing=calmPhase;motionLabel();
+   }
+  };
+  if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal);
+ });
  video.addEventListener('pause',motionLabel);
 });
+calmIntro.addEventListener('timeupdate',()=>{if(calmIntro.loop&&calmIntro.currentTime>.25)calmIntro.loop=false});
 calmIntro.addEventListener('ended',()=>{if(calmSession&&calmPhase==='intro'){calmPhase='ambient';startCalm();motionLabel()}});
 calmIntro.addEventListener('error',()=>{if(calmSession&&calmPhase==='intro'){calmPhase='ambient';startCalm();}});
 calmAmbient.addEventListener('error',()=>{if(calmPhase==='ambient'){delete calmBackdrop.dataset.playing;motionLabel();}});
 calmMotion.addEventListener('click',()=>{if(activeCalmVideo().paused){calmUserPaused=false;startCalm()}else{calmUserPaused=true;++calmTicket;pauseCalmClips();}motionLabel()});
-calmDesktop.addEventListener('change',syncCalm);calmReduced.addEventListener('change',syncCalm);document.addEventListener('visibilitychange',syncCalm);
 window.addEventListener('pagehide',()=>{++calmTicket;pauseCalmClips()});
 
 const portalVideos=[...chooser.querySelectorAll('.bnd-portal-preview')],portalMotion=chooser.querySelector('.bnd-portal-motion');
 let portalPaused=false;
 function syncPortals(){
  const visible=dialog.open&&dialog.dataset.screen==='choose'&&!chooser.hidden;
- const allowed=visible&&calmDesktop.matches&&!calmBlocked();
- if(portalMotion){portalMotion.hidden=!allowed;portalMotion.textContent=portalPaused?'Play previews':'Pause previews';}
+ const allowed=visible&&!calmBlocked();
+ if(portalMotion){
+  portalMotion.hidden=!allowed;
+  const label=portalPaused?'Play previews':'Pause previews';
+  portalMotion.textContent=label;portalMotion.setAttribute('aria-label',label);
+  portalMotion.toggleAttribute('data-paused',portalPaused);
+ }
+ const bounds=allowed&&chooser.getBoundingClientRect();
  for(const v of portalVideos){
-  if(allowed&&!portalPaused){
+  const rect=allowed&&v.getBoundingClientRect();
+  if(allowed&&!portalPaused&&(!watchPortals||rect.bottom>bounds.top&&rect.top<bounds.bottom)){
    if(!v.getAttribute('src'))v.src=v.dataset.portalSrc;
-   if(v.paused)v.play().catch(()=>{});
+   if(v.paused)v.play().catch(error=>{
+    if(error.name==='NotAllowedError'&&dialog.open&&dialog.dataset.screen==='choose'&&portalVideos.every(clip=>clip.paused)){
+     portalPaused=true;syncPortals();
+    }
+   });
   }else{
    v.pause();
    if(!visible||calmReduced.matches||navigator.connection?.saveData){
@@ -87,14 +127,23 @@ function syncPortals(){
   }
  }
 }
+const watchPortals='IntersectionObserver' in window?new IntersectionObserver(()=>{
+ if(dialog.open&&dialog.dataset.screen==='choose')syncPortals();
+},{root:chooser}):null;
 portalVideos.forEach(v=>{
- v.addEventListener('playing',()=>{if(dialog.open&&dialog.dataset.screen==='choose'&&!v.paused)v.setAttribute('data-ready','')});
+ watchPortals?.observe(v);
+ v.addEventListener('playing',()=>{
+  const reveal=()=>{if(dialog.open&&dialog.dataset.screen==='choose'&&!v.paused&&!calmBlocked())v.setAttribute('data-ready','')};
+  if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal);
+ });
  v.addEventListener('error',()=>v.removeAttribute('data-ready'));
 });
 portalMotion?.addEventListener('click',()=>{portalPaused=!portalPaused;syncPortals()});
-calmDesktop.addEventListener('change',syncPortals);
-calmReduced.addEventListener('change',syncPortals);
-document.addEventListener('visibilitychange',syncPortals);
+function syncMotion(){syncCalm();syncPortals()}
+calmReduced.addEventListener('change',syncMotion);
+navigator.connection?.addEventListener?.('change',syncMotion);
+document.addEventListener('visibilitychange',syncMotion);
+window.addEventListener('pageshow',syncMotion);
 window.addEventListener('pagehide',()=>portalVideos.forEach(v=>v.pause()));
 
 function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=1').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
@@ -184,7 +233,10 @@ function prepare(){
 }
 trigger.addEventListener('click',event=>{
  event.preventDefault();event.stopPropagation();if(dialog.open)return;
- prepare();showChooser(false);lastChoice=null;dialog.showModal();trigger.setAttribute('aria-expanded','true');title.focus({preventScroll:true});requestAnimationFrame(syncPortals);refresh();
+ prepare();showChooser(false);lastChoice=null;dialog.showModal();holdEntrance();trigger.setAttribute('aria-expanded','true');title.focus({preventScroll:true});
+ // Use the touch activation on mobile. Desktop shortcuts select a scene immediately.
+ if(event.isTrusted)syncPortals();else requestAnimationFrame(syncPortals);
+ refresh();
 });
 choices.forEach(choice=>choice.addEventListener('click',()=>select(choice)));
 dialog.querySelector('.bnd-mood-back').addEventListener('click',()=>showChooser());
@@ -201,6 +253,6 @@ dialog.addEventListener('keydown',event=>{
   event.preventDefault();(event.shiftKey?last:first).focus();
  }
 });
-dialog.addEventListener('close',()=>{showChooser(false);trigger.setAttribute('aria-expanded','false');if(trigger.getClientRects().length)trigger.focus({preventScroll:true})});
+dialog.addEventListener('close',()=>{showChooser(false);restoreEntrance();trigger.setAttribute('aria-expanded','false');if(trigger.getClientRects().length)trigger.focus({preventScroll:true})});
 trigger.disabled=false;
 })();

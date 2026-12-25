@@ -227,3 +227,32 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 @media(aspect-ratio > 4/5){
  #book #world-choices .bnd-petal a{min-height:min(54.5px,var(--touch-min,44px))!important}
 }
+
+/* Reveal the inscription with the same veil as the approved film.
+   The final poster and playback switch retain their original timing. */
+@media(max-aspect-ratio:4/5){
+ #book[data-garden-home][data-phase="world"][data-view="scene"] #bnd-garden-text,
+ #book[data-garden-home][data-petals-visible] #bnd-garden-text{
+  opacity:1!important;visibility:visible!important;transition:none!important
+ }
+ #book[data-garden-home][data-phase="world"][data-view="scene"] #world-choices .bnd-petal a{pointer-events:auto!important}
+}
+
+@media(max-aspect-ratio:4/5){
+ /* The static plate also protects the first compositor swap on mobile. */
+ #book[data-view="entrance"][data-phase="opening"] #bnd-old-door{
+  display:block!important;z-index:0!important
+ }
+ #bnd-old-frame .bnd-old-note,.bnd-opening-note{
+  -webkit-text-size-adjust:none;text-size-adjust:none;font-synthesis:none;
+ }
+ .bnd-opening-note{
+  font:400 33px/1.06 MagnoliaApproved,Georgia,serif!important;
+  /* Unlettered 136 × 70 patch at (249,1016), sampled from the loaded
+     portrait. Maintain the warmer white balance of the second shot. */
+  overflow:hidden;
+  background:linear-gradient(#ffb7784d,#ffb7784d),url('/entrance/door-poster-planar-v43.webp') 39.4% 79.75% / 564.7% 1920% no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 96%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);
+  mask-composite:intersect
+ }
+}

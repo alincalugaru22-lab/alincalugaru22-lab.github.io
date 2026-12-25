@@ -6,6 +6,8 @@ const file=(type,suffix)=>'/garden/v6-'+type+'-'+mode+suffix;
 const desktopBird='/garden/garden-bird-original.mp4';
 const desktopBirdPoster='/garden/garden-bird-original.webp';
 const finalPoster=()=>mode==='desktop'?desktopBirdPoster:'/garden/petals-mobile.webp';
+// The portrait petals unfold under the existing ivory veil. Reveal their
+// lettering with the first picture, keeping the poster and loop cues independent.
 const landing=()=>1;
 const arrivalFile=()=>mode==='desktop'?desktopBird:'/garden/arrival-3s-mobile.mp4';
 const arrivalPoster=()=>mode==='desktop'?desktopBirdPoster:'/garden/arrival-3s-mobile.webp';
@@ -99,6 +101,52 @@ function projectNote(plane){
   plane.style.transform='matrix3d('+[(x1-x0+g*x1)/W,(y1-y0+g*y1)/W,0,g/W,(x3-x0+k*x3)/H,(y3-y0+k*y3)/H,0,k/H,0,0,1,0,x0,y0,0,1].join(',')+')';
 }
 document.querySelectorAll('.bnd-door-note').forEach(projectNote);
+// The portrait close-up magnifies the raster lettering. Place the same HTML
+// inscription on the moving page, using the preloaded portrait poster as paper.
+// Frame numbers are from the existing 24 fps film. After frame 68 the note
+// is outside the picture. The film and the desktop composition never change.
+const pageTrack=[
+ [0,450,561,574,544,662,601,518,630],
+ [8,446,566,571,549,662,608,514,637],
+ [16,440,574,569,556,663,618,510,651],
+ [24,431,585,566,566,665,634,503,670],
+ [32,418,600,561,579,666,655,492,697],
+ [40,402,619,556,594,669,682,478,730],
+ [48,383,643,549,614,671,716,461,772],
+ [56,358,670,542,636,673,756,440,822],
+ [64,332,703,534,661,675,800,418,877],
+ [69,314,727,527,680,677,834,403,914]
+];
+const noteTrack=document.createElement('div'),pagePlane=document.createElement('div');
+const inscription=stage.querySelector('.bnd-old-note').cloneNode(true);
+noteTrack.id='bnd-opening-track';noteTrack.setAttribute('aria-hidden','true');
+inscription.className='bnd-door-note bnd-opening-note';
+pagePlane.className='bnd-track-base';pagePlane.append(inscription);
+noteTrack.append(pagePlane);stage.querySelector('#opening-film').after(noteTrack);
+let plateReady=false,platePending=false,lastNoteFrame=-1;
+function alignPage(frame){
+  const upper=pageTrack.findIndex(row=>row[0]>frame);
+  if(upper<1)return;
+  const a=pageTrack[upper-1],b=pageTrack[upper];
+  const p=a.slice(1).map((v,i)=>v+(b[i+1]-v)*(frame-a[0])/(b[0]-a[0]));
+  const corner=(u,v)=>[0,1].map(i=>(1-v)*((1-u)*p[i]+u*p[i+2])+v*((1-u)*p[i+6]+u*p[i+4])).join(',');
+  inscription.dataset.quad=[corner(.055,.055),corner(.96,.055),corner(.96,.96),corner(.055,.96)].join(' ');
+  projectNote(inscription);
+}
+function preparePage(){
+  if(!mobile.matches||plateReady||platePending||navigator.connection?.saveData)return;
+  platePending=true;
+  const plate=document.getElementById('entrance-fallback');
+  Promise.all([plate.decode(),document.fonts.load('33px MagnoliaApproved')]).then(()=>{
+    plateReady=true;lastNoteFrame=-1;positionOpening();
+  }).catch(()=>{platePending=false});
+}
+function followPage(t){
+  const frame=Math.max(0,Math.round(t*24));
+  const visible=plateReady&&mobile.matches&&stage.dataset.phase==='opening'&&frame<69&&opening.currentSrc.endsWith('/door-v6-lettered.mp4');
+  if(visible&&frame!==lastNoteFrame){alignPage(frame);lastNoteFrame=frame}
+  noteTrack.toggleAttribute('data-active',visible);
+}
 let doorGeometry,openingFrame=0;
  const deskVideo=document.getElementById('bnd-desktop-ambient');
  // Native closed landscape shot, stop before door motion. The complete
@@ -135,6 +183,7 @@ const openingEase=(t,start,duration)=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min
 function positionOpening(t=opening.currentTime){
   if(!doorGeometry||!opening)return;
   const d=doorGeometry,w=stage.clientWidth;
+  followPage(t);
   let x=d.x;
   if(mobile.matches&&['opening','reveal'].includes(stage.dataset.phase)){
     const center=622+103*openingEase(t,5.8,2.2)+58*openingEase(t,7.9,1.2);
@@ -166,6 +215,7 @@ function syncOpeningFrame(){
 function layout(){
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!geometry)return;
   const d=doorGeometry=geometry.door(w,h),g=geometry.garden(w,h);
+  pagePlane.style.transform='scale('+d.sx+','+d.sy+')';
    if(!mobile.matches){const cover=Math.max(w/1280,h/720),x=p=>w/2+(p-640)*cover,y=p=>h/2+(p-360)*cover,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));for(const [k,v] of Object.entries({'--desktop-cover':cover,'--desktop-mood-x':clamp(x(696),130,w-130)+'px','--desktop-mood-y':clamp(y(102),27,h-50)+'px','--desktop-focus-left':clamp(x(602),5,w-10)+'px','--desktop-focus-right':clamp(w-x(793),5,w-10)+'px','--desktop-focus-top':clamp(y(130),5,h-10)+'px','--desktop-focus-bottom':clamp(h-y(497),5,h-10)+'px'}))stage.style.setProperty(k,v);}
   const surface=stage.querySelector('.bnd-door-desktop');
   // The approved original portrait film is shown at natural proportions.
@@ -212,7 +262,8 @@ function home(){
   if(phase==='intro'&&(activeGarden||settled)){
     showArrival();if(mode==='desktop'&&ambient.readyState>0)ambient.currentTime=0;if(frameRequest&&intro.cancelVideoFrameCallback)intro.cancelVideoFrameCallback(frameRequest);frameRequest=0;
   }
-  if(phase==='loading'||phase==='opening'){preloadPosters();if(mode==='desktop'&&canAnimate())ambient.preload='auto';}
+  if(phase==='intro'&&!reducedMotion.matches)preparePage();
+  if(phase==='loading'||phase==='opening'){preparePage();preloadPosters();if(mode==='desktop'&&canAnimate())ambient.preload='auto';}
   if(active&&!activeGarden){
     activeGarden=true;
     if(settled||mode==='desktop')finishGarden();
@@ -220,12 +271,13 @@ function home(){
       finishGarden();
     }else{showArrival();armArrival();}
   }
-  if(activeGarden&&!active&&phase==='world'&&settled)finishGarden();
+  if(activeGarden&&!active&&phase==='world'&&(settled||stage.hasAttribute('data-arrival-frame')))finishGarden();
   activeGarden=active;
   if(!active)clearTimeout(arrivalWatch);syncAmbient();labelMotion();
   layout();syncDesk();
 }
 const opening=document.getElementById('opening-film');
+opening.addEventListener('loadstart',preparePage);
 for(const event of ['playing','pause','seeked','timeupdate','ended','loadeddata'])opening.addEventListener(event,syncOpeningFrame);
 document.addEventListener('visibilitychange',syncOpeningFrame);
 window.addEventListener('pagehide',stopOpeningFrame);
