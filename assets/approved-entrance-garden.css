@@ -104,7 +104,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 }
 /* A settled, orientation-specific background is never removed during decoder swaps. */
 #book[data-garden-home][data-petals-visible] #world-scene{
- background-image:url('/garden/petals-desktop.webp?v=19')!important;
+ background-image:url('/garden/garden-bird-original.webp')!important;
  background-size:var(--garden-render-w,100%) var(--garden-render-h,100%)!important;
  background-position:calc(var(--garden-left,50%) - var(--garden-render-w,100%)/2) calc(var(--garden-top,50%) - var(--garden-render-h,100%)/2)!important;
  background-repeat:no-repeat!important;
@@ -113,7 +113,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
  #book[data-garden-home][data-petals-visible] #world-scene{background-image:url('/garden/petals-mobile.webp')!important}
 }
 #book[data-garden-home]:not([data-petals-visible]) #world-scene{
- background-image:url('/garden/arrival-3s-desktop.webp?v=19')!important;
+ background-image:url('/garden/garden-bird-original.webp')!important;
  background-size:var(--garden-render-w,100%) var(--garden-render-h,100%)!important;
  background-position:calc(var(--garden-left,50%) - var(--garden-render-w,100%)/2) calc(var(--garden-top,50%) - var(--garden-render-h,100%)/2)!important;
  background-repeat:no-repeat!important;
@@ -211,5 +211,10 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 /* Desktop: present navigational lettering in the very first garden paint. */
 @media (aspect-ratio > 4/5){
  #book[data-phase="world"][data-view="scene"] #bnd-garden-text{opacity:1!important;visibility:visible!important;transition:none!important}
- #book[data-garden-home]:not([data-garden-finished]) #world-scene{background-image:url('/garden/arrival-3s-desktop.webp?v=19')!important}
+ #book[data-garden-home]:not([data-garden-finished]) #world-scene{background-image:url('/garden/garden-bird-original.webp')!important}
+}
+
+/* Approved desktop garden: original full-duration bird film, no arrival or shortened tail. */
+@media (aspect-ratio > 4/5){
+ #book[data-garden-home][data-garden-finished] #world-tail{transition:none!important}
 }

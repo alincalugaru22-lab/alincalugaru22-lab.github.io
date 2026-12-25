@@ -3,10 +3,12 @@ const mobile=matchMedia('(max-aspect-ratio:4/5)');
 let mode,settled=false,activeGarden=false,arrivalWatch=0,frameRequest=0,orientationPoster=null,mediaEpoch=0;
 const variant=()=>mobile.matches?'mobile':'desktop';
 const file=(type,suffix)=>'/garden/v6-'+type+'-'+mode+suffix;
-const finalPoster=()=>mode==='desktop'?'/garden/petals-desktop.webp?v=19':'/garden/petals-mobile.webp';
+const desktopBird='/garden/garden-bird-original.mp4';
+const desktopBirdPoster='/garden/garden-bird-original.webp';
+const finalPoster=()=>mode==='desktop'?desktopBirdPoster:'/garden/petals-mobile.webp';
 const landing=()=>1;
-const arrivalFile=()=>mode==='desktop'?'/garden/arrival-3s-desktop.mp4?v=19':'/garden/arrival-3s-mobile.mp4';
-const arrivalPoster=()=>mode==='desktop'?'/garden/arrival-3s-desktop.webp?v=19':'/garden/arrival-3s-mobile.webp';
+const arrivalFile=()=>mode==='desktop'?desktopBird:'/garden/arrival-3s-mobile.mp4';
+const arrivalPoster=()=>mode==='desktop'?desktopBirdPoster:'/garden/arrival-3s-mobile.webp';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let ambientEpoch=0;
 function canAnimate(){return !document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData;}
@@ -61,7 +63,7 @@ function selectMedia(){
   const v=variant();if(v===mode)return false;mode=v;mediaEpoch++;
   // Encoded from the approved original footage, not dependent on
   // playbackRate support or on the display refresh rate.
-  stopAmbient();ambient.src=mode==='desktop'?'/garden/v6-waterlife-desktop.mp4?v=19':file('nature','.mp4');ambient.preload='none';
+  stopAmbient();ambient.src=mode==='desktop'?desktopBird:file('nature','.mp4');ambient.preload='none';
   intro.querySelector('source').src=arrivalFile();
   intro.src=arrivalFile();intro.loop=false;intro.playbackRate=1;
   if(stage.dataset.phase!=='intro')preloadPosters();
@@ -180,12 +182,12 @@ function home(){
   const phase=stage.dataset.phase,active=phase==='world'&&stage.dataset.view==='scene'&&(!location.hash||location.hash==='#book');
   stage.toggleAttribute('data-garden-home',active);
   if(phase==='intro'&&(activeGarden||settled)){
-    showArrival();if(frameRequest&&intro.cancelVideoFrameCallback)intro.cancelVideoFrameCallback(frameRequest);frameRequest=0;
+    showArrival();if(mode==='desktop'&&ambient.readyState>0)ambient.currentTime=0;if(frameRequest&&intro.cancelVideoFrameCallback)intro.cancelVideoFrameCallback(frameRequest);frameRequest=0;
   }
-  if(phase==='loading'||phase==='opening')preloadPosters();
+  if(phase==='loading'||phase==='opening'){preloadPosters();if(mode==='desktop'&&canAnimate())ambient.preload='auto';}
   if(active&&!activeGarden){
     activeGarden=true;
-    if(settled)finishGarden();
+    if(settled||mode==='desktop')finishGarden();
     else if(matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData){
       finishGarden();
     }else{showArrival();armArrival();}
