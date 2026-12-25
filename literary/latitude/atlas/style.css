@@ -177,3 +177,32 @@ footer{border-color:#8e9da52b;padding:13px 15px;justify-content:space-between;ma
 #ring{position:relative}
 @keyframes atlas-atmosphere{from{opacity:.68}to{opacity:.9}}
 @media(prefers-reduced-motion:reduce){.atlas-art>#climate-cone{animation:none!important}}
+
+
+/* World activation is independent of every terrain engine and the gold
+   publication rim. No extra videos, textures, canvas passes or continuous pulse. */
+.atlas-art > .world-selection{
+ position:absolute;z-index:4;pointer-events:none;
+ left:var(--selection-x,50%);top:var(--selection-y,21.9169%);
+ width:var(--selection-w,43.4535%);height:var(--selection-h,12.4665%);
+ transform:translate(-50%,-50%);overflow:visible;
+}
+.world-selection-ring{
+ position:absolute;inset:0;border:2px solid #d5f3ff;border-radius:50%;
+ background:radial-gradient(ellipse at 50% 50%,rgba(153,219,251,.10),rgba(160,226,255,.025) 78%,transparent);
+ box-shadow:0 0 6px #b4e8ff,0 0 16px #75c9f49c,inset 0 0 8px #acdfff74;
+ mix-blend-mode:screen;
+}
+.world-selection.completed .world-selection-ring{inset:-5px;-webkit-mask-image:none;mask-image:none}
+.world-selection-name{
+ position:absolute;left:50%;top:-9px;transform:translate(-50%,-100%);white-space:nowrap;
+ padding:3px 8px;border:1px solid #b1e6fa9c;border-radius:3px;
+ background:#081622f0;color:#e2f6ff;font:600 clamp(11px,2.7vw,15px)/1.2 Georgia,serif;
+ letter-spacing:.075em;text-shadow:0 0 7px #85d9ff65;box-shadow:0 3px 10px #0008;
+}
+.world-selection-name::after{content:'';position:absolute;top:100%;left:50%;height:8px;width:1px;background:#d2f3ff;box-shadow:0 0 5px #8cd8ff}
+#worlds button[aria-pressed=true]{color:#e2f6ff!important;text-shadow:0 0 9px #8dd7fc8c!important;border-bottom-color:#b9e8ff!important}
+#worlds button[aria-pressed=true]::after{filter:drop-shadow(0 0 3px #98dcff)}
+#worlds button:focus-visible{outline:2px solid #d2f3ff!important;outline-offset:3px}
+@media(min-width:950px){.world-selection-ring{border-width:3px}}
+@media(prefers-reduced-motion:reduce){.world-selection{animation:none!important;transition:none!important}}

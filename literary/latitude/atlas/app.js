@@ -287,7 +287,6 @@ function drawFlatCone(){
   if(!raised){for(let j=0;j<7;j++){const a=s.turn+j*STEP;cc.beginPath();cc.moveTo(q.x,q.y);cc.lineTo(q.x+q.rx*Math.cos(a),q.y+q.ry*Math.sin(a));cc.strokeStyle='#050e19cc';cc.lineWidth=2.7;cc.stroke()}}
   // Thin edge light from the atmosphere, not a metal outline.
   if(i!==0){cc.save();surfacePath(cc,q,i,s.turn);cc.lineWidth=1.2;cc.strokeStyle='#c6e5e11c';cc.stroke();cc.restore()}
-  if(selected&&!complete){cc.save();surfacePath(cc,q,i,s.turn);cc.strokeStyle='#bfe3f2';cc.lineWidth=4;cc.shadowColor='#8fd0ee';cc.shadowBlur=14;cc.stroke();cc.restore()}
   if(complete){cc.save();surfacePath(cc,q,i,s.turn);cc.strokeStyle='#eed19a';cc.lineWidth=5;cc.shadowColor='#efbd6a';cc.shadowBlur=20;cc.stroke();cc.restore()}
   // Released volumes rise above their own landmass rather than sitting on a mechanical rim.
   for(let j=0;j<7;j++){
@@ -386,9 +385,40 @@ function draw(){
  for(const s of state){const difference=s.target-s.turn;if(Math.abs(difference)<.004||reduced.matches)s.turn=s.target;else{s.turn+=difference*.23;moving=true}}
  if(coneVisible){if(illustrated)drawAtlas();else drawCone()}if(ringVisible)drawRing();if(moving&&(coneVisible||ringVisible))requestDraw();
 }
-function selectWorld(i){
+// One renderer-independent selection marker: the same atlas coordinates drive
+// the poster, software canvas and WebGL relief. Gold completion stays separate.
+const selection=by('world-selection'),selectionName=by('world-selection-name');
+let selectionIndex=-1,selectionPulse=null,recenterFrame=0;
+function syncWorldSelection(animate=false){
+ const q=layouts[current],changed=current!==selectionIndex;
+ selection.style.setProperty('--selection-x',q.x/1054*100+'%');
+ selection.style.setProperty('--selection-y',q.y/1492*100+'%');
+ selection.style.setProperty('--selection-w',q.rx*2/1054*100+'%');
+ selection.style.setProperty('--selection-h',q.ry*2/1492*100+'%');
+ selection.dataset.world=worlds[current].short;
+ selection.classList.toggle('completed',worlds[current].items.every(b=>b.published));
+ selectionName.textContent=worlds[current].short;
+ selectionIndex=current;
+ if(changed&&animate&&!reduced.matches&&selection.animate){
+  selectionPulse?.cancel();
+  selectionPulse=selection.animate([{opacity:.55},{opacity:1},{opacity:.83},{opacity:1}],{duration:760,easing:'ease-out'});
+ }
+}
+function revealWorldSelection(){
+ if(!matchMedia('(max-width: 900px)').matches||focused)return;
+ cancelAnimationFrame(recenterFrame);
+ recenterFrame=requestAnimationFrame(()=>{
+  const r=selection.getBoundingClientRect();
+  const top=Math.max(0,window.visualViewport?.offsetTop||0),bottom=top+(window.visualViewport?.height||window.innerHeight);
+  if(r.top<top+12||r.bottom>bottom-24){
+   selection.scrollIntoView({block:'center',inline:'nearest',behavior:reduced.matches?'instant':'smooth'});
+  }
+ });
+}
+function selectWorld(i,reveal=false){
  if(i<0||i>6)return;
  current=i;if(engineStarted||i!==1)loadTerrain(i);updateCamera();if(focused)resizeAtlas();render();requestDraw();
+ if(reveal)revealWorldSelection();
 }
 function pick(idx,direction=0){
  startEngine();const s=state[current];idx=normal(idx);let target=Math.PI/2-bearing(current,idx);target+=Math.round((s.target-target)/TAU)*TAU;
@@ -397,6 +427,7 @@ function pick(idx,direction=0){
 }
 function step(n){pick(state[current].idx+n,n)}
 function render(){
+ syncWorldSelection(selectionIndex!==-1);
  const w=worlds[current],i=state[current].idx,b=w.items[i],count=w.items.filter(x=>x.published).length;
  by('world-number').textContent=current===0?'THE FINAL CYCLE':'VOLUMES '+roman(w.items[0].volume)+'–'+roman(w.items[6].volume);by('world-title').textContent=w.name;
  by('world-count').textContent=count+' of 7 published';by('world-geography').textContent=geography[current];
@@ -418,7 +449,7 @@ function render(){
  const pieces=by('pieces');pieces.replaceChildren();
  w.items.forEach((item,j)=>{const el=document.createElement('button');el.className='piece'+(item.published?' published':'');el.type='button';el.textContent=item.title;el.setAttribute('aria-pressed',String(j===i));el.setAttribute('aria-label',item.title+', '+(item.published?'published':'coming soon'));el.addEventListener('click',()=>pick(j));pieces.append(el)})
 }
-worlds.forEach((w,i)=>{const b=by('worlds').children[i]||document.createElement('button');b.type='button';b.textContent=w.short;b.style.setProperty('--world-y',layouts[i].label+'%');b.classList.toggle('has-published',w.items.some(item=>item.published));b.addEventListener('click',()=>selectWorld(i));if(!b.parentNode)by('worlds').append(b)});
+worlds.forEach((w,i)=>{const b=by('worlds').children[i]||document.createElement('button');b.type='button';b.textContent=w.short;b.style.setProperty('--world-y',layouts[i].label+'%');b.classList.toggle('has-published',w.items.some(item=>item.published));b.addEventListener('click',()=>selectWorld(i,true));if(!b.parentNode)by('worlds').append(b)});
 by('atlas-art').addEventListener('click',e=>{
  if(!illustrated)return;
  const rect=by('atlas-art').getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*1054,y=(e.clientY-rect.top)/rect.height*1492;

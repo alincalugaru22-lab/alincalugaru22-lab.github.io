@@ -9,7 +9,7 @@
 <title>LATITUDE 91° — The Awakening of Worlds</title>
 <link rel="preload" href="/assets/fonts/ad6a5c3f7d77.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/sky-fade.webp" fetchpriority="low">
-<link rel="stylesheet" href="style.css?v=20261224-atlas6">
+<link rel="stylesheet" href="style.css?v=20261225-world-activation">
 <link rel="stylesheet" href="../../../ui/actions.css?v=62">
 <link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
 <body class="embedded">
@@ -31,6 +31,9 @@
     <canvas id="live-cone" width="1" height="1" role="img" aria-label="Interactive cone of seven individually rotating worlds. Drag a world horizontally to choose from its seven continents."></canvas>
     <div id="initial-overlay" aria-hidden="true" hidden></div>
     <canvas id="climate-cone" width="1" height="1" aria-hidden="true"></canvas>
+    <div id="world-selection" class="world-selection" data-world="NODERRA" aria-hidden="true">
+     <span class="world-selection-ring"></span><span id="world-selection-name" class="world-selection-name">NODERRA</span>
+    </div>
     <button id="atlas-book" class="atlas-book" type="button" aria-label="Open the selected published book"><img id="atlas-cover" alt="Nodia — original cover" decoding="async"></button>
    </div>
    <div class="atlas-tools"><button id="focus-btn" class="quiet-button" type="button" aria-pressed="false">Explore world</button><span id="atlas-hint">Drag the worlds to rotate</span></div>
@@ -62,7 +65,7 @@
 </main>
 <footer><span>ALIN ALEX CALUGARU</span><span>“Books never die.”</span></footer>
 
-<script defer src="relief.js?v=20261224-atlas6"></script><script defer src="app.js?v=20261225-atlas-selection"></script>
+<script defer src="relief.js?v=20261224-atlas6"></script><script defer src="app.js?v=20261225-world-activation"></script>
 <script defer src="collection.js?v=20261222-editorial"></script></body>
 </html>
 
