@@ -79,7 +79,7 @@
     const container = document.getElementById('latitude-caption-controls');
     if (video && container) {
       const syncCinema = () => {
-        if (location.hash === '#latitude-91' && !entries.has(video)) attach(video, 'latitude-91-inside-or-outside', container);
+        if (location.hash === '#latitude-91' && !entries.has(video)) attach(video, video.dataset.captionSlug || 'latitude-91-inside-or-outside', container);
       };
       window.addEventListener('hashchange', syncCinema);
       window.addEventListener('v6:latitude:chapter', syncCinema);

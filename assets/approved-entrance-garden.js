@@ -60,7 +60,7 @@ function selectMedia(){
   const v=variant();if(v===mode)return false;mode=v;mediaEpoch++;
   // Encoded from the approved original footage, not dependent on
   // playbackRate support or on the display refresh rate.
-  stopAmbient();ambient.src=file('waterlife','.mp4');ambient.preload='none';
+  stopAmbient();ambient.src=file('nature','.mp4');ambient.preload='none';
   intro.querySelector('source').src=arrivalFile();
   intro.src=arrivalFile();intro.loop=false;intro.playbackRate=1;
   if(stage.dataset.phase!=='intro')preloadPosters();
