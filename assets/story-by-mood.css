@@ -195,3 +195,253 @@
 @media(min-width:1000px) and (max-height:670px) and (min-aspect-ratio:6/5){
  #bnd-mood-dialog[data-theme="mystery"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(80px,15vh,110px))}
 }
+
+/* V5 Mood portals — a full-screen gallery rather than a floating paper modal. */
+#bnd-mood-dialog[data-screen="choose"]{
+ width:100vw;height:100dvh;border:0;border-radius:0;margin:0;
+ background:#0c1419;color:#eedab7;box-shadow:none;
+}
+#bnd-mood-dialog[data-screen="choose"]::backdrop{background:#0b141a;backdrop-filter:none}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser{
+ position:relative;isolation:isolate;overflow:auto;overscroll-behavior:contain;
+ gap:clamp(16px,2.4vh,30px);padding:clamp(18px,3.8vh,44px) clamp(24px,6.6vw,120px) clamp(24px,3.8vh,48px);
+ background:radial-gradient(ellipse at 50% 0%,#55473860 0%,transparent 48%),linear-gradient(145deg,#19292f,#0a1219 65%,#211b19);
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(180deg,#0b141ac9 0%,#0b141a97 30%,#0b141ae0 100%),url('/entrance/studio-gemini.webp') center/cover no-repeat;
+ opacity:.54;
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading{
+ position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+ width:min(100%,1500px);margin:0 auto;
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading h2{
+ grid-column:2;grid-row:1;text-align:center;color:#f2dfba;
+ font:400 clamp(29px,3.5vw,58px)/1.13 Georgia,serif;letter-spacing:-.035em;text-shadow:0 2px 18px #0009;
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-close{
+ grid-column:3;grid-row:1;justify-self:end;background:#0d171bcc;color:#f0d7aa;border-color:#bc9a6480;
+}
+#bnd-mood-dialog .bnd-portal-motion{
+ grid-column:1;grid-row:1;justify-self:start;min-height:44px;margin:0;padding:0 12px;border:1px solid #bc9a645e;
+ border-radius:3px;color:#e8d4af;background:#111b20b3;font:400 14px/1.1 Georgia,serif;cursor:pointer;white-space:nowrap;
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-grid{
+ width:min(100%,1500px);margin:0 auto;min-height:0;
+ grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(160px,1fr));gap:clamp(14px,2.2vw,34px);
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice{
+ min-height:160px;border-radius:70px 70px 5px 5px;border:1px solid #c8a46c9e;
+ color:#f1d8a5;background:#0c1720;box-shadow:0 12px 35px #0006;transition:box-shadow .3s,border-color .3s,transform .3s;
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice::before{
+ content:"";position:absolute;inset:5px;border:1px solid #e5c99869;border-radius:inherit;pointer-events:none;z-index:2;
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice::after{
+ background:linear-gradient(180deg,#060d1510 0%,transparent 30%,#08101632 50%,#081016df 83%,#070d14f7 100%);
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice :is(img,video){
+ position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;
+ z-index:-2;transition:transform .6s cubic-bezier(.22,.61,.36,1),opacity .3s;pointer-events:none;
+}
+#bnd-mood-dialog[data-screen="choose"] .bnd-portal-preview{opacity:0}
+#bnd-mood-dialog[data-screen="choose"] .bnd-portal-preview[data-ready]{opacity:1}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="calm"] :is(img,video){object-position:40% center}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="mystery"] :is(img,video){object-position:70% center}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy{padding:clamp(15px,2vw,28px);gap:5px;text-shadow:0 2px 9px #000}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy strong{font:400 clamp(25px,2.7vw,46px)/1.06 Georgia,serif;letter-spacing:-.025em;color:#f2d5a0}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy small{color:#f0e5d1;font:400 clamp(13px,1.3vw,17px)/1.3 Georgia,serif}
+@media(hover:hover) and (pointer:fine){
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice:is(:hover,:focus-visible){border-color:#f6dfa6;box-shadow:0 0 0 1px #e6bf77,0 12px 40px #0009,0 0 26px #eac57b29;transform:translateY(-3px)}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice:is(:hover,:focus-visible) :is(img,video){transform:scale(1.035)}
+}
+@media(max-width:900px),(max-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser{padding:14px 14px 20px;gap:14px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading{grid-template-columns:1fr auto}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading h2{grid-column:1;text-align:left;font-size:clamp(24px,5.3vw,37px)}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-close{grid-column:2}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(137px,1fr));gap:12px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice{border-radius:34px 34px 4px 4px;min-height:137px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy{padding:12px 11px;gap:3px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy strong{font-size:clamp(20px,5vw,28px)}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy small{font-size:12px}
+}
+@media(min-width:1000px) and (max-height:650px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser{padding:12px 5vw 16px;gap:12px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading h2{font-size:clamp(26px,3vw,42px)}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-grid{gap:12px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice{border-radius:48px 48px 4px 4px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy{padding:12px 15px}
+}
+@media(prefers-reduced-motion:reduce){#bnd-mood-dialog[data-screen="choose"] .bnd-portal-preview{opacity:0!important}#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice{transform:none!important}}
+
+/* ADVENTURE — original books over the living ruins; multiple rows remain scrollable. */
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"]{background:#18221d;--mood-ink:#fff5e3;--mood-muted:#e7dec9;--mood-accent:#f5dbad;--mood-line:#eddbc44d}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-calm-backdrop{background:#18221d}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-calm-backdrop :is(img,video){object-position:center}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-calm-backdrop::after{background:linear-gradient(90deg,rgba(4,10,18,.66),rgba(4,10,18,.23) 48%,transparent 78%),linear-gradient(0deg,#060d17b0,transparent 45%)}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-shelf{grid-column:1/-1;width:100%;max-width:none;padding-right:clamp(28px,5.4vw,92px)}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-shelf-heading{max-width:48%}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] #bnd-mood-recommendation{max-width:44ch}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] #bnd-mood-results{grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.9vw,28px);max-width:1180px}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book{background:none;border:0;box-shadow:none;padding-inline:0;perspective:1000px}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book-face{--book-depth:clamp(14px,1.4vw,22px);width:min(100%,clamp(84px,16.5vh,145px));isolation:auto;filter:none;background:transparent;transform:rotateY(-21deg);transform-style:preserve-3d;overflow:visible;margin-right:8px}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book-face::before{left:100%;top:2%;bottom:2%;width:var(--book-depth);background:repeating-linear-gradient(0deg,#c3b39b 0 1px,#eee4d0 1px 3px);transform:rotateY(90deg);transform-origin:left center;border-radius:0 1px 1px 0;box-shadow:inset 0 0 5px #4b372a75}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book-face::after{inset:0;transform:translateZ(calc(-1 * var(--book-depth)));background:#342d25;box-shadow:0 0 0 1px #e6d4ad55,10px 12px 18px #0007;border-radius:2px}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book-face img{position:relative;transform:translateZ(.2px);border:0;box-shadow:0 0 0 1px #ded2bd55,0 6px 12px #0007}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book:is(:hover,:focus-visible) .bnd-mood-book-face{transform:rotateY(-9deg) translateY(-5px)}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-calm-motion{background:#17221bc9}
+}
+@media(min-width:1000px) and (max-height:670px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(80px,15vh,110px))}
+}
+
+
+/* Announce changing results to assistive technology without visual counters. */
+#bnd-mood-dialog #bnd-mood-status{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important}
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-shelf{padding-bottom:85px}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(84px,17vh,148px))}
+}
+
+/* ROMANCE — a living, golden-hour reading refuge; dimensional original covers. */
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"]{background:#382b1f;--mood-ink:#fff5e3;--mood-muted:#e7dec9;--mood-accent:#f5dbad;--mood-line:#eddbc44d}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-calm-backdrop{background:#382b1f}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-calm-backdrop :is(img,video){object-position:90% center}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-calm-backdrop::after{background:linear-gradient(90deg,rgba(29,22,15,.74),rgba(29,22,15,.38) 40%,transparent 66%),linear-gradient(0deg,#261b12e0,transparent 40%)}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-shelf{grid-column:1/-1;width:100%;max-width:none;padding-right:clamp(28px,5.4vw,92px)}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-shelf-heading{max-width:48%}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] #bnd-mood-recommendation{max-width:44ch}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] #bnd-mood-results{grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(12px,1.9vw,28px);max-width:1180px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book{background:none;border:0;box-shadow:none;padding-inline:0;perspective:1000px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face{--book-depth:clamp(14px,1.4vw,22px);width:min(100%,clamp(77px,12.5vh,132px));isolation:auto;filter:none;background:transparent;transform:rotateY(-21deg);transform-style:preserve-3d;overflow:visible;margin-right:8px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face::before{left:100%;top:2%;bottom:2%;width:var(--book-depth);background:repeating-linear-gradient(0deg,#c3b39b 0 1px,#eee4d0 1px 3px);transform:rotateY(90deg);transform-origin:left center;border-radius:0 1px 1px 0;box-shadow:inset 0 0 5px #4b372a75}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face::after{inset:0;transform:translateZ(calc(-1 * var(--book-depth)));background:#342d25;box-shadow:0 0 0 1px #e6d4ad55,10px 12px 18px #0007;border-radius:2px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face img{position:relative;transform:translateZ(.2px);border:0;box-shadow:0 0 0 1px #ded2bd55,0 6px 12px #0007}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book:is(:hover,:focus-visible) .bnd-mood-book-face{transform:rotateY(-9deg) translateY(-5px)}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-calm-motion{background:#38291fc9}
+}
+@media(min-width:1000px) and (max-height:670px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(80px,15vh,110px))}
+}
+
+
+#bnd-mood-dialog[data-theme="romance"] .bnd-mood-scene-art{object-position:82% center}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="romance"] :is(img,video){object-position:90% center}
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-shelf{display:flex;flex-direction:column;align-self:stretch;padding-bottom:70px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] #bnd-mood-results{margin-top:auto;padding-top:clamp(16px,3vh,32px);width:100%;margin-inline:auto}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(76px,12.5vh,132px))}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-quote-open{color:#492e23}
+}
+/* Preserve the animated rose and open book on the right, with a compact reading shelf on the left. */
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-experience{grid-template-columns:minmax(0,49%) 1fr;grid-template-rows:auto minmax(0,1fr)}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-shelf{grid-column:1;align-self:start;max-width:760px;padding-right:15px;padding-bottom:24px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-shelf-heading{max-width:100%}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] #bnd-mood-results{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.3vh,20px) clamp(10px,1.3vw,20px);margin:0;padding:clamp(6px,1vh,12px) 6px 0 0}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(72px,11.8vh,118px))}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book{gap:4px;padding-bottom:4px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book strong{font-size:clamp(13px,1vw,15px)}
+}
+@media(min-width:1000px) and (min-height:500px) and (max-height:730px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-scene-copy{padding-top:8px;padding-bottom:4px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-scene-copy h2{font-size:clamp(38px,6.6vh,52px)}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-scene-copy p{font-size:16px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(64px,10.5vh,80px))}
+}
+
+/* LAUGHTER — a rainy comedy scene; keep the robot and dog fully visible. */
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"]{background:#223643;--mood-ink:#fff5e3;--mood-muted:#e7dec9;--mood-accent:#f5dbad;--mood-line:#eddbc44d}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-calm-backdrop{background:#223643}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-calm-backdrop :is(img,video){object-position:96% center}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-calm-backdrop::after{background:linear-gradient(90deg,rgba(12,21,29,.78),rgba(12,21,29,.36) 40%,transparent 66%),linear-gradient(0deg,#121b23df,transparent 40%)}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-shelf{grid-column:1/-1;width:100%;max-width:none;padding-right:clamp(28px,5.4vw,92px)}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-shelf-heading{max-width:48%}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] #bnd-mood-recommendation{max-width:44ch}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] #bnd-mood-results{grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(12px,1.9vw,28px);max-width:1180px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book{background:none;border:0;box-shadow:none;padding-inline:0;perspective:1000px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face{--book-depth:clamp(14px,1.4vw,22px);width:min(100%,clamp(77px,12.5vh,132px));isolation:auto;filter:none;background:transparent;transform:rotateY(-21deg);transform-style:preserve-3d;overflow:visible;margin-right:8px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face::before{left:100%;top:2%;bottom:2%;width:var(--book-depth);background:repeating-linear-gradient(0deg,#c3b39b 0 1px,#eee4d0 1px 3px);transform:rotateY(90deg);transform-origin:left center;border-radius:0 1px 1px 0;box-shadow:inset 0 0 5px #4b372a75}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face::after{inset:0;transform:translateZ(calc(-1 * var(--book-depth)));background:#342d25;box-shadow:0 0 0 1px #e6d4ad55,10px 12px 18px #0007;border-radius:2px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face img{position:relative;transform:translateZ(.2px);border:0;box-shadow:0 0 0 1px #ded2bd55,0 6px 12px #0007}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book:is(:hover,:focus-visible) .bnd-mood-book-face{transform:rotateY(-9deg) translateY(-5px)}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-calm-motion{background:#172a38c9}
+}
+@media(min-width:1000px) and (max-height:670px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(80px,15vh,110px))}
+}
+
+
+#bnd-mood-dialog[data-theme="laughter"] .bnd-mood-scene-art{object-position:82% center}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="laughter"] :is(img,video){object-position:96% center}
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-shelf{display:flex;flex-direction:column;align-self:stretch;padding-bottom:70px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] #bnd-mood-results{margin-top:auto;padding-top:clamp(16px,3vh,32px);width:100%;margin-inline:auto}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(76px,12.5vh,132px))}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-quote-open{color:#253847}
+}
+/* Keep the comedy action on the right and the nine book covers in the compact shelf on the left. */
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-experience{grid-template-columns:minmax(0,51%) 1fr;grid-template-rows:auto minmax(0,1fr)}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-shelf{grid-column:1;align-self:start;max-width:760px;padding-right:15px;padding-bottom:24px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-shelf-heading{max-width:100%}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] #bnd-mood-results{grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.3vh,20px) clamp(10px,1.3vw,20px);margin:0;padding:clamp(6px,1vh,12px) 6px 0 0}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(64px,10.5vh,100px))}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book{gap:4px;padding-bottom:4px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book strong{font-size:clamp(13px,1vw,15px)}
+}
+@media(min-width:1000px) and (min-height:500px) and (max-height:730px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-scene-copy{padding-top:8px;padding-bottom:4px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-scene-copy h2{font-size:clamp(38px,6.6vh,52px)}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-scene-copy p{font-size:16px}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(55px,9vh,72px))}
+}
+
+/* FOR CHILDREN — the enchanted garden of Moki & Pip. */
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"]{background:#152526;--mood-ink:#fff5e3;--mood-muted:#e7dec9;--mood-accent:#f5dbad;--mood-line:#eddbc44d}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-calm-backdrop{background:#152526}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-calm-backdrop :is(img,video){object-position:5% center}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-calm-backdrop::after{background:linear-gradient(270deg,rgba(9,22,25,.82),rgba(9,22,25,.48) 40%,transparent 66%),linear-gradient(0deg,#14251c60,transparent 36%)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-shelf{grid-column:1/-1;width:100%;max-width:none;padding-right:clamp(28px,5.4vw,92px)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-shelf-heading{max-width:48%}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] #bnd-mood-recommendation{max-width:44ch}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] #bnd-mood-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.9vw,28px);max-width:1180px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book{background:none;border:0;box-shadow:none;padding-inline:0;perspective:1000px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face{--book-depth:clamp(14px,1.4vw,22px);width:min(100%,clamp(76px,12.5vh,126px));isolation:auto;filter:none;background:transparent;transform:rotateY(-21deg);transform-style:preserve-3d;overflow:visible;margin-right:8px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face::before{left:100%;top:2%;bottom:2%;width:var(--book-depth);background:repeating-linear-gradient(0deg,#c3b39b 0 1px,#eee4d0 1px 3px);transform:rotateY(90deg);transform-origin:left center;border-radius:0 1px 1px 0;box-shadow:inset 0 0 5px #4b372a75}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face::after{inset:0;transform:translateZ(calc(-1 * var(--book-depth)));background:#342d25;box-shadow:0 0 0 1px #e6d4ad55,10px 12px 18px #0007;border-radius:2px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face img{position:relative;transform:translateZ(.2px);border:0;box-shadow:0 0 0 1px #ded2bd55,0 6px 12px #0007}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book:is(:hover,:focus-visible) .bnd-mood-book-face{transform:rotateY(-9deg) translateY(-5px)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-calm-motion{background:#182f2bc9}
+}
+@media(min-width:1000px) and (max-height:670px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(80px,15vh,110px))}
+}
+
+
+#bnd-mood-dialog[data-theme="children"] .bnd-mood-scene-art{object-position:12% center}
+#bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice[data-mood="children"] :is(img,video){object-position:12% center}
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-experience{grid-template-columns:minmax(0,48%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-scene-copy{margin-left:48%;padding-left:clamp(16px,2vw,30px);padding-right:clamp(28px,5.4vw,92px)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-scene-copy h2{font-size:clamp(40px,5.6vw,80px)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-shelf{grid-column:2;align-self:start;display:flex;flex-direction:column;max-width:760px;padding-left:clamp(16px,2vw,30px);padding-right:clamp(28px,5.4vw,92px);padding-bottom:32px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-shelf-heading{max-width:100%}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] #bnd-mood-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.3vh,20px) clamp(10px,1.3vw,20px);margin:0;padding:clamp(6px,1vh,12px) 6px 0 0}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(76px,11.8vh,118px))}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book{gap:4px;padding-bottom:4px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book strong{font-size:clamp(13px,1vw,15px)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-quote-open{color:#243d31}
+}
+@media(min-width:1000px) and (min-height:500px) and (max-height:730px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-scene-copy{padding-top:8px;padding-bottom:4px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-scene-copy h2{font-size:clamp(38px,6.6vh,52px)}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-scene-copy p{font-size:16px}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(64px,10.5vh,80px))}
+}

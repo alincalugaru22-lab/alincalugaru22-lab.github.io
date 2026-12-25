@@ -4,7 +4,7 @@ const stage=document.getElementById('book'), plane=document.getElementById('bnd-
 if(!stage||!plane||!video||!nav)return;
 const desktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
 let epoch=0,lastActive=false,dialogOrigin=null;
-const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
+const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover,.studio-adventure-cover,.studio-romance-cover,.studio-laughter-cover,.studio-children-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
 function layout(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
  const contain=Math.min(w/1280,h/720),cover=Math.max(w/1280,h/720);

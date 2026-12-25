@@ -4,12 +4,12 @@ const trigger=document.getElementById('bnd-mood-inscription'),dialog=document.ge
 if(!trigger||!dialog)return;
 const chooser=dialog.querySelector('.bnd-mood-chooser'),experience=dialog.querySelector('.bnd-mood-experience'),choices=[...dialog.querySelectorAll('.bnd-mood-choice')],art=dialog.querySelector('.bnd-mood-scene-art'),feeling=document.getElementById('bnd-mood-feeling'),description=document.getElementById('bnd-mood-description'),shelf=dialog.querySelector('.bnd-mood-shelf'),results=document.getElementById('bnd-mood-results'),status=document.getElementById('bnd-mood-status'),title=document.getElementById('bnd-mood-title');
 const moods={
- calm:{label:'Calm',description:'Let the world slow down for a little while.',art:'/library-preview/library-magnolia-v7-desktop-start.webp',picks:['the-last-step-the-first-trace','return-to-the-first-age','the-spark-code','le-code-de-letincelle']},
- mystery:{label:'Mystery',description:'Follow the clues. Question what you think you know.',art:'/assets/mood/mystery.webp',picks:['veritasis','the-13th-10-03','zidarun-duat','the-death-filter','atlas','latitude-91-inside-or-outside','the-universe-that-died-twice']},
- adventure:{label:'Adventure',description:'Leave the familiar behind and discover an extraordinary world.',art:'/assets/mood/adventure.webp',picks:['latitude-91-inside-or-outside','nodia','vareth','eradyn','zirat','kryvan','thareon','herythan','karveth','atherion','elyndar','the-universe-that-died-twice','atlas','zidarun-duat','fuck-earth','my-genius-partner-is-terror','overpark','utcn']},
- romance:{label:'Romance',description:'Make room for tenderness, connection and a little magic.',art:'/assets/mood/romance.webp',picks:['the-spark-code','h2l1-happiness-formula','le-code-de-letincelle','my-angel-my-problem','christmas-uninvited','how-to-break-up-in-public','engaged-by-typo']},
- laughter:{label:'Laughter',description:'Take life a little less seriously for a few pages.',art:'/assets/mood/laughter.webp',picks:['pact-with-ailo','pact-with-ailo-2','love-sir','fuck-earth','my-genius-partner-is-terror','my-angel-my-problem','christmas-uninvited','how-to-break-up-in-public','engaged-by-typo']},
- children:{label:'For children',description:'Curious hearts, little adventures and stories to share.',art:'/assets/mood/children.webp',picks:['moki-pip-the-carrot-map','moki-pip-the-sneezing-wood','moki-pip-the-last-christmas-light','moki-and-the-flower-on-the-hill','mufilo']}
+ calm:{label:'Calm',description:'Let the world slow down for a little while.',art:'/assets/mood/calm-waterfall-v5-poster.webp',picks:['the-last-step-the-first-trace','return-to-the-first-age','the-spark-code','le-code-de-letincelle']},
+ mystery:{label:'Mystery',description:'Follow the clues. Question what you think you know.',art:'/assets/mood/mystery-v2-clean-poster.webp',picks:['veritasis','the-13th-10-03','zidarun-duat','the-death-filter','atlas','latitude-91-inside-or-outside','the-universe-that-died-twice']},
+ adventure:{label:'Adventure',description:'Leave the familiar behind and discover an extraordinary world.',art:'/assets/mood/adventure-ruins-v2-poster.webp',picks:['latitude-91-inside-or-outside','nodia','vareth','eradyn','zirat','kryvan','thareon','herythan','karveth','atherion','elyndar','the-universe-that-died-twice','atlas','zidarun-duat','fuck-earth','my-genius-partner-is-terror','overpark','utcn']},
+ romance:{label:'Romance',description:'Make room for tenderness, connection and a little magic.',art:'/assets/mood/romance-bench-v1-poster.webp',picks:['the-spark-code','h2l1-happiness-formula','le-code-de-letincelle','my-angel-my-problem','christmas-uninvited','how-to-break-up-in-public','engaged-by-typo']},
+ laughter:{label:'Laughter',description:'Take life a little less seriously for a few pages.',art:'/assets/mood/laughter-robot-v1-poster.webp',picks:['pact-with-ailo','pact-with-ailo-2','love-sir','fuck-earth','my-genius-partner-is-terror','my-angel-my-problem','christmas-uninvited','how-to-break-up-in-public','engaged-by-typo']},
+ children:{label:'For children',description:'Curious hearts, little adventures and stories to share.',art:'/assets/mood/children-fireflies-v1-poster.webp',picks:['moki-pip-the-carrot-map','moki-pip-the-sneezing-wood','moki-pip-the-last-christmas-light','moki-and-the-flower-on-the-hill','mufilo']}
 };
 let catalog=[["the-spark-code","The Spark Code","English · Romance, speculative fiction"],["h2l1-happiness-formula","H2L1 — Happiness Formula","English · Romance"],["fuck-earth","Fuck… Earth!","English · Speculative fiction"],["my-genius-partner-is-terror","My Genius Partner Is Terror","English · Speculative fiction"],["veritasis","Veritasis","English · Mystery, speculative fiction"],["pact-with-ailo","Pact with AILO","English · Speculative fiction"],["zidarun-duat","Zidarun Duat","English · Mystery, speculative fiction"],["the-last-step-the-first-trace","The Last Step. The First Trace.","English · Reflection"],["overpark","Overpark","English · Technology"],["utcn","UTCN","English · Technology"],["le-code-de-letincelle","Le Code de l’Étincelle","Français · Romance, speculative fiction"],["moki-and-the-flower-on-the-hill","Moki and the Flower on the Hill","English · Children’s books"],["the-13th-10-03","The 13th 10.03","English · Mystery, speculative fiction"],["return-to-the-first-age","Return to the First Age","English · Reflection"],["mufilo","Mufilo","English · Children’s books"],["latitude-91-inside-or-outside","LATITUDE 91° — Inside or Outside?","English · Speculative fiction"],["nodia","NODIA","English · Speculative fiction"],["vareth","VARETH","English · Speculative fiction"],["my-angel-my-problem","My Angel, My Problem","English · Romance, speculative fiction"],["eradyn","ERADYN","English · Science fiction"],["zirat","ZIRAT","English · Science fiction"],["moki-pip-the-carrot-map","Moki & Pip — The Carrot Map","English · Children’s books"],["moki-pip-the-sneezing-wood","Moki & Pip — The Sneezing Wood","English · Children’s books"],["pact-with-ailo-2","Pact with AILO 2","English · Comedy"],["atlas","A Thousand Lies About Salvation","English · Science fiction thriller"],["love-sir","L.O.V.E Sir!","English · Military comedy"],["christmas-uninvited","Christmas, Uninvited","English · Romantic comedy"],["moki-pip-the-last-christmas-light","Moki & Pip — The Last Christmas Light","English · Children’s books"],["kryvan","KRYVAN","English · Science fiction"],["thareon","THAREON","English · Science fiction"],["herythan","HERYTHAN","English · Science fiction"],["karveth","KARVETH","English · Science fiction"],["the-universe-that-died-twice","The Universe That Died Twice","English · Science fiction"],["how-to-break-up-in-public","How to Break Up in Public","English · Romantic comedy"],["engaged-by-typo","ENGAGED BY TYPO","English · Romantic comedy"],["the-death-filter","THE DEATH FILTER","English · Science fiction thriller"],["atherion","ATHERION","English · Science fiction"],["elyndar","ELYNDAR","English · Science fiction"]];
 let active=null,loaded=false,refreshPromise=null,lastChoice=null,quotePromise=null,quoteList=[],quoteIndex=0,quoteTicket=0;
@@ -19,7 +19,11 @@ const calmDesktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min
 let calmTicket=0,calmUserPaused=false,calmSession=false,calmPhase='intro',liveMood=null;
 const cinematicSources={
  calm:{intro:null,ambient:'/assets/mood/calm-waterfall-v5.mp4',poster:'/assets/mood/calm-waterfall-v5-poster.webp',label:'garden'},
- mystery:{intro:'/assets/mood/mystery-intro-v1.mp4',ambient:'/assets/mood/mystery-ambient-v1.mp4',poster:'/assets/mood/mystery-v1-poster.webp',label:'scene'}
+ mystery:{intro:'/assets/mood/mystery-intro-v2-clean.mp4',ambient:'/assets/mood/mystery-ambient-v2-clean.mp4',poster:'/assets/mood/mystery-v2-clean-poster.webp',label:'scene'},
+ adventure:{intro:'/assets/mood/adventure-ruins-v2-intro.mp4',ambient:'/assets/mood/adventure-ruins-v2-ambient.mp4',poster:'/assets/mood/adventure-ruins-v2-poster.webp',label:'scene'},
+ romance:{intro:null,ambient:'/assets/mood/romance-bench-v1-ambient.mp4',poster:'/assets/mood/romance-bench-v1-poster.webp',label:'scene'},
+ laughter:{intro:null,ambient:'/assets/mood/laughter-robot-v1-ambient.mp4',poster:'/assets/mood/laughter-robot-v1-poster.webp',label:'scene'},
+ children:{intro:null,ambient:'/assets/mood/children-fireflies-v1-ambient.mp4',poster:'/assets/mood/children-fireflies-v1-poster.webp',label:'scene'}
 };
 const calmClips=[calmIntro,calmAmbient];
 const activeCalmVideo=()=>calmPhase==='intro'?calmIntro:calmAmbient;
@@ -59,10 +63,36 @@ calmClips.forEach(video=>{
 });
 calmIntro.addEventListener('ended',()=>{if(calmSession&&calmPhase==='intro'){calmPhase='ambient';startCalm();motionLabel()}});
 calmIntro.addEventListener('error',()=>{if(calmSession&&calmPhase==='intro'){calmPhase='ambient';startCalm();}});
-calmAmbient.addEventListener('error',()=>{if(calmPhase==='ambient')motionLabel();});
+calmAmbient.addEventListener('error',()=>{if(calmPhase==='ambient'){delete calmBackdrop.dataset.playing;motionLabel();}});
 calmMotion.addEventListener('click',()=>{if(activeCalmVideo().paused){calmUserPaused=false;startCalm()}else{calmUserPaused=true;++calmTicket;pauseCalmClips();}motionLabel()});
 calmDesktop.addEventListener('change',syncCalm);calmReduced.addEventListener('change',syncCalm);document.addEventListener('visibilitychange',syncCalm);
 window.addEventListener('pagehide',()=>{++calmTicket;pauseCalmClips()});
+
+const portalVideos=[...chooser.querySelectorAll('.bnd-portal-preview')],portalMotion=chooser.querySelector('.bnd-portal-motion');
+let portalPaused=false;
+function syncPortals(){
+ const visible=dialog.open&&dialog.dataset.screen==='choose'&&!chooser.hidden;
+ const allowed=visible&&calmDesktop.matches&&!calmBlocked();
+ if(portalMotion){portalMotion.hidden=!allowed;portalMotion.textContent=portalPaused?'Play previews':'Pause previews';}
+ for(const v of portalVideos){
+  if(allowed&&!portalPaused){
+   if(!v.getAttribute('src'))v.src=v.dataset.portalSrc;
+   if(v.paused)v.play().catch(()=>{});
+  }else{
+   v.pause();
+   if(calmReduced.matches||navigator.connection?.saveData)v.removeAttribute('data-ready');
+  }
+ }
+}
+portalVideos.forEach(v=>{
+ v.addEventListener('playing',()=>{if(dialog.open&&dialog.dataset.screen==='choose'&&!v.paused)v.setAttribute('data-ready','')});
+ v.addEventListener('error',()=>v.removeAttribute('data-ready'));
+});
+portalMotion?.addEventListener('click',()=>{portalPaused=!portalPaused;syncPortals()});
+calmDesktop.addEventListener('change',syncPortals);
+calmReduced.addEventListener('change',syncPortals);
+document.addEventListener('visibilitychange',syncPortals);
+window.addEventListener('pagehide',()=>portalVideos.forEach(v=>v.pause()));
 
 function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=1').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
 function showQuote(){
@@ -129,24 +159,24 @@ function refresh(){
 function select(choice){
  const id=choice.dataset.mood,mood=moods[id];if(!mood)return;
  active=id;lastChoice=choice;dialog.dataset.theme=id;dialog.dataset.screen='experience';dialog.setAttribute('aria-labelledby','bnd-mood-feeling');
- chooser.hidden=true;experience.hidden=false;
+ chooser.hidden=true;experience.hidden=false;syncPortals();
  art.src=mood.art;feeling.textContent=mood.label;description.textContent=mood.description;render(id);
  syncCalm();shelf.scrollTop=0;feeling.focus({preventScroll:true});
 }
 function showChooser(restore=true){
  active=null;if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
  experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){recommendation.hidden=true;recommendation.replaceChildren()}
- if(restore)(lastChoice||title).focus({preventScroll:true});
+ syncPortals();if(restore)(lastChoice||title).focus({preventScroll:true});
 }
 function prepare(){
  if(loaded)return;loaded=true;
  for(const img of chooser.querySelectorAll('[data-mood-art]')){
-  const mood=moods[img.dataset.moodArt];if(mood)img.src=img.dataset.moodArt==='calm'&&calmDesktop.matches?'/assets/mood/calm-waterfall-v5-cover.webp':mood.art;
+  const id=img.dataset.moodArt,mood=moods[id];if(mood)img.src=id==='calm'?'/assets/mood/calm-portal-v1.webp':id==='mystery'?'/assets/mood/mystery-portal-v1.webp':id==='adventure'?'/assets/mood/adventure-ruins-v2-portal.webp':id==='romance'?'/assets/mood/romance-bench-v1-portal.webp':id==='laughter'?'/assets/mood/laughter-robot-v1-portal.webp':id==='children'?'/assets/mood/children-fireflies-v1-portal.webp':mood.art;
  }
 }
 trigger.addEventListener('click',event=>{
  event.preventDefault();event.stopPropagation();if(dialog.open)return;
- prepare();showChooser(false);lastChoice=null;dialog.showModal();trigger.setAttribute('aria-expanded','true');title.focus({preventScroll:true});refresh();
+ prepare();showChooser(false);lastChoice=null;dialog.showModal();trigger.setAttribute('aria-expanded','true');title.focus({preventScroll:true});requestAnimationFrame(syncPortals);refresh();
 });
 choices.forEach(choice=>choice.addEventListener('click',()=>select(choice)));
 dialog.querySelector('.bnd-mood-back').addEventListener('click',()=>showChooser());
