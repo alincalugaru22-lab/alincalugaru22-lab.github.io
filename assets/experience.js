@@ -24,11 +24,12 @@ try{const p=JSON.parse(localStorage.getItem('bnd-reader-prefs-v1')||'{}');if(the
 function savePreferences(){try{localStorage.setItem('bnd-reader-prefs-v1',JSON.stringify(preferences))}catch{}}
 function applyTheme(){root.dataset.readerTheme=preferences.theme;const label='Reading theme: '+themeNames[preferences.theme];themeBtn.title=label;themeBtn.setAttribute('aria-label',label)}
 themeBtn.onclick=()=>{if(busy)return;preferences.theme=themes[(themes.indexOf(preferences.theme)+1)%themes.length];applyTheme();savePreferences();cached=null;draw();themeBtn.focus({preventScroll:true})};applyTheme();
+const FREE_PAGE_LIMIT=15,ART_PAGE_LIMIT=5;
 function refreshBookmarks(){
  for(const link of document.querySelectorAll('.bnd-read-choice[data-reader-slug]')){
-  const saved=bookmarks[link.dataset.readerSlug],resume=Number.isInteger(saved?.page)&&saved.page>0;
+  const saved=bookmarks[link.dataset.readerSlug],resume=saved?.mode!=='art'&&Number.isInteger(saved?.page)&&saved.page>0;
   link.textContent=t(resume?'Resume reading':'Read sample');
-  if(resume)link.setAttribute('aria-label',t('Resume reading')+' · '+t('Page')+' '+(saved.page+1));
+  if(resume)link.setAttribute('aria-label',t('Resume reading')+' · '+t('Page')+' '+Math.min(saved.page+1,FREE_PAGE_LIMIT));
   else link.removeAttribute('aria-label');
  }
 }
@@ -239,7 +240,6 @@ function content(target,index,items){
  for(const txt of items)copy.append(el('p',null,txt));
  return copy;
 }
-const FREE_PAGE_LIMIT=15,ART_PAGE_LIMIT=5;
 function makeBalanced(paras){
  // Divide a short authentic excerpt into nonempty reading leaves, preserving
  // every word, order and paragraph boundary. Prefer a nearby sentence break.

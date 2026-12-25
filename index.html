@@ -599,6 +599,9 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   right:8px!important; max-width:27vw;
  }
 }
+@media (aspect-ratio > 4/5){
+ #book[data-view="entrance"] #bnd-old-frame picture #entrance-fallback{width:1280px!important;height:720px!important;object-fit:cover!important}
+}
 #bnd-studio-demo,#studio-site-nav{display:none}
 @media(max-width:720px){
  #library-index .book-filters .amazon-market{grid-column:1/-1;min-width:0}
@@ -641,9 +644,10 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   <div id="bnd-old-door" aria-hidden="true">
     <div id="bnd-old-frame">
       <picture>
-        <source media="(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)" srcset="/entrance/studio-gemini.webp">
-        <source media="(aspect-ratio > 4/5)" srcset="/entrance/door-desktop-v6.webp">
-        <img id="entrance-fallback" class="entrance-fallback" src="./entrance/door-poster-planar-v43.webp" alt="" width="768" height="1344" decoding="async" fetchpriority="high" aria-hidden="true">
+        <source media="(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)" srcset="/entrance/studio-gemini.webp" width="1280" height="720">
+        <source media="(aspect-ratio > 4/5)" srcset="/entrance/door-desktop-v6.webp" width="1280" height="720">
+        <source srcset="/entrance/door-poster-planar-v43.webp" width="768" height="1344">
+        <img id="entrance-fallback" class="entrance-fallback" src="./entrance/door-poster-planar-v43.webp" alt="" decoding="async" fetchpriority="high" aria-hidden="true">
       </picture>
       <video id="film" class="film" muted playsinline loop preload="none" aria-hidden="true">
         <source data-src="./entrance/door-ambient-planar-v43.mp4" type="video/mp4">
@@ -1009,7 +1013,7 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
 
 
 
-<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=awakening-26a" defer></script><script src="/library-preview/magnolia-v7.js?v=rotation-26a" defer></script><script src="/assets/core.js?v=awakening-26a" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=shared-focus-26a" defer></script><script src="/assets/experience.js?v=awakening-26a" defer></script>
+<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=awakening-26a" defer></script><script src="/library-preview/magnolia-v7.js?v=rotation-26a" defer></script><script src="/assets/core.js?v=awakening-26a" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=shared-focus-26a" defer></script><script src="/assets/experience.js?v=awakening-26b" defer></script>
 <script src="/contact/contact.js?v=direct-20261224" defer></script><script src="/assets/refinement-v17.js?v=final-finish-20261224" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
