@@ -63,3 +63,9 @@
 
 /* Keep the shared editorial blockquote background off the dark motto. */
 .author-profile .closing blockquote{background:transparent;color:#f6f1e7;border:0}
+
+/* Maintain contrast where the mobile byline crosses the portrait. */
+@media (max-width:650px){
+ .author-profile .hero::after{background:linear-gradient(0deg,#0f1b2a 0%,#0f1b2ae8 19%,#0f1b2abc 36%,transparent 55%)}
+ .author-profile .identity .kicker{color:#f4d8a0}
+}

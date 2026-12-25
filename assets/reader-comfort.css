@@ -21,3 +21,19 @@
 #individual-reader[data-reader-theme="night"] .bnd-related-feedback{color:#e0e1e4!important}
 #individual-reader[data-reader-theme="night"] .sr-copy{scrollbar-color:#786f60 #181c24}
 #individual-reader[data-reader-theme="sepia"] .sr-copy{scrollbar-color:#a88e62 #eee0c2}
+
+/* Keep paper navigation readable and keyboard focus visible at the viewport edge. */
+#individual-reader[data-v6-single] #sr-book{touch-action:pan-y pinch-zoom}
+#individual-reader[data-v6-single] :is(#sr-book,.sr-copy):focus-visible{
+ outline:2px solid currentColor!important;outline-offset:-3px!important
+}
+#individual-reader[data-v6-single] :is(.sr-reading-header,.sr-navigation,.sr-series,.sr-promo) :is(button,a):focus-visible{
+ outline:2px solid currentColor!important;outline-offset:-3px!important
+}
+#individual-reader[data-v6-single] :is(.sr-copy .sr-chapter,.sr-promo .sr-edition){color:#70542f}
+#individual-reader[data-v6-single][data-reader-theme="sepia"] :is(#ir-title,#sr-counter){color:#664a25!important}
+#individual-reader[data-reader-theme="night"] .bnd-related{color:#e0e1e4}
+#individual-reader[data-reader-theme="night"] .bnd-related :is(button,a){color:#e5d1a0}
+@media(forced-colors:active){
+ #individual-reader[data-v6-single] :is(button,a,#sr-book,.sr-copy):focus-visible{outline-color:Highlight!important}
+}

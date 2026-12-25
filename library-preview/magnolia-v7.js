@@ -4,15 +4,16 @@
   const world = document.querySelector('#library-world');
   const scene = world?.querySelector('[data-layout="magnolia-v7"]');
   if (!scene) return;
-  const wide = matchMedia('(min-aspect-ratio:6/5)').matches;
+  const media = matchMedia('(min-aspect-ratio:6/5)');
+  let wide = media.matches;
   const format = wide ? 'desktop' : 'mobile';
-  const path = '/library-preview/library-magnolia-v7-' + format;
+  let path = '/library-preview/library-magnolia-v7-' + format;
   scene.dataset.format = format;
   world.style.setProperty('--library-backdrop', 'url("' + path + '-start.webp")');
   // Keep the accepted geometry from the source clips; for an unusually wide
   // or tall display allow natural scenery at the margins, not black bars.
-  const sourceW = wide ? 832 : 480, sourceH = wide ? 480 : 832;
-  const woodBelowBooks = wide ? 25 : 88;
+  let sourceW = wide ? 832 : 480, sourceH = wide ? 480 : 832;
+  let woodBelowBooks = wide ? 25 : 88;
   function fitFrame() {
     const w=world.clientWidth, h=world.clientHeight;
     if(!w||!h) return;
@@ -52,6 +53,29 @@
   }
   const intro = scene.querySelector('#library-film');
   intro.addEventListener('error', finalStill);
+  // The cover positions and native source must change in the same frame.
+  media.addEventListener('change', () => {
+    wide=media.matches;
+    const variant=wide?'desktop':'mobile';
+    path='/library-preview/library-magnolia-v7-'+variant;
+    sourceW=wide?832:480;sourceH=wide?480:832;woodBelowBooks=wide?25:88;
+    island.width=sourceW;island.height=sourceH;
+    scene.dataset.format=variant;
+    const visible=world.getAttribute('aria-hidden')==='false';
+    const plate=path+(visible||still?'-poster.webp':'-start.webp');
+    world.style.setProperty('--library-backdrop','url("'+plate+'")');
+    if(island.hasAttribute('data-src'))island.dataset.src=plate;
+    else island.src=plate;
+    for(const [id,kind] of [['library-film','intro'],['library-tail','ambient']]){
+      const clip=scene.querySelector('#'+id),source=clip.querySelector('source');
+      clip.pause();clip.preload='none';
+      if(clip.hasAttribute('data-poster'))clip.dataset.poster=plate;
+      else clip.poster=plate;
+      source.removeAttribute('src');source.dataset.src=path+'-'+kind+'.mp4';
+      clip.load();
+    }
+    fitFrame();world.dispatchEvent(new Event('bnd:library-format'));
+  });
   // If autoplay is unavailable, the real closed covers remain readable/clickable.
   let fallback;
   new MutationObserver(()=>{

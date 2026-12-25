@@ -4,7 +4,10 @@
   // toggle mirrors native text-track selection without touching video playback.
   const entries = new WeakMap();
   const preference = new Map();
-  const tracks = window.BNDTrailerCaptionFiles || {};
+  // The universe feature is a different film from the Volume I book trailer.
+  const tracks = {...window.BNDTrailerCaptionFiles,
+    'latitude-universe-3min':{lang:'en',label:'English subtitles',src:'/published/trailers/captions/latitude-universe-3min.en.vtt'}
+  };
   function disconnect(video, removeTrack = false) {
     const state = entries.get(video);
     if (!state) return;
@@ -24,8 +27,8 @@
     button.className = 'bnd-caption-toggle';
     button.type = 'button';
     button.textContent = 'CC';
-    button.setAttribute('aria-label', track.label || 'English narration subtitles');
-    button.title = track.label || 'English narration subtitles';
+    button.setAttribute('aria-label', 'CC — ' + (track.label || 'English narration subtitles'));
+    button.title = 'CC — ' + (track.label || 'English narration subtitles');
     let failed = false;
     const sync = () => {
       const showing = track.track.mode === 'showing';
@@ -37,8 +40,8 @@
       track.track.mode = 'disabled';
       button.disabled = true;
       button.setAttribute('aria-pressed', 'false');
-      button.setAttribute('aria-label', 'Narration subtitles unavailable');
-      button.title = 'Narration subtitles unavailable';
+      button.setAttribute('aria-label', 'CC — Narration subtitles unavailable');
+      button.title = 'CC — Narration subtitles unavailable';
     };
     button.addEventListener('click', () => {
       if (failed) return;

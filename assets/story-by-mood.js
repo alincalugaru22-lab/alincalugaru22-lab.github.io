@@ -80,7 +80,10 @@ function syncPortals(){
    if(v.paused)v.play().catch(()=>{});
   }else{
    v.pause();
-   if(calmReduced.matches||navigator.connection?.saveData)v.removeAttribute('data-ready');
+   if(!visible||calmReduced.matches||navigator.connection?.saveData){
+    v.removeAttribute('data-ready');
+    if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}
+   }
   }
  }
 }
@@ -124,8 +127,13 @@ function belongs(id,genre){
 }
 function createLink(book){
  const [slug,name,genre]=book,a=document.createElement('a');
- a.className='bnd-mood-book';a.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';a.setAttribute('aria-label','Read free preview of '+name);
- const cover=document.createElement('img');cover.src='/published/covers/'+slug+'-256.webp';if(Object.hasOwn(cinematicSources,active)&&calmDesktop.matches)cover.src='/published/covers/'+slug+'.webp';cover.alt='';cover.width=128;cover.height=192;cover.loading='lazy';cover.decoding='async';
+ a.className='bnd-mood-book';a.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';
+ const cover=document.createElement('img');
+ const path='/published/covers/'+slug;
+ cover.loading='lazy';cover.decoding='async';
+ const compact=["kryvan", "thareon", "herythan", "karveth"].includes(slug);
+ cover.srcset=path+'-256.webp 1x, '+path+(compact?'.webp 2x':'-480.webp 2x, '+path+'.webp 3x');
+ cover.src=path+'-256.webp';cover.alt='';cover.width=128;cover.height=192;
  const heading=document.createElement('strong');heading.textContent=name;
  const detail=document.createElement('small');detail.textContent=genre;
  const read=document.createElement('span');read.className='bnd-mood-read';read.textContent='Read free preview';

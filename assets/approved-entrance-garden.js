@@ -11,7 +11,7 @@ const arrivalFile=()=>mode==='desktop'?desktopBird:'/garden/arrival-3s-mobile.mp
 const arrivalPoster=()=>mode==='desktop'?desktopBirdPoster:'/garden/arrival-3s-mobile.webp';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let ambientEpoch=0;
-function canAnimate(){return !document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData;}
+function canAnimate(){return !stage.hasAttribute("data-background-paused")&&!document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData;}
 function stopAmbient(){ambientEpoch++;ambient.pause();ambient.removeAttribute('data-nature-active');}
 function syncAmbient(){
   if(!activeGarden||!settled||!stage.hasAttribute('data-garden-finished')||!canAnimate()){stopAmbient();return;}
@@ -43,7 +43,7 @@ function showArrival(){
 }
 function finishGarden(){
   showFinal();stage.setAttribute('data-garden-finished','');stage.setAttribute('data-garden-fallback','');
-  window.BNDSceneMedia?.finish();syncAmbient();
+  window.BNDSceneMedia?.finish();syncAmbient();labelMotion();
 }
 function fallback(){
   if(activeGarden&&!stage.hasAttribute('data-garden-finished'))finishGarden();
@@ -178,6 +178,34 @@ function layout(){
   for(const [k,v] of Object.entries({'--garden-base-w':g.bw+'px','--garden-base-h':g.bh+'px','--garden-render-w':g.w+'px','--garden-render-h':g.h+'px','--garden-sx':g.sx,'--garden-sy':g.sy,'--garden-left':g.x+'px','--garden-top':g.y+'px','--touch-min':(44/g.sy)+'px','--opening-width':d.w+'px','--opening-height':d.h+'px','--opening-left':d.x+'px','--opening-top':d.y+'px'}))stage.style.setProperty(k,v);
   syncOpeningFrame();
 }
+// Let readers reveal the motion control without covering the artwork at rest.
+const motion=document.getElementById('scene-motion');
+let motionTimer;
+function revealMotion(event){
+ if(!motion||motion.hidden||(event&&event.target.closest('a,button,input,select,textarea,dialog,summary,[role="button"]')&&!event.target.closest('#scene-motion,#entrance-music,#world-sound')))return;
+ clearTimeout(motionTimer);
+ motion.setAttribute('data-revealed','');
+ motionTimer=setTimeout(()=>motion.removeAttribute('data-revealed'),5000);
+}
+stage.addEventListener('pointerup',revealMotion,{passive:true});
+// On narrow touch screens the door occupies the entire background.
+if(matchMedia('(pointer:coarse)').matches)setTimeout(()=>{
+ if(stage.dataset.phase==='intro'&&mobile.matches&&!document.hidden&&!document.querySelector('dialog[open]'))revealMotion();
+},5500);
+function labelMotion(){
+ if(!motion)return;
+ motion.hidden=reducedMotion.matches||!!navigator.connection?.saveData||
+   !(stage.dataset.phase==='intro'||(activeGarden&&settled));
+ if(motion.hidden)motion.removeAttribute('data-revealed');
+ motion.textContent=stage.hasAttribute('data-background-paused')?'Play animation':'Pause animation';
+}
+motion?.addEventListener('click',()=>{
+ stage.toggleAttribute('data-background-paused');
+ labelMotion();syncAmbient();syncDesk();
+ stage.dispatchEvent(new Event('bnd:motion'));
+});
+reducedMotion.addEventListener('change',labelMotion);
+window.addEventListener('pageshow',e=>{if(e.persisted){syncAmbient();syncDesk()}});
 function home(){
   const phase=stage.dataset.phase,active=phase==='world'&&stage.dataset.view==='scene'&&(!location.hash||location.hash==='#book');
   stage.toggleAttribute('data-garden-home',active);
@@ -194,7 +222,7 @@ function home(){
   }
   if(activeGarden&&!active&&phase==='world'&&settled)finishGarden();
   activeGarden=active;
-  if(!active)clearTimeout(arrivalWatch);syncAmbient();
+  if(!active)clearTimeout(arrivalWatch);syncAmbient();labelMotion();
   layout();syncDesk();
 }
 const opening=document.getElementById('opening-film');

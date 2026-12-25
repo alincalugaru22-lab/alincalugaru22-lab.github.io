@@ -214,13 +214,13 @@ def visit(page, origin, path="/"):
     require(urlsplit(page.url).netloc == urlsplit(origin).netloc, "localhost_only")
 
 
-def ready_reader(page, expect):
+def ready_reader(page, expect, ending=False):
     dialog = page.locator("#individual-reader")
     expect(dialog).to_have_attribute("open", "")
     expect(page.locator("#sr-reader")).to_be_visible()
     expect(page.locator("#sr-opening")).to_be_hidden()
     expect(page.locator("#sr-sheet")).to_be_visible()
-    expect(page.locator("#sr-counter")).to_have_text(COUNTER)
+    expect(page.locator("#sr-counter")).to_have_text("Continue reading" if ending else COUNTER)
     require(dialog.evaluate("(el) => el.matches(':modal')"), "reader_is_modal")
     return dialog
 
@@ -239,21 +239,24 @@ def assert_counter(page, expect, n, total):
         re.compile(rf"^\s*{n}\s*/\s*{total}\s*$")
     )
     expect(page.locator("#sr-counter")).to_have_attribute(
-        "aria-label", re.compile(rf"^Page {n} of {total}(?: — End of free preview)?$")
+        "aria-label", f"Page {n} / {total}"
     )
 
 
 def test_skip(page, origin, expect, mark):
     visit(page, origin)
     expect(page.locator("#book")).to_have_attribute("data-phase", "intro")
-    skip = page.locator("#skip-intro")
+    studio = page.locator(".studio-door").is_visible()
+    skip = page.locator(".studio-door" if studio else "#skip-intro")
     expect(skip).to_be_visible()
     expect(skip).to_be_enabled()
     mark("skip_ready")
     # Verify a real decoded visual poster (not video) at the entrance.
     page.wait_for_function(
-        """() => {const film = document.querySelector('#film');
-        return film && film.getAttribute('poster')?.includes('door-poster-planar-v43.webp');}"""
+        """desktop => {const image = document.querySelector(desktop ? '#bnd-studio-plane > img' : '#entrance-fallback');
+        return image?.complete && image.naturalWidth > 0 &&
+          image.currentSrc.endsWith(desktop ? 'studio-gemini.webp' : 'door-poster-planar-v43.webp');}""",
+        arg=studio
     )
     skip.click()
     expect(page.locator("#book")).to_have_attribute("data-phase", "world")
@@ -285,16 +288,22 @@ def trap(page, dialog, backwards=False):
 
 def test_mood(page, origin, expect, mark):
     visit(page, origin)
-    trigger = page.locator("#bnd-mood-inscription")
+    inscription = page.locator("#bnd-mood-inscription")
+    studio = page.locator(".studio-door").is_visible()
+    trigger = page.locator('.studio-target[data-mood="calm"]') if studio else inscription
     dialog = page.locator("#bnd-mood-dialog")
     expect(trigger).to_be_visible()
     expect(trigger).to_be_enabled()
     trigger.click()
     expect(dialog).to_be_visible()
     expect(dialog).to_have_attribute("open", "")
+    if studio:
+        expect(dialog).to_have_attribute("data-theme","calm")
+        expect(dialog).to_have_attribute("data-screen","experience")
+        dialog.locator(".bnd-mood-back").click()
     expect(dialog).to_have_attribute("data-screen", "choose")
-    expect(trigger).to_have_attribute("aria-expanded", "true")
-    expect(page.locator("#bnd-mood-title")).to_be_focused()
+    expect(inscription).to_have_attribute("aria-expanded", "true")
+    expect(page.locator('.bnd-mood-choice[data-mood="calm"]' if studio else '#bnd-mood-title')).to_be_focused()
     require(dialog.evaluate("d => d.matches(':modal')"), "mood_is_modal")
     trap(page, dialog)
     trap(page, dialog, backwards=True)
@@ -311,7 +320,7 @@ def test_mood(page, origin, expect, mark):
     mark("mood_selection_back_focus")
     page.keyboard.press("Escape")
     expect(dialog).to_be_hidden()
-    expect(trigger).to_have_attribute("aria-expanded", "false")
+    expect(inscription).to_have_attribute("aria-expanded", "false")
     expect(trigger).to_be_focused()
     mark("mood_escape_focus_restore")
 
@@ -398,9 +407,9 @@ def test_history(page, origin, expect, mark):
 SERIES_A="moki-pip-the-carrot-map"
 SERIES_B="moki-pip-the-sneezing-wood"
 
-def wait_slug(page,expect,slug):
+def wait_slug(page,expect,slug,ending=False):
     page.wait_for_function("(slug) => history.state?.bndReader === slug",arg=slug)
-    return ready_reader(page,expect)
+    return ready_reader(page,expect,ending)
 
 def series_path(page,origin,expect,mark,direct):
     if direct:
@@ -451,7 +460,7 @@ def test_all_readers(page,origin,expect,mark):
         visit(page,origin,f'/?read={slug}&skiptrailer=1#library-index')
         dialog=ready_reader(page,expect)
         n,total=counter(page)
-        require(n==1 and total==16,'fifteen_content_pages_plus_purchase')
+        require(n==1 and total==15,'fifteen_content_pages')
         for current in range(1,16):
             assert_counter(page,expect,current,total)
             page.wait_for_function("""() => {
@@ -460,7 +469,7 @@ def test_all_readers(page,origin,expect,mark):
                return im ? im.complete && im.naturalWidth>0 : (s.innerText||'').trim().length>0;
             }""")
             page.locator('#sr-next').press('Enter')
-        assert_counter(page,expect,16,16)
+        expect(page.locator('#sr-counter')).to_have_text('Continue reading')
         expect(page.locator('#sr-sheet .sr-promo')).to_be_visible()
         require(page.locator('#sr-sheet a[data-amazon-original-edition]').count()>0,'purchase_original_link_present')
         expect(page.locator('#sr-next')).to_be_disabled()
@@ -476,6 +485,8 @@ def advance_to_promo(page,expect):
         page.locator('#sr-next').press('Enter')
         n+=1
         assert_counter(page,expect,n,total)
+    page.locator('#sr-next').press('Enter')
+    expect(page.locator('#sr-counter')).to_have_text('Continue reading')
     expect(page.locator('#sr-sheet .sr-promo')).to_be_visible()
     return total
 
@@ -498,8 +509,9 @@ def discover_path(page,origin,expect,mark,direct):
     _,target_total=counter(page)
     assert_counter(page,expect,1,target_total)
     page.go_back(wait_until='commit',timeout=15000)
-    wait_slug(page,expect,SLUG)
-    assert_counter(page,expect,total,total)
+    wait_slug(page,expect,SLUG,ending=True)
+    expect(page.locator('#sr-counter')).to_have_attribute('aria-label','Continue reading')
+    expect(page.locator('#sr-sheet .sr-promo')).to_be_visible()
     page.go_forward(wait_until='commit',timeout=15000)
     wait_slug(page,expect,slug)
     assert_counter(page,expect,1,target_total)

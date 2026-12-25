@@ -3,6 +3,7 @@
 const stage=document.getElementById('book'), plane=document.getElementById('bnd-studio-plane'),video=document.getElementById('bnd-studio-video'),nav=document.getElementById('bnd-studio-nav');
 if(!stage||!plane||!video||!nav)return;
 const desktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let inViewport=true;
 let epoch=0,lastActive=false,dialogOrigin=null;
 const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover,.studio-adventure-cover,.studio-romance-cover,.studio-laughter-cover,.studio-children-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
 function layout(){
@@ -15,7 +16,7 @@ function layout(){
 function sync(){
  const active=desktop.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
  if(active){const poster=plane.querySelector('img');if(!poster.getAttribute('src'))poster.src=poster.dataset.studioSrc;}
- const shouldPlay=active&&!reduced.matches&&!document.hidden&&!navigator.connection?.saveData&&!moodDialog?.open;
+ const shouldPlay=active&&!stage.hasAttribute('data-background-paused')&&inViewport&&!reduced.matches&&!document.hidden&&!navigator.connection?.saveData&&!moodDialog?.open;
  for(const {video:coverVideo,poster} of moodCovers){
   if(active&&poster&&!poster.getAttribute('src'))poster.src=poster.dataset.coverPoster;
   if(!coverVideo)continue;
@@ -28,7 +29,13 @@ function sync(){
   if(!video.getAttribute('src'))video.src='/entrance/studio-gemini.mp4';
   if(video.paused){const ticket=++epoch;video.play().then(()=>{if(ticket!==epoch||!desktop.matches||document.hidden)video.pause();else if(video.readyState>=2)video.setAttribute('data-ready','')}).catch(()=>{});}
  }
- if(!active&&lastActive&&video.readyState)video.currentTime=0;
+ if(!active&&lastActive){
+  // Free all seven studio decoders when another scene takes over.
+  for(const clip of [video,...moodCovers.map(c=>c.video)]){
+   if(!clip?.hasAttribute('src'))continue;
+   clip.removeAttribute('src');clip.load();
+  }
+ }
  lastActive=active;
  layout();
 }
@@ -48,8 +55,12 @@ nav.addEventListener('click',event=>{
 document.getElementById('studio-site-nav').addEventListener('click',e=>{const a=e.target.closest('[data-route]');if(!a)return;e.preventDefault();stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:a.dataset.route}));});
 document.getElementById('bnd-mood-dialog')?.addEventListener('close',()=>{if(dialogOrigin&&desktop.matches&&stage.dataset.phase==='intro')dialogOrigin.focus({preventScroll:true});dialogOrigin=null;});
 if(moodDialog)new MutationObserver(sync).observe(moodDialog,{attributes:true,attributeFilter:['open']});
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+ if(inViewport!==entry.isIntersecting){inViewport=entry.isIntersecting;sync()}
+}).observe(stage);
+window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
 new ResizeObserver(layout).observe(stage);
 new MutationObserver(sync).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
-desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{video.pause();moodCovers.forEach(({video:coverVideo})=>coverVideo?.pause())});
+stage.addEventListener('bnd:motion',sync);desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{video.pause();moodCovers.forEach(({video:coverVideo})=>coverVideo?.pause())});
 sync();
 })();

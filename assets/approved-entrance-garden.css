@@ -141,7 +141,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 #book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) #bnd-old-door{display:block}
 #book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) #bnd-approved-door{display:none!important}
 #bnd-old-frame{position:absolute;width:768px;height:1344px;left:var(--old-center,50%);top:50%;transform:translate(-50%,-50%) scale(var(--old-scale,1));transform-origin:center;overflow:hidden;isolation:isolate}
-#book[data-view="entrance"] #bnd-old-frame>:is(#film,#entrance-fallback){position:absolute!important;inset:0!important;left:0!important;top:0!important;width:768px!important;height:1344px!important;display:block!important;transform:none!important;object-fit:fill!important;mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;visibility:visible!important;pointer-events:none!important}
+#book[data-view="entrance"] #bnd-old-frame :is(#film,#entrance-fallback){position:absolute!important;inset:0!important;left:0!important;top:0!important;width:768px!important;height:1344px!important;display:block!important;transform:none!important;object-fit:fill!important;mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;visibility:visible!important;pointer-events:none!important}
 #book[data-view="entrance"] #bnd-old-frame #entrance-fallback{z-index:0!important;opacity:1!important}
 #book[data-view="entrance"] #bnd-old-frame #film{z-index:1!important;opacity:0!important;transition:none!important}
 #book[data-view="entrance"][data-entrance-frame] #bnd-old-frame #film{opacity:1!important}
@@ -217,4 +217,13 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 /* Approved desktop garden: original full-duration bird film, no arrival or shortened tail. */
 @media (aspect-ratio > 4/5){
  #book[data-garden-home][data-garden-finished] #world-tail{transition:none!important}
+}
+
+/* The image is offset on long phones. Keep the controls inside the viewport. */
+@media(max-aspect-ratio:4/5){
+ #book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) .entrance-controls{left:50%!important}
+}
+/* An unused hit area must not cover the adjacent petal on short screens. */
+@media(aspect-ratio > 4/5){
+ #book #world-choices .bnd-petal a{min-height:min(54.5px,var(--touch-min,44px))!important}
 }

@@ -7,8 +7,7 @@
 <meta name="theme-color" content="#150e0b">
 <link rel="preload" as="image" href="/entrance/door-poster-planar-v43.webp" media="(max-aspect-ratio:4/5)" fetchpriority="high">
 <link rel="preload" as="image" href="/entrance/studio-gemini.webp" media="(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)" fetchpriority="high">
-<link rel="preload" as="image" href="/entrance/door-desktop-v6.webp" media="(aspect-ratio > 4/5) and (max-width:999px)" fetchpriority="high">
-<link rel="preload" as="font" href="/garden/petal-calligraphy.otf" type="font/otf" crossorigin media="(aspect-ratio > 4/5)">
+<link rel="preload" as="image" href="/entrance/door-desktop-v6.webp" media="(aspect-ratio > 4/5) and (width < 1000px), (aspect-ratio > 4/5) and (height < 500px), (aspect-ratio > 4/5) and (aspect-ratio < 6/5)" fetchpriority="high">
 <link rel="preload" as="font" href="/garden/v6-calligraphy.woff" type="font/woff" crossorigin>
 <meta name="description" content="Explore the literary universe of Romanian author Alin Alex Călugăru: 38 published books, Latitude 91°, Moki &amp; Pip, and free previews by reading mood.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -214,7 +213,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 </script>
-<link rel="stylesheet" href="/assets/v6.css?v=illustrated-fit-20261225"><link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="msvalidate.01" content="192E770DCC87291A71B58000E20EBAB5"><link rel="stylesheet" href="/published/trailers/book-trailer.css?v=4"><link rel="stylesheet" href="/published/trailers/caption-controls.css?v=20261224"><link rel="alternate" type="application/rss+xml" title="Alin Alex Călugăru — Book News" href="https://alinalexcalugaru.com/feed.xml"><style id="bnd-primary-navigation-css">
+<link rel="stylesheet" href="/assets/v6.css?v=illustrated-fit-20261225"><link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="msvalidate.01" content="192E770DCC87291A71B58000E20EBAB5"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/book-trailer.css?v=4"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/caption-controls.css?v=20261224"><link rel="alternate" type="application/rss+xml" title="Alin Alex Călugăru — Book News" href="https://alinalexcalugaru.com/feed.xml"><style id="bnd-primary-navigation-css">
 /* Stage 1: a persistent, editorial navigation header. The stage and media keep their original dimensions. */
 html { scroll-padding-top:var(--bnd-header-height,64px); }
 body.v6-responsive {
@@ -244,7 +243,7 @@ body.v6-responsive > .bnd-primary-header {
 .bnd-primary-header a:focus-visible { outline:2px solid #e4cc9b; outline-offset:3px; border-radius:2px; }
 @media(max-width:700px) {
   body.v6-responsive > .bnd-primary-header { padding-inline:max(.75rem,env(safe-area-inset-left)); gap:0; justify-content:center; }
-  .bnd-primary-header .bnd-wordmark { font-size:.875rem; min-height:36px; }
+  .bnd-primary-header .bnd-wordmark { font-size:.875rem; min-height:44px; }
   .bnd-primary-header nav { justify-content:center; gap:0 .8rem; }
   .bnd-primary-header nav a { min-height:44px; font-size:.9rem; }
 }
@@ -572,11 +571,57 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
  body.v6-responsive>#book[data-view="entrance"][data-phase="opening"] .entrance-controls:is(:hover,:focus-within){opacity:1}
 }
 </style>
-<link rel="stylesheet" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=garden-bird-full-v1">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=awakening-26a">
 <link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=immersive14"><link rel="stylesheet" href="/library-preview/immersive-sections.css?v=audit-20261225"><link rel="alternate" type="application/rss+xml" title="Books Never Die — New books" href="/feed.xml">
-<link rel="stylesheet" href="/assets/refinement-v17.css?v=final-finish-20261224">
-<link rel="stylesheet" href="/assets/story-by-mood.css?v=moods-live-v23-20261225"><link rel="stylesheet" href="/assets/reader-comfort.css?v=1.2">
-<link rel="stylesheet" href="/assets/site-audience.css?v=1"><script defer src="/assets/site-audience.js?v=2"></script><link rel="stylesheet" href="/assets/studio-demo.css?v=moods-live-v23-20261225">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/refinement-v17.css?v=final-finish-20261224">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/story-by-mood.css?v=moods-live-v23-20261225"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/reader-comfort.css?v=awakening-26a">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/site-audience.css?v=1"><script defer src="/assets/site-audience.js?v=2"></script><link rel="stylesheet" media="(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)" href="/assets/studio-demo.css?v=moods-live-v23-20261225">
+<style>
+@media (max-height: 599px) and (orientation: landscape) {
+ body.v6-responsive > #book[data-view="cinema"] {
+  width:100%!important; max-width:100%!important; min-height:0!important;
+  height:calc(100svh - var(--bnd-header-height,64px))!important;
+  margin:0!important; aspect-ratio:auto!important;
+ }
+ #book[data-view="cinema"] .latitude-cinema__video {
+  width:100%;height:100%;object-fit:contain;aspect-ratio:auto;max-width:none;max-height:none;
+ }
+}
+@media (max-height: 599px) and (orientation: landscape) {
+ body.v6-responsive > #book[data-view="atlas"] {
+  height:max(300px, calc(100svh - var(--bnd-header-height,64px)))!important;
+  margin:0!important; aspect-ratio:auto!important;
+ }
+}
+@media (max-width: 600px) {
+ #book[data-view="atlas"] .chapter-sound{
+  position:absolute!important; top:6px!important; bottom:auto!important;
+  right:8px!important; max-width:27vw;
+ }
+}
+#bnd-studio-demo,#studio-site-nav{display:none}
+@media(max-width:720px){
+ #library-index .book-filters .amazon-market{grid-column:1/-1;min-width:0}
+ #library-index .amazon-market select{width:100%;text-overflow:ellipsis}
+}
+#coming-soon .workshop-pipeline{bottom:max(18%,calc(6rem + max(28px,env(safe-area-inset-bottom))));max-height:min(62%,calc(100% - 6rem - max(28px,env(safe-area-inset-bottom)) - 64px))}
+@media(max-height:360px){
+ #coming-soon .workshop-caption{bottom:12px}
+ #coming-soon .workshop-caption h2{font-size:32px}
+ #coming-soon .workshop-pipeline{bottom:86px;max-height:calc(100% - 148px)}
+}
+@media (max-width:650px){
+ .author-profile .hero::after{background:linear-gradient(0deg,#0f1b2a 0%,#0f1b2ae8 19%,#0f1b2abc 36%,transparent 55%)}
+ .author-profile .identity .kicker{color:#f4d8a0}
+}
+
+#book .scene-motion{position:absolute!important;z-index:20;inset:auto 16px max(76px,calc(70px + env(safe-area-inset-bottom))) auto;min-height:44px;background:#241910;color:#fff4d8;border:1px solid #eac57b;border-radius:4px;padding:.5rem 1rem;font:1rem Georgia,serif}
+#book:not([data-background-paused]) .scene-motion:not(:focus-visible):not([data-revealed]){width:1px;min-height:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+#book[data-garden-home] .scene-motion{inset:auto auto max(10px,env(safe-area-inset-bottom)) 10px}
+@media(max-width:480px){#book[data-garden-home] .scene-motion{inset:10px auto auto 10px}}
+#coming-soon .workshop::after{background:linear-gradient(to bottom,#100c0ab8 0,transparent 15%),linear-gradient(to top,#100c0ada 0,#100c0ac9 104px,transparent 178px)}
+#book .scene-motion:focus-visible{outline:2px solid #ffdf96;outline-offset:3px}
+</style>
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
@@ -595,8 +640,12 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 </script>
   <div id="bnd-old-door" aria-hidden="true">
     <div id="bnd-old-frame">
-      <img id="entrance-fallback" class="entrance-fallback" src="./entrance/door-poster-planar-v43.webp" alt="" width="768" height="1344" decoding="async" fetchpriority="high" aria-hidden="true">
-      <video id="film" class="film" muted playsinline loop preload="none" poster="./entrance/door-poster-planar-v43.webp" aria-hidden="true">
+      <picture>
+        <source media="(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)" srcset="/entrance/studio-gemini.webp">
+        <source media="(aspect-ratio > 4/5)" srcset="/entrance/door-desktop-v6.webp">
+        <img id="entrance-fallback" class="entrance-fallback" src="./entrance/door-poster-planar-v43.webp" alt="" width="768" height="1344" decoding="async" fetchpriority="high" aria-hidden="true">
+      </picture>
+      <video id="film" class="film" muted playsinline loop preload="none" aria-hidden="true">
         <source data-src="./entrance/door-ambient-planar-v43.mp4" type="video/mp4">
       </video>
       <div class="bnd-door-note bnd-old-note" data-quad="190,1016 369,989 471,1086 279,1117" data-size="230,130" style="width:230px;height:130px;transform:matrix3d(0.8051399183360675,-0.04534962620590007,0,7.284295059850962e-05,0.5202010465436518,0.11867642593338001,0,-0.0005892987027660671,0,0,1,0,190.0,1016.0,0,1)"><span>Words outlive</span><span>the hand that</span><span>writes them.</span></div>
@@ -612,7 +661,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     <video id="world-tail" muted playsinline preload="none" hidden aria-hidden="true"></video>
   </div>
   <div id="bnd-approved-door" aria-hidden="true"><div class="bnd-door-surface bnd-door-desktop" style="width:1280px;height:720px;--door-image:url('/entrance/door-desktop-v6.webp');--door-w:1280px;--door-h:720px"><img class="bnd-door-room" data-src="/entrance/door-desktop-v6.webp" width="1280" height="720" alt="" decoding="async" fetchpriority="high"><video id="bnd-desktop-ambient" muted playsinline preload="none" aria-hidden="true"></video><span class="bnd-spine-patch" style="left:610px;top:195px;width:23px;height:42px;--letter-size:12.4px"><span class="bnd-spine-leather" style="--sample-x:-610px;--sample-y:-371px;height:32px;transform:scaleY(1.3125)"></span><span class="bnd-spine-letter">ALIN</span></span><span class="bnd-spine-patch" style="left:610px;top:248px;width:23px;height:43px;--letter-size:12.4px"><span class="bnd-spine-leather" style="--sample-x:-610px;--sample-y:-371px;height:32px;transform:scaleY(1.34375)"></span><span class="bnd-spine-letter">ALEX</span></span><span class="bnd-spine-patch" style="left:610px;top:292px;width:23px;height:74px;--letter-size:12.4px"><span class="bnd-spine-leather" style="--sample-x:-610px;--sample-y:-371px;height:32px;transform:scaleY(2.3125)"></span><span class="bnd-spine-letter">CALUGARU</span></span><span class="bnd-spine-patch" style="left:610px;top:405px;width:23px;height:52px;--letter-size:10.5px"><span class="bnd-spine-leather" style="--sample-x:-610px;--sample-y:-371px;height:32px;transform:scaleY(1.625)"></span><span class="bnd-spine-letter">AUTHOR</span></span><div class="bnd-door-note" data-quad="484,572 600,552 668,608 524,624" data-size="190,104" style="width:190px;height:104px;transform:matrix3d(0.25719543614280455,-0.4303275671696724,0,-0.0005888847994111152,-0.32887305002689615,-0.34965034965034975,0,-0.0013616191500806887,0,0,1,0,484.0,572.0,0,1)"><span>Words outlive</span><span>the hand that</span><span>writes them.</span></div><div class="bnd-door-touch" style="left:775px;top:310px;font-size:11.5px">TOUCH TO OPEN</div></div></div>
-<div id="bnd-studio-demo"><div id="bnd-studio-plane"><img data-studio-src="/entrance/studio-gemini.webp" alt="" width="1280" height="720" decoding="async" loading="lazy"><video id="bnd-studio-video" muted playsinline loop preload="none" aria-hidden="true"></video><nav id="bnd-studio-nav" aria-label="Explore the author’s study"><a href="/series/latitude-91/" class="studio-target" data-route="#literary-universe" aria-label="Literary Universe" style="--sx:143px;--sy:447px;--sw:126px;--sh:180px"><span class="studio-target-label">Literary Universe</span></a><a href="/books/" class="studio-target" data-route="#library" aria-label="Published Books" style="--sx:277px;--sy:443px;--sw:111px;--sh:163px"><span class="studio-target-label">Published Books</span></a><a href="/coming-soon/" class="studio-target" data-route="#coming-soon" aria-label="Coming Soon" style="--sx:399px;--sy:437px;--sw:108px;--sh:164px"><span class="studio-target-label">Coming Soon</span></a><button type="button" class="studio-target studio-door" data-door aria-label="Enter the garden" style="--sx:605px;--sy:133px;--sw:182px;--sh:367px"><span class="studio-target-label">Enter the garden</span></button><button type="button" class="studio-target" data-mood="calm" aria-label="Calm" style="--sx:849px;--sy:178px;--sw:90px;--sh:75px"><span class="studio-calm-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/calm-waterfall-v5-cover.webp" alt=""><video muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-calm-title">Calm</span></span><span class="studio-target-label">Calm</span></button><button type="button" class="studio-target" data-mood="mystery" aria-label="Mystery" style="--sx:953px;--sy:177px;--sw:92px;--sh:76px"><span class="studio-mystery-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/mystery-cover-v1.webp" alt=""><video data-cover-src="/assets/mood/mystery-cover-v1.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-mystery-title">Mystery</span></span><span class="studio-target-label">Mystery</span></button><button type="button" class="studio-target" data-mood="adventure" aria-label="Adventure" style="--sx:849px;--sy:261px;--sw:90px;--sh:73px"><span class="studio-adventure-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/adventure-ruins-v2-cover.webp" alt=""><video data-cover-src="/assets/mood/adventure-ruins-v2-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-adventure-title">Adventure</span></span><span class="studio-target-label">Adventure</span></button><button type="button" class="studio-target" data-mood="romance" aria-label="Romance" style="--sx:953px;--sy:258px;--sw:92px;--sh:77px"><span class="studio-romance-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/romance-bench-v1-cover.webp" alt=""><video data-cover-src="/assets/mood/romance-bench-v1-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-romance-title">Romance</span></span><span class="studio-target-label">Romance</span></button><button type="button" class="studio-target" data-mood="laughter" aria-label="Laughter" style="--sx:850px;--sy:340px;--sw:90px;--sh:76px"><span class="studio-laughter-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/laughter-robot-v1-cover.webp" alt=""><video data-cover-src="/assets/mood/laughter-robot-v1-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-laughter-title">Laughter</span></span><span class="studio-target-label">Laughter</span></button><button type="button" class="studio-target" data-mood="children" aria-label="For children" style="--sx:952px;--sy:339px;--sw:94px;--sh:77px"><span class="studio-children-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/children-fireflies-v1-cover.webp" alt=""><video data-cover-src="/assets/mood/children-fireflies-v1-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-children-title">For children</span></span><span class="studio-target-label">For children</span></button></nav></div></div><nav id="studio-site-nav" aria-label="Author information"><a href="#about" data-route="#about">About the author</a><a href="#contact" data-route="#contact">Contact</a></nav>
+<div id="bnd-studio-demo"><div id="bnd-studio-plane"><img data-studio-src="/entrance/studio-gemini.webp" alt="" width="1280" height="720" decoding="async" loading="eager" fetchpriority="high"><video id="bnd-studio-video" muted playsinline loop preload="none" aria-hidden="true"></video><nav id="bnd-studio-nav" aria-label="Explore the author’s study"><a href="/series/latitude-91/" class="studio-target" data-route="#literary-universe" aria-label="Literary Universe" style="--sx:143px;--sy:447px;--sw:126px;--sh:180px"><span class="studio-target-label">Literary Universe</span></a><a href="/books/" class="studio-target" data-route="#library" aria-label="Published Books" style="--sx:277px;--sy:443px;--sw:111px;--sh:163px"><span class="studio-target-label">Published Books</span></a><a href="/coming-soon/" class="studio-target" data-route="#coming-soon" aria-label="Coming Soon" style="--sx:399px;--sy:437px;--sw:108px;--sh:164px"><span class="studio-target-label">Coming Soon</span></a><button type="button" class="studio-target studio-door" data-door aria-label="Enter the garden" style="--sx:605px;--sy:133px;--sw:182px;--sh:367px"><span class="studio-target-label">Enter the garden</span></button><button type="button" class="studio-target" data-mood="calm" aria-label="Calm" style="--sx:849px;--sy:178px;--sw:90px;--sh:75px"><span class="studio-calm-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/calm-waterfall-v5-cover.webp" alt=""><video muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-calm-title">Calm</span></span><span class="studio-target-label">Calm</span></button><button type="button" class="studio-target" data-mood="mystery" aria-label="Mystery" style="--sx:953px;--sy:177px;--sw:92px;--sh:76px"><span class="studio-mystery-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/mystery-cover-v1.webp" alt=""><video data-cover-src="/assets/mood/mystery-cover-v1.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-mystery-title">Mystery</span></span><span class="studio-target-label">Mystery</span></button><button type="button" class="studio-target" data-mood="adventure" aria-label="Adventure" style="--sx:849px;--sy:261px;--sw:90px;--sh:73px"><span class="studio-adventure-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/adventure-ruins-v2-cover.webp" alt=""><video data-cover-src="/assets/mood/adventure-ruins-v2-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-adventure-title">Adventure</span></span><span class="studio-target-label">Adventure</span></button><button type="button" class="studio-target" data-mood="romance" aria-label="Romance" style="--sx:953px;--sy:258px;--sw:92px;--sh:77px"><span class="studio-romance-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/romance-bench-v1-cover.webp" alt=""><video data-cover-src="/assets/mood/romance-bench-v1-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-romance-title">Romance</span></span><span class="studio-target-label">Romance</span></button><button type="button" class="studio-target" data-mood="laughter" aria-label="Laughter" style="--sx:850px;--sy:340px;--sw:90px;--sh:76px"><span class="studio-laughter-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/laughter-robot-v1-cover.webp" alt=""><video data-cover-src="/assets/mood/laughter-robot-v1-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-laughter-title">Laughter</span></span><span class="studio-target-label">Laughter</span></button><button type="button" class="studio-target" data-mood="children" aria-label="For children" style="--sx:952px;--sy:339px;--sw:94px;--sh:77px"><span class="studio-children-cover" aria-hidden="true"><img data-cover-poster="/assets/mood/children-fireflies-v1-cover.webp" alt=""><video data-cover-src="/assets/mood/children-fireflies-v1-cover.mp4" muted playsinline loop preload="none" disablepictureinpicture></video><span class="studio-children-title">For children</span></span><span class="studio-target-label">For children</span></button></nav></div></div><nav id="studio-site-nav" aria-label="Author information"><a href="#about" data-route="#about">About the author</a><a href="#contact" data-route="#contact">Contact</a></nav>
   <div class="whiteout" aria-hidden="true"></div>
   <div id="library-light" class="library-light" aria-hidden="true"></div>
   <div class="literary-wash" aria-hidden="true"></div>
@@ -629,12 +678,13 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   <blockquote class="papyrus-note"><p>Words outlive<br>the hand that<br>writes them.</p></blockquote>
   <button id="portal" class="portal" type="button" aria-label="Touch to open the book door" hidden></button>
   <button id="bnd-mood-inscription" disabled class="bnd-mood-inscription" type="button" lang="en" aria-haspopup="dialog" aria-controls="bnd-mood-dialog" aria-expanded="false">Choose a story by mood</button>
-  <noscript><a class="portal" href="/books/" aria-label="Browse published books"></a></noscript>
+  
   <p class="sr-only" id="entrance-controls-label">Entrance controls</p>
   <div id="entrance-controls" class="entrance-controls" role="group" aria-labelledby="entrance-controls-label">
     <button id="skip-intro" class="skip-intro" type="button" hidden>Skip intro</button>
-    <a id="return-library" class="return-library" href="/books/" aria-label="Published Books — open the catalogue directly without the introduction">Published Books <span class="bnd-catalog-count"><span data-bnd-catalog-total>38</span> titles</span></a>
+    <a id="return-library" class="return-library" href="/books/">Published Books <span class="bnd-catalog-count"><span data-bnd-catalog-total>38</span> titles</span></a>
   </div>
+  <button type="button" class="scene-motion" id="scene-motion" hidden>Pause animation</button>
   <p id="portal-status" class="sr-only" role="status"></p>
   <p id="portal-error" class="notice" role="alert" hidden></p>
   <div id="world-choices" class="world-choices" tabindex="-1" hidden role="region" aria-label="Magnolia garden">
@@ -647,7 +697,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
       </nav>
     </div>
   </div>
-  <div id="world-controls" class="world-controls" aria-label="Scene controls" hidden>
+  <div id="world-controls" class="world-controls" role="group" aria-label="Scene controls" hidden>
     <button id="world-return" type="button" aria-label="Back to the door">Door</button>
     <button id="world-motion" type="button" aria-label="Play video" hidden disabled>Play</button>
     <button id="world-sound" type="button" aria-pressed="false">Sound</button>
@@ -674,10 +724,10 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
       </a>
     </nav>
     </div>
-    <div class="world-controls library-controls" aria-label="Library scene controls">
+    <div class="world-controls library-controls" role="group" aria-label="Library scene controls">
       <a class="sheet__back" href="#book" aria-label="Back to the garden">Garden</a>
       <button id="library-home" type="button" aria-label="Home — return to the book door">Home</button>
-      <button id="library-sound" type="button" aria-label="Library sound" aria-pressed="false">Sound</button>
+      <button id="library-sound" type="button" aria-pressed="false">Sound</button>
     </div>
     <button id="library-motion" class="library-motion-accessible" type="button" aria-label="Play Library video">Play</button>
   </section>
@@ -848,7 +898,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   <a class="bnd-quiet-home" href="#book" aria-label="Home — return to the garden">Home</a>
   <section id="about" class="chapter" inert aria-hidden="true" aria-labelledby="about-title"><div class="author-backbar"><a class="sheet__back" href="#book">Back to the garden</a></div><article class="author-profile" lang="en">
 <header class="hero"><div class="hero-inner">
-<img class="portrait" data-src="/published/author-original.webp" width="1325" height="1181" alt="Portrait of Alin Alex Călugăru, wearing a navy jacket and white shirt" fetchpriority="auto">
+<img class="portrait" data-src="/published/author-original.webp" width="1330" height="1182" alt="Portrait of Alin Alex Călugăru, wearing a navy jacket and white shirt" fetchpriority="auto">
 
 <div class="identity"><p class="kicker">The person behind the stories</p><h2 class="profile-name" id="about-title">Alin Alex<br>Călugăru</h2><p class="role">AUTHOR · CREATOR</p></div>
 </div></header>
@@ -923,7 +973,28 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
  </div><p class="overview-links"><a href="./books/#childrens-books">Children’s books</a> <a href="./about/">About Alin Alex Călugăru</a> <a href="./reading/">Reading guides</a> <a href="./press/">Press and book club resources</a> <a href="./international/">International readers</a> <a href="./privacy/">Privacy</a></p>
 </section>
 
-<noscript><style>.stage,.site-overview{display:none!important}body{display:block;color:#f6f1e7;padding:3rem 1.5rem}.site-directory{position:static!important;display:flex!important;flex-wrap:wrap;margin-bottom:2rem}.no-script-guide{max-width:720px;margin:auto}.no-script-guide a{color:#e5cb90}</style><section class="no-script-guide"><h2>Alin Alex Călugăru — Author</h2><p>Explore the author’s science fiction, mysteries, romance, comedy and children’s books. You can browse all book pages directly below. Enable JavaScript to enter the cinematic garden.</p><p data-bnd-static-series>LATITUDE 91°: 11 published volumes of 50 planned; 39 forthcoming.</p><p><a href="./books/">Browse all 38 published titles</a> · <a href="./about/">About the author</a> · <a href="./series/latitude-91/">Latitude 91° reading order</a> · <a href="./series/moki-pip/">Moki &amp; Pip</a></p></section></noscript>
+<noscript>
+<style>
+html,body.v6-responsive{display:block!important;overflow:auto!important;height:auto!important;min-height:100%;margin:0;background:#191412;color:#faf3e6}
+body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory){display:none!important}
+.no-script-guide{box-sizing:border-box;max-width:62rem;margin:auto;padding:clamp(1rem,4vw,3rem);font:1.16rem/1.55 Georgia,serif}
+.no-script-guide h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.08;font-weight:400;margin:1.6rem 0 .6rem}
+.no-script-guide p{max-width:62ch;margin:.7rem 0 1.2rem}
+.no-script-guide .motto{font-style:italic;color:#edcf98;font-size:1.45rem}
+.no-script-guide img{display:block;width:100%;height:auto;border-radius:4px}
+.no-script-guide nav{display:flex;flex-wrap:wrap;gap:.3rem 1.3rem;border-block:1px solid #81694d;padding:.5rem 0}
+.no-script-guide a{display:inline-flex;align-items:center;color:#ffdc9e;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+.no-script-guide a:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+</style>
+<main class="no-script-guide">
+<img src="/entrance/studio-gemini.webp" width="1280" height="720" alt="The author’s study, with a book-shaped door between a sunlit desk and a bookcase.">
+<h1>Alin Alex Călugăru</h1>
+<p class="motto">Books Never Die</p>
+<p>Choose a book and read its opening excerpt. The animated garden and full-screen reader are available with JavaScript.</p>
+<nav aria-label="Explore the books"><a href="/books/">Browse all 38 published titles</a><a href="/reading/">Reading guides</a><a href="/series/latitude-91/">Latitude 91° reading order</a><a href="/series/moki-pip/">Moki &amp; Pip</a></nav>
+<p data-bnd-static-series>LATITUDE 91°: 11 published volumes of 50 planned; 39 forthcoming.</p>
+<nav aria-label="Author and contact"><a href="/about/">About the author</a><a href="/contact/">Contact</a><a href="/press/">Press resources</a><a href="/privacy/">Privacy</a></nav>
+</main></noscript>
 
 
 
@@ -938,7 +1009,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 
 
 
-<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=garden-bird-full-v1" defer></script><script src="/library-preview/magnolia-v7.js?v=v17" defer></script><script src="/assets/core.js?v=studio-open-v22" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=universe-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=cc-20261225" defer></script><script src="/assets/experience.js?v=desktop-native-20261225" defer></script>
+<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=awakening-26a" defer></script><script src="/library-preview/magnolia-v7.js?v=rotation-26a" defer></script><script src="/assets/core.js?v=awakening-26a" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=shared-focus-26a" defer></script><script src="/assets/experience.js?v=awakening-26a" defer></script>
 <script src="/contact/contact.js?v=direct-20261224" defer></script><script src="/assets/refinement-v17.js?v=final-finish-20261224" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
@@ -994,12 +1065,12 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
       <button class="bnd-mood-close" type="button" aria-label="Close mood selection">×</button>
     </header>
     <div class="bnd-mood-grid" role="group" aria-label="Choose your feeling">
-      <button class="bnd-mood-choice" type="button" data-mood="calm" aria-label="Calm" aria-describedby="mood-description-calm"><img data-mood-art="calm" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/calm-portal-v1.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Calm</strong> <small id="mood-description-calm">A moment of peace</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="mystery" aria-label="Mystery" aria-describedby="mood-description-mystery"><img data-mood-art="mystery" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/mystery-portal-v1.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Mystery</strong> <small id="mood-description-mystery">A secret to unravel</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="adventure" aria-label="Adventure" aria-describedby="mood-description-adventure"><img data-mood-art="adventure" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/adventure-ruins-v2-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Adventure</strong> <small id="mood-description-adventure">Beyond the familiar</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="romance" aria-label="Romance" aria-describedby="mood-description-romance"><img data-mood-art="romance" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/romance-bench-v1-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Romance</strong> <small id="mood-description-romance">A little tenderness</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="laughter" aria-label="Laughter" aria-describedby="mood-description-laughter"><img data-mood-art="laughter" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/laughter-robot-v1-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Laughter</strong> <small id="mood-description-laughter">Something to smile about</small></span></button>
-      <button class="bnd-mood-choice" type="button" data-mood="children" aria-label="For children" aria-describedby="mood-description-children"><img data-mood-art="children" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/children-fireflies-v1-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>For children</strong> <small id="mood-description-children">A world of wonder</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="calm"><img data-mood-art="calm" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/calm-portal-v1.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Calm</strong> <small id="mood-description-calm">A moment of peace</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="mystery"><img data-mood-art="mystery" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/mystery-portal-v1.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Mystery</strong> <small id="mood-description-mystery">A secret to unravel</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="adventure"><img data-mood-art="adventure" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/adventure-ruins-v2-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Adventure</strong> <small id="mood-description-adventure">Beyond the familiar</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="romance"><img data-mood-art="romance" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/romance-bench-v1-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Romance</strong> <small id="mood-description-romance">A little tenderness</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="laughter"><img data-mood-art="laughter" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/laughter-robot-v1-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>Laughter</strong> <small id="mood-description-laughter">Something to smile about</small></span></button>
+      <button class="bnd-mood-choice" type="button" data-mood="children"><img data-mood-art="children" alt="" width="720" height="560" decoding="async"><video class="bnd-portal-preview" data-portal-src="/assets/mood/children-fireflies-v1-portal.mp4" muted playsinline loop preload="none" disablepictureinpicture aria-hidden="true"></video><span class="bnd-mood-choice-copy"><strong>For children</strong> <small id="mood-description-children">A world of wonder</small></span></button>
     </div>
   </div>
   <div class="bnd-mood-experience" hidden>
@@ -1016,8 +1087,8 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     </section>
   </div>
 </dialog>
-<script src="/assets/story-by-mood.js?v=moods-live-v23-20261225" defer></script>
-<script src="/assets/studio-demo.js?v=moods-live-v23-20261225" defer></script>
+<script src="/assets/story-by-mood.js?v=awakening-26a" defer></script>
+<script src="/assets/studio-demo.js?v=awakening-26a" defer></script>
 </body>
 </html>
 

@@ -123,6 +123,15 @@
    url.searchParams.delete('watch');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
    const link=[...document.querySelectorAll('a[data-trailer-slug]')].find(a=>a.dataset.trailerSlug===slug);
    show(slug,true,link);
+   // Some browsers move focus to the hash target after the initial paint.
+   // Repair only the initial focus loss, never a choice inside the dialog.
+   const restore=()=>requestAnimationFrame(()=>{
+     if(dialog.open && active?.slug===slug && document.activeElement===document.body)
+       skip.focus({preventScroll:true});
+   });
+   skip.addEventListener('focusout',restore,{once:true});
+   if(document.readyState!=='complete')window.addEventListener('load',restore,{once:true});
+   restore();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',openSharedTrailer,{once:true});else openSharedTrailer();
 })();
