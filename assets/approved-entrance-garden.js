@@ -97,6 +97,35 @@ function projectNote(plane){
 }
 document.querySelectorAll('.bnd-door-note').forEach(projectNote);
 let doorGeometry,openingFrame=0;
+ const deskVideo=document.getElementById('bnd-desktop-ambient');
+ // Native closed landscape shot, stop before door motion. The complete
+ // unmodified ten-second opening only plays after the portal gesture.
+ const DESKTOP_HOLD=1.65;
+ let deskActive=false,deskFrame=0,deskEpoch=0,deskFinished=false;
+ function cancelDeskFrame(){if(deskFrame&&deskVideo?.cancelVideoFrameCallback)deskVideo.cancelVideoFrameCallback(deskFrame);deskFrame=0;}
+ function watchDesk(_now,meta){
+   deskFrame=0;
+   if(!deskActive||document.hidden||!deskVideo)return;
+   deskVideo.setAttribute('data-ready','');
+   if((meta?.mediaTime??deskVideo.currentTime)>=DESKTOP_HOLD){deskFinished=true;deskVideo.pause();return;}
+   if(!deskVideo.paused&&deskVideo.requestVideoFrameCallback)deskFrame=deskVideo.requestVideoFrameCallback(watchDesk);
+ }
+ function syncDesk(){
+   if(!deskVideo)return;
+   const active=!mobile.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
+   if(!active){if(deskActive){deskEpoch++;deskVideo.pause();cancelDeskFrame();deskVideo.removeAttribute('data-ready');}deskActive=false;deskFinished=false;return;}
+   if(!deskActive){deskActive=true;deskFinished=false;deskEpoch++;deskVideo.removeAttribute('data-ready');if(deskVideo.currentTime)deskVideo.currentTime=0;}
+   if(!canAnimate()||deskFinished){deskVideo.pause();cancelDeskFrame();return;}
+   if(!deskVideo.getAttribute('src'))deskVideo.src='/entrance/door-v6-lettered.mp4#t=0,1.65';
+   if(!deskVideo.paused)return;
+   const epoch=deskEpoch;
+   deskVideo.play().then(()=>{if(epoch!==deskEpoch||!deskActive||!canAnimate()){deskVideo.pause();return;}if(deskVideo.requestVideoFrameCallback&&!deskFrame)deskFrame=deskVideo.requestVideoFrameCallback(watchDesk);}).catch(()=>{});
+ }
+ deskVideo?.addEventListener('timeupdate',()=>{if(!deskActive)return;if(deskVideo.readyState>=2)deskVideo.setAttribute('data-ready','');if(deskVideo.currentTime>=DESKTOP_HOLD-.035){deskFinished=true;deskVideo.pause();cancelDeskFrame();}});
+ deskVideo?.addEventListener('error',()=>{deskVideo.removeAttribute('data-ready');deskFinished=true;});
+ document.addEventListener('visibilitychange',syncDesk);
+ reducedMotion.addEventListener('change',syncDesk);
+
 const openingEase=(t,start,duration)=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(t-start)/duration)));
 // Approved mobile film framing: unchanged first 5.8s, then the original
 // 10-second film pans smoothly to the reviewed final crop (783/1280).
@@ -134,6 +163,7 @@ function syncOpeningFrame(){
 function layout(){
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!geometry)return;
   const d=doorGeometry=geometry.door(w,h),g=geometry.garden(w,h);
+   if(!mobile.matches){const cover=Math.max(w/1280,h/720),x=p=>w/2+(p-640)*cover,y=p=>h/2+(p-360)*cover,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));for(const [k,v] of Object.entries({'--desktop-cover':cover,'--desktop-mood-x':clamp(x(696),130,w-130)+'px','--desktop-mood-y':clamp(y(102),27,h-50)+'px','--desktop-focus-left':clamp(x(602),5,w-10)+'px','--desktop-focus-right':clamp(w-x(793),5,w-10)+'px','--desktop-focus-top':clamp(y(130),5,h-10)+'px','--desktop-focus-bottom':clamp(h-y(497),5,h-10)+'px'}))stage.style.setProperty(k,v);}
   const surface=stage.querySelector('.bnd-door-desktop');
   // The approved original portrait film is shown at natural proportions.
   // On wide screens it is framed like the approved demo; other scenes retain their existing wide composition.
@@ -162,7 +192,7 @@ function home(){
   if(activeGarden&&!active&&phase==='world'&&settled)finishGarden();
   activeGarden=active;
   if(!active)clearTimeout(arrivalWatch);syncAmbient();
-  layout();
+  layout();syncDesk();
 }
 const opening=document.getElementById('opening-film');
 for(const event of ['playing','pause','seeked','timeupdate','ended','loadeddata'])opening.addEventListener(event,syncOpeningFrame);
@@ -175,7 +205,7 @@ mobile.addEventListener('change',()=>{
   if(activeGarden||settled){
     finishGarden();intro.pause();selectMedia();finishGarden();layout();
   }else{
-    window.BNDSceneMedia?.reset();selectMedia();layout();
+    window.BNDSceneMedia?.reset();selectMedia();layout();syncDesk();
   }
 });
 home();

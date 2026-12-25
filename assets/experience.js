@@ -456,7 +456,9 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  if(id!==gen)return;if(!chapter&&!selected.illustrations?.length){fallbackBook(slug);return}
  coverImg.src=base+'covers/'+slug+'.webp';coverImg.alt="Cover of "+selected.title+" by Alin Alex Călugăru"+(typeof selected.genre==="string"&&selected.genre.includes(" · ")?" — "+selected.genre.split(" · ").slice(1).join(" · "):"");
  const restored=historyKind==='restore'?readerState():null,saved=bookmarks[slug],resume=saved?.mode!=='art'&&Number.isInteger(saved?.page)&&saved.page>0;
- const direct=forceDirect||resume||trigger?.classList.contains('bnd-read-choice')||new URLSearchParams(location.search).get('skiptrailer')==='1'||reduced.matches||slow();
+ // The common garden book-opening film is portrait-only. On desktop keep the title trailer, then enter the full-screen reader directly rather than show a blurred portrait transition.
+ const nativeDesktop=matchMedia('(min-width:850px) and (min-aspect-ratio:6/5)').matches;
+ const direct=nativeDesktop||forceDirect||resume||trigger?.classList.contains('bnd-read-choice')||new URLSearchParams(location.search).get('skiptrailer')==='1'||reduced.matches||slow();
  const coverReady=direct?false:await Promise.race([coverImg.decode().then(()=>true).catch(()=>false),new Promise(res=>setTimeout(()=>res(false),650))]);
  if(id!==gen)return;
  window.BNDAssets?.hydrate(root);page=0;busy=false;reading=false;started=false;
