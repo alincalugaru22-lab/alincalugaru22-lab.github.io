@@ -60,7 +60,7 @@ function selectMedia(){
   const v=variant();if(v===mode)return false;mode=v;mediaEpoch++;
   // Encoded from the approved original footage, not dependent on
   // playbackRate support or on the display refresh rate.
-  stopAmbient();ambient.src=file('nature','.mp4');ambient.preload='none';
+  stopAmbient();ambient.src=file('waterlife','.mp4');ambient.preload='none';
   intro.querySelector('source').src=arrivalFile();
   intro.src=arrivalFile();intro.loop=false;intro.playbackRate=1;
   if(stage.dataset.phase!=='intro')preloadPosters();
@@ -112,7 +112,7 @@ let doorGeometry,openingFrame=0;
  }
  function syncDesk(){
    if(!deskVideo)return;
-   const active=!mobile.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
+   const active=!matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)').matches&&!mobile.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
    if(!active){if(deskActive){deskEpoch++;deskVideo.pause();cancelDeskFrame();deskVideo.removeAttribute('data-ready');}deskActive=false;deskFinished=false;return;}
    if(!deskActive){deskActive=true;deskFinished=false;deskEpoch++;deskVideo.removeAttribute('data-ready');if(deskVideo.currentTime)deskVideo.currentTime=0;}
    if(!canAnimate()||deskFinished){deskVideo.pause();cancelDeskFrame();return;}
