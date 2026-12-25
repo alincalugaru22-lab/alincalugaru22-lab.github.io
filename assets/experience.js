@@ -20,7 +20,7 @@ const root=document.createElement('dialog');root.id='individual-reader';root.dat
 root.innerHTML=`<section id="sr-opening" aria-label="Opening book"><div class="sr-opening-surround"></div>
 <div id="sr-movie" class="sr-movie"><img id="sr-plate" data-src="/published/garden-closed-v51.webp" alt=""><video id="sr-film" data-poster="/published/garden-closed-v51.webp" muted playsinline preload="none" aria-hidden="true"><source src="/published/garden-opening-v51.mp4" type="video/mp4"></video><div id="sr-jacket" class="sr-jacket"><img alt=""></div><div class="sr-ink sr-ink-left" aria-hidden="true"></div><div class="sr-ink sr-ink-right" aria-hidden="true"></div></div>
 <header class="sr-opening-heading"><strong id="sr-opening-title"></strong></header><button type="button" class="sr-opening-back" id="sr-opening-back">Books</button><div class="sr-opening-actions"><button type="button" id="sr-skip">Skip opening</button></div></section>
-<section id="sr-reader" hidden aria-label="Reading preview"><header class="sr-reading-header"><button type="button" id="sr-replay">Books</button><h2 id="ir-title"></h2><div class="sr-tools"><button id="sr-mode" type="button" hidden>Art</button><button id="sr-focus" type="button" aria-pressed="false" aria-label="Focus reading" title="Focus reading">◫</button><button id="sr-font" type="button" aria-label="Aa — Change text size">Aa</button><button id="sr-theme" type="button" aria-label="Reading theme: Paper" title="Reading theme: Paper">◐</button><button id="sr-sound" type="button" aria-label="Sound on">♫</button></div></header>
+<section id="sr-reader" hidden aria-label="Reading preview"><header class="sr-reading-header"><button type="button" id="sr-replay">Books</button><h2 id="ir-title"></h2><div class="sr-tools"><button id="sr-trailer" class="bnd-trailer-trigger" type="button" aria-haspopup="dialog" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 2.7a.8.8 0 0 1 1.2-.7l9 5.3a.8.8 0 0 1 0 1.4l-9 5.3a.8.8 0 0 1-1.2-.7z"/></svg><span>Watch trailer</span></button><button id="sr-mode" type="button" hidden>Art</button><button id="sr-focus" type="button" aria-pressed="false" aria-label="Focus reading" title="Focus reading">◫</button><button id="sr-font" type="button" aria-label="Aa — Change text size">Aa</button><button id="sr-theme" type="button" aria-label="Reading theme: Paper" title="Reading theme: Paper">◐</button><button id="sr-sound" type="button" aria-label="Sound on">♫</button></div></header>
 <nav id="sr-series" class="sr-series" aria-label="Series navigation" hidden><div id="sr-series-label" class="sr-series-label"></div><div class="sr-series-links"><button type="button" id="sr-volume-prev">Previous volume</button><a id="sr-series-all">Entire series</a><button type="button" id="sr-volume-next">Next volume</button></div></nav>
 <div id="sr-book" class="sr-book" role="group" aria-label="Swipe or use the left and right arrow keys to turn pages" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0"><article id="sr-sheet" class="sr-sheet"></article><canvas id="sr-curl" class="sr-curl" aria-hidden="true" hidden></canvas><div id="sr-measure" class="sr-sheet sr-measure" aria-hidden="true"></div></div>
 <nav class="sr-navigation" aria-label="Page navigation"><button id="sr-prev" type="button">Previous</button><div class="sr-page-meter"><span id="sr-counter" role="status" aria-live="polite"></span><div class="sr-progress" aria-hidden="true"><i id="sr-progressBar"></i></div></div><button id="sr-next" type="button">Next</button></nav></section>`;
@@ -376,6 +376,32 @@ function render(target,n,prepared){
  if(p.exact){target.replaceChildren();const copy=el('div','sr-copy sr-preserved'),para=el('p',null,p.text);copy.append(para);target.append(copy);let fs=parseFloat(getComputedStyle(copy).fontSize);while(!zoom&&copy.scrollHeight>copy.clientHeight+1&&fs>15){fs-=.5;copy.style.fontSize=fs+'px'}if(copy.scrollHeight>copy.clientHeight+1)copy.style.justifyContent='flex-start';makeScrollable(copy);return}
  makeScrollable(content(target,n,p.items));
 }
+// Resolve against the visible volume, including direct links and history restores.
+const trailerButton=$('sr-trailer');
+function syncTrailerButton(){
+ const api=window.BNDBookTrailer;
+ trailerButton.hidden=!(api?.watch && selected && api.has(selected.slug));
+ if(trailerButton.hidden)return;
+ const label=t('Watch trailer');
+ trailerButton.querySelector('span').textContent=label;
+ trailerButton.title=label;
+ trailerButton.setAttribute('aria-label',label+' — '+selected.title);
+}
+let trailerVisit=null;
+trailerButton.onclick=async()=>{
+ if(!reading||busy||!root.open||trailerButton.hidden||!selected||trailerVisit)return;
+ const offset=sheet.querySelector('.sr-copy')?.scrollTop,ticket=gen,position=page,view=mode;
+ const visit=trailerVisit={resize:!!resizeTimer};
+ clearTimeout(resizeTimer);resizeTimer=0;
+ let returned;
+ try{returned=await window.BNDBookTrailer.watch(selected.slug,trailerButton)}
+ finally{trailerVisit=null}
+ if(!returned||!root.open||ticket!==gen||position!==page||mode!==view)return;
+ // Lay out the page once at the final orientation, before restoring its offset.
+ if(visit.resize)resizeReader();
+ const current=sheet.querySelector('.sr-copy');
+ if(current&&offset!=null)current.scrollTop=offset;
+};
 function controls(){
  const end=pages.length,active=document.activeElement;
  prev.disabled=page===0;next.disabled=page>=end;
@@ -384,6 +410,7 @@ function controls(){
  }
  // At a genuine boundary, keep focus in the reader rather than a disabled button.
  if(root.open&&reading&&((active===prev&&prev.disabled)||(active===next&&next.disabled)))book.focus({preventScroll:true});
+ trailerButton.disabled=busy;
  font.disabled=busy;themeBtn.disabled=busy;font.hidden=mode==='art'||!!chapter?.facsimile?.length;focusBtn.disabled=busy;modeBtn.disabled=busy;modeBtn.hidden=!selected?.illustrations?.length||!chapter;modeBtn.textContent=mode==='chapter'?t('Art'):t('Read');modeBtn.setAttribute('aria-label',modeBtn.textContent+' — '+t(mode==='chapter'?'Illustrations':'Read chapter'));
  // The edition panel follows the last page and is not part of the free excerpt.
  const atEnd=page>=end,position=atEnd?t('Continue reading'):(page+1)+' / '+end;
@@ -541,7 +568,7 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  if(id!==gen)return;if(!chapter&&!selected.illustrations?.length){fallbackBook(slug);return}
  coverImg.src=base+'covers/'+slug+'.webp';coverImg.alt="Cover of "+selected.title+" by Alin Alex Călugăru"+(typeof selected.genre==="string"&&selected.genre.includes(" · ")?" — "+selected.genre.split(" · ").slice(1).join(" · "):"");
  const restored=historyKind==='restore'?readerState():null,saved=bookmarks[slug],resume=saved?.mode!=='art'&&Number.isInteger(saved?.page)&&saved.page>0;
- // The common garden book-opening film is portrait-only. On desktop keep the title trailer, then enter the full-screen reader directly rather than show a blurred portrait transition.
+ // The common book-opening film is portrait-only. Desktops enter the reader directly.
  const nativeDesktop=matchMedia('(min-width:850px) and (min-aspect-ratio:6/5)').matches;
  const direct=nativeDesktop||forceDirect||resume||trigger?.classList.contains('bnd-read-choice')||new URLSearchParams(location.search).get('skiptrailer')==='1'||reduced.matches||slow();
  let illustration;
@@ -556,7 +583,7 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  if(id!==gen)return;
  window.BNDAssets?.hydrate(root);page=0;busy=false;reading=false;started=false;
  mode=restored?.bndReaderMode==='art'&&selected.illustrations?.length?'art':chapter?'chapter':'art';textParts();zoom=preferences.zoom;setFocus(false,false);font.setAttribute('aria-pressed',String(zoom));applyTheme();
- root.style.setProperty('--font-size',zoom?'clamp(20px,2.9vmin,25px)':'clamp(17px,2.4vmin,22px)');root.dataset.readerMode='opening';$('ir-title').textContent=selected.title;$('sr-opening-title').textContent=selected.title;
+ root.style.setProperty('--font-size',zoom?'clamp(20px,2.9vmin,25px)':'clamp(17px,2.4vmin,22px)');root.dataset.readerMode='opening';$('ir-title').textContent=selected.title;$('sr-opening-title').textContent=selected.title;syncTrailerButton();
  sheet.lang=slug==='le-code-de-letincelle'?'fr':'en';$('sr-replay').textContent=t('Books');$('sr-opening-back').textContent=t('Books');$('sr-skip').textContent=t('Skip opening');prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();
  opening.hidden=false;reader.hidden=false;reader.inert=true;reader.setAttribute('aria-hidden','true');movie.classList.remove('sr-playing');film.pause();film.currentTime=0;film.playbackRate=1.28;
  readerHash=location.hash;root.showModal();enterHistory(slug,historyKind);paginate();if(restored&&Number.isSafeInteger(restored.bndReaderPage))page=Math.max(0,Math.min(restored.bndReaderPage,pages.length));else if(resume&&mode!=='art')page=Math.min(saved.page,Math.max(0,pages.length-1));draw(illustration);if(!direct&&coverReady){setupInk();renderTrack(0)}window.dispatchEvent(new Event('reader-open'));$('sr-opening-back').focus({preventScroll:true});
@@ -605,10 +632,25 @@ font.onclick=()=>{if(busy)return;
  if(resized&&fraction)resized.scrollTop=fraction*(resized.scrollHeight-resized.clientHeight);
 };
 root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&root.open){e.preventDefault();e.stopPropagation();closeReader();return}if(!reading||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();turn(e.key==='ArrowRight'?1:-1)}});
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!root.open)return;if(busy){cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning')}paginate();page=Math.min(page,pages.length);draw();if(!reading)renderTrack(film.currentTime)},100)});
+window.addEventListener('resize',()=>{
+ clearTimeout(resizeTimer);
+ if(trailerVisit){trailerVisit.resize=true;return}
+ resizeTimer=setTimeout(resizeReader,100);
+});
+function resizeReader(){
+ resizeTimer=0;
+ if(!root.open)return;
+ if(busy){cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning')}
+ // A delayed resize can run just after the trailer returns from fullscreen.
+ const position=page,offset=sheet.querySelector('.sr-copy')?.scrollTop;
+ paginate();page=Math.min(page,pages.length);draw();
+ const copy=sheet.querySelector('.sr-copy');
+ if(reading&&copy&&page===position&&offset!=null)copy.scrollTop=offset;
+ if(!reading)renderTrack(film.currentTime)
+}
 document.addEventListener('visibilitychange',()=>{if(!root.open||reading)return;if(document.hidden){clearTimeout(timer);timer=0;film.pause()}else if(started){armTimeout();film.play().catch(enterReading)}});
 reduced.addEventListener?.('change',()=>{if(root.open&&!reading&&reduced.matches)enterReading()});
-window.addEventListener('v6:language-ready',()=>{refreshBookmarks();if(!root.open||busy)return;setFocus(focused,false);readCatalog().then(updateSeries).catch(()=>{});prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();draw()});
+window.addEventListener('v6:language-ready',()=>{refreshBookmarks();if(!root.open||busy)return;syncTrailerButton();setFocus(focused,false);readCatalog().then(updateSeries).catch(()=>{});prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();draw()});
 function cancelOnNavigation(event){
  const target=readerState();
  if(event.type==='hashchange'&&target)return; // popstate owns managed reader entries

@@ -32,7 +32,7 @@
  const revisionSeenKeys=Object.freeze({'h2l1-happiness-formula':'bnd-seen-h2l1-official-20261223',nodia:'bnd-seen-nodia-gold-20261222',vareth:'bnd-seen-vareth-echo-gold-20261222',eradyn:'bnd-seen-eradyn-echo-20261222','latitude-91-inside-or-outside':'bnd-seen-latitude-91-official-20261222'});
  for(const [slug,seenKey] of Object.entries(revisionSeenKeys)){try{if(localStorage.getItem(seenKey)!=='1')seen.delete(slug)}catch{seen.delete(slug)}}
  const markSeen=slug=>{seen.add(slug);try{localStorage.setItem(key,JSON.stringify([...seen]));if(Object.hasOwn(revisionSeenKeys,slug))localStorage.setItem(revisionSeenKeys[slug],'1')}catch{}};
- let dialog,video,cover,title,status,skip,retry,read,currentSlug=null,active=null;
+ let dialog,video,cover,title,status,skip,retry,read,active=null;
  let preparedChapter=null;
  function getChapter(slug){const url='/published/chapters/'+slug+'.json?v='+ (slug==='moki-pip-the-last-christmas-light'?'christmas-art-20261225':'free15-r2'),valid=c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==="string"&&p.trim());return window.BNDPreviewData?window.BNDPreviewData.json(url,valid):fetch(url).then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()}).then(c=>{if(!valid(c))throw Error('Invalid preview response');return c})}
  function prepareReader(slug){
@@ -51,7 +51,7 @@
    video.addEventListener('play',()=>{if(active&&video.readyState<3)armLoad(active)});
    video.addEventListener('pause',()=>{if(active){clearLoad(active);if(!document.hidden&&!active.finishing&&!active.failed)status.textContent=''}});
 
-   video.addEventListener('ended',()=>{const a=active;if(!a)return;if(!a.replay){finish('ended');return}clearLoad(a);markSeen(a.slug);dialog.classList.add('is-ending');status.textContent=window.BNDRefinement?.t('Preview ready')||'Your free preview is ready';read.focus({preventScroll:true});});
+   video.addEventListener('ended',()=>{const a=active;if(!a)return;if(!a.replay||a.inReader){finish('ended');return}clearLoad(a);markSeen(a.slug);dialog.classList.add('is-ending');status.textContent=window.BNDRefinement?.t('Preview ready')||'Your free preview is ready';read.focus({preventScroll:true});});
    video.addEventListener('error',()=>{if(active&&!active.finishing&&video.error)finish('error')});
    for(const event of ['waiting','stalled'])video.addEventListener(event,()=>{if(active&&!video.paused)armLoad(active)});
    video.addEventListener('canplay',()=>{if(active&&!active.finishing&&video.paused&&active.started){clearLoad(active);status.textContent=''}});
@@ -76,7 +76,7 @@
    if(!active)return;
    const a=active;
    if(a.finishing){if(reason==='navigation')releaseTrailer(a);return}
-   if(reason==='error'&&a.replay){a.failed=true;clearLoad(a);video.pause();status.textContent='Trailer unavailable. Retry or return to books.';retry.hidden=false;return}
+   if(reason==='error'&&a.replay){a.failed=true;clearLoad(a);video.pause();status.textContent=a.inReader?'Trailer unavailable. Retry or return to reading.':'Trailer unavailable. Retry or return to books.';retry.hidden=false;return}
    a.finishing=true;clearLoad(a);video.pause();status.textContent='';
    if(reason==='ended'||reason==='skip')markSeen(a.slug);
    if(reason==='navigation'||a.replay){releaseTrailer(a);a.resolve(reason!=='navigation');return}
@@ -90,8 +90,13 @@
    if(active||!Object.hasOwn(titles,slug))return Promise.resolve(true);
    createDialog();
    return new Promise(resolve=>{
-     active={slug,replay,trigger,resolve,finishing:false,loadTimer:0,started:false,resumeOnVisible:false,failed:false};retry.hidden=true;read.textContent=window.BNDRefinement?.t(document.getElementById('individual-reader')?.open?'Back to reading':'Read free preview')||(document.getElementById('individual-reader')?.open?'Back to reading':'Read free preview');
-     title.textContent=titles[slug];status.textContent='Loading trailer…';skip.textContent=window.BNDRefinement?.t(replay?(document.getElementById('individual-reader')?.open?'Back to reading':'Back to books'):'Skip trailer')||(replay?(document.getElementById('individual-reader')?.open?'Back to reading':'Back to books'):'Skip trailer');
+     const inReader=!!document.getElementById('individual-reader')?.open;
+     read.hidden=inReader;
+     active={slug,replay,trigger,inReader,resolve,finishing:false,loadTimer:0,started:false,resumeOnVisible:false,failed:false};retry.hidden=true;
+     const translate=key=>window.BNDRefinement?.t(key)||key;
+     read.textContent=translate('Read free preview');
+     title.textContent=titles[slug];status.textContent='Loading trailer…';
+     skip.textContent=translate(inReader?'Back to reading':replay?'Back to books':'Skip trailer');
      cover.src='/published/covers/'+slug+'.webp';video.poster=cover.src;
      if(!replay)prepareReader(slug);
      // Honor the existing sound choice and muted autoplay when a linked page has no user gesture.
@@ -102,14 +107,8 @@
      if(document.hidden)active.resumeOnVisible=true;else play(active);
    });
  }
- function addReplay(){
-   const reader=document.getElementById('individual-reader'),options=reader?.querySelector('.ir-options');if(!options)return;
-   let b=options.querySelector('.bnd-trailer-trigger');
-   if(!b){b=document.createElement('button');b.type='button';b.className='bnd-trailer-trigger';b.textContent='▶ Watch trailer';b.addEventListener('click',()=>show(currentSlug,true,b));options.append(b)}
-   b.hidden=!Object.hasOwn(titles,currentSlug||'');
- }
- window.addEventListener('reader-open',()=>{if(active?.finishing&&!active.replay)releaseTrailer(active);addReplay()});
- window.BNDBookTrailer={beforeOpen(slug){currentSlug=slug;return Promise.resolve(true)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
+ window.addEventListener('reader-open',()=>{if(active?.finishing&&!active.replay)releaseTrailer(active)});
+ window.BNDBookTrailer={beforeOpen(){return Promise.resolve(true)},watch(slug,trigger){return show(slug,true,trigger)},has(slug){return Object.hasOwn(titles,slug)},chapter(slug){return preparedChapter?.slug===slug?preparedChapter.promise.catch(()=>getChapter(slug)):getChapter(slug)},handoffPending(){return !!(active?.finishing&&!active.replay)}};
 // A trailer is launched only by a visible Watch trailer action or its shareable URL.
  document.addEventListener('click',event=>{
    if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.defaultPrevented)return;

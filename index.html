@@ -231,7 +231,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 </script>
-<link rel="stylesheet" href="/assets/v6.css?v=illustrated-fit-20261225"><link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="msvalidate.01" content="192E770DCC87291A71B58000E20EBAB5"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/book-trailer.css?v=4"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/caption-controls.css?v=20261224"><link rel="alternate" type="application/rss+xml" title="Alin Alex Călugăru — Book News" href="https://alinalexcalugaru.com/feed.xml"><style id="bnd-primary-navigation-css">
+<link rel="stylesheet" href="/assets/v6.css?v=illustrated-fit-20261225"><link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="msvalidate.01" content="192E770DCC87291A71B58000E20EBAB5"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/book-trailer.css?v=reader-film-26d"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/caption-controls.css?v=20261224"><link rel="alternate" type="application/rss+xml" title="Alin Alex Călugăru — Book News" href="https://alinalexcalugaru.com/feed.xml"><style id="bnd-primary-navigation-css">
 /* Stage 1: a persistent, editorial navigation header. The stage and media keep their original dimensions. */
 html { scroll-padding-top:var(--bnd-header-height,64px); }
 body.v6-responsive {
@@ -1041,7 +1041,7 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
 
 
 
-<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=mobile-26c" defer></script><script src="/library-preview/magnolia-v7.js?v=rotation-26a" defer></script><script src="/assets/core.js?v=mobile-26c" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=shared-focus-26a" defer></script><script src="/assets/experience.js?v=mobile-26c" defer></script>
+<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=flight-26d" defer></script><script src="/library-preview/magnolia-v7.js?v=rotation-26a" defer></script><script src="/assets/core.js?v=mobile-26c" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=reader-film-26d" defer></script><script src="/assets/experience.js?v=reader-film-26d" defer></script>
 <script src="/contact/contact.js?v=direct-20261224" defer></script><script src="/assets/refinement-v17.js?v=final-finish-20261224" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
@@ -1060,8 +1060,13 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
     });
   };
   const measure=()=>document.documentElement.style.setProperty('--bnd-header-height',header.getBoundingClientRect().height+'px');
-  if('ResizeObserver'in window)new ResizeObserver(measure).observe(header);
-  else window.addEventListener('resize',measure);
+  // Defer writes to avoid resizing the surrounding scene during observer delivery.
+  let measureFrame=0;
+  const scheduleMeasure=()=>{
+    if(!measureFrame)measureFrame=requestAnimationFrame(()=>{measureFrame=0;measure()});
+  };
+  if('ResizeObserver'in window)new ResizeObserver(scheduleMeasure).observe(header);
+  else window.addEventListener('resize',scheduleMeasure);
   measure();sync();
   const syncRoute=()=>{
     sync();

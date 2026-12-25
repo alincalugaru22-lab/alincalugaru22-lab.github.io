@@ -3,28 +3,116 @@ const mobile=matchMedia('(max-aspect-ratio:4/5)');
 let mode,settled=false,activeGarden=false,arrivalWatch=0,frameRequest=0,orientationPoster=null,mediaEpoch=0;
 const variant=()=>mobile.matches?'mobile':'desktop';
 const file=(type,suffix)=>'/garden/v6-'+type+'-'+mode+suffix;
-const desktopBird='/garden/garden-bird-original.mp4';
+const desktopBird='/garden/garden-flight-26d.mp4';
+// Play the approach only once. The last 17 frames lead back to the
+// keyframe at frame 38 (24 fps). Keep the same decoder and visible surface.
+const desktopReturn=38/24+0.001;
 const desktopBirdPoster='/garden/garden-bird-original.webp';
 const finalPoster=()=>mode==='desktop'?desktopBirdPoster:'/garden/petals-mobile.webp';
 // The portrait petals unfold under the existing ivory veil. Reveal their
 // lettering with the first picture, keeping the poster and loop cues independent.
 const landing=()=>1;
-const arrivalFile=()=>mode==='desktop'?desktopBird:'/garden/arrival-3s-mobile.mp4';
+const portraitArrival='/garden/arrival-3s-mobile.mp4';
 const arrivalPoster=()=>mode==='desktop'?desktopBirdPoster:'/garden/arrival-3s-mobile.webp';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let ambientEpoch=0;
 function canAnimate(){return !stage.hasAttribute("data-background-paused")&&!document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData;}
+// The two MP4 fragments start at frames 0 and 38. Reuse the second
+// fragment on a continuous timeline so the decoder never seeks at a join.
+// The same file is directly playable if Media Source is unavailable.
+let flight=null;
+const flightCodec='video/mp4; codecs="avc1.64001f"';
+const cycle=181/24,firstEnd=219/24,loopByte=1746274,flightSize=9031248;
+function releaseFlight(){
+  if(!flight)return;
+  const old=flight;flight=null;
+  old.abort.abort();
+  if(old.url)URL.revokeObjectURL(old.url);
+  ambient.removeAttribute('src');ambient.load();
+}
+function extendFlight(){
+  const f=flight,buffer=f?.buffer;
+  if(!f?.repeat||!buffer||buffer.updating||!canAnimate()||!activeGarden||f.media.readyState!=='open')return;
+  try{
+    // At most the current segment, its predecessor and one ahead.
+    const buffered=buffer.buffered,now=ambient.currentTime;
+    if(buffered.length&&now-buffered.start(0)>2*cycle){
+      buffer.remove(0,now-cycle);return;
+    }
+    if(f.next-now>2.5)return;
+    buffer.timestampOffset=f.count*cycle;
+    buffer.appendBuffer(f.repeat);
+    f.next=firstEnd+f.count*cycle;f.count++;
+  }catch{f.fallback()}
+}
+ambient.addEventListener('timeupdate',extendFlight);
+function prepareAmbient(){
+  ambient.preload='auto';
+  if(mode!=='desktop'||flight)return;
+  const f=flight={abort:new AbortController(),count:1,next:firstEnd};
+  const signal=f.abort.signal;
+  f.fallback=()=>{
+    if(f!==flight||f.native)return;
+    f.native=true;f.abort.abort();
+    if(f.url)URL.revokeObjectURL(f.url);
+    f.url=null;f.media=null;f.buffer=null;f.repeat=null;
+    ambient.src=desktopBird;
+    if(activeGarden&&settled&&canAnimate())queueMicrotask(()=>{if(f===flight&&ambient.paused)syncAmbient()});
+  };
+  if(!window.MediaSource?.isTypeSupported?.(flightCodec)){f.fallback();return}
+  try{
+    const media=f.media=new MediaSource();
+    media.addEventListener('sourceopen',async()=>{
+      if(f!==flight||signal.aborted)return;
+      try{
+        const buffer=f.buffer=media.addSourceBuffer(flightCodec);
+        buffer.addEventListener('error',f.fallback,{signal});
+        const response=await fetch(desktopBird,{signal});
+        if(!response.ok||!response.body)throw Error('Missing garden film');
+        const stream=response.body.getReader(),data=new Uint8Array(flightSize);
+        let cursor=0,appended=0;
+        // Start decoding while the rest of the film is arriving.
+        while(!signal.aborted){
+          const {done,value}=await stream.read();
+          if(value){data.set(value,cursor);cursor+=value.byteLength}
+          if(cursor>appended&&(done||cursor-appended>=262144)){
+            await new Promise((resolve,reject)=>{
+              buffer.addEventListener('updateend',()=>{signal.removeEventListener('abort',reject);resolve()},{once:true,signal});
+              signal.addEventListener('abort',reject,{once:true});
+              buffer.appendBuffer(data.subarray(appended,cursor));
+            });
+            appended=cursor;
+          }
+          if(done)break;
+        }
+        if(signal.aborted)return;
+        if(cursor!==flightSize||new DataView(data.buffer).getUint32(loopByte+4)!==0x6d6f6f66)throw Error('Unexpected garden film');
+        f.repeat=data.subarray(loopByte);
+        buffer.addEventListener('updateend',extendFlight,{signal});
+        extendFlight();
+      }catch{f.fallback()}
+    },{once:true,signal});
+    ambient.src=f.url=URL.createObjectURL(media);
+  }catch{f.fallback()}
+}
 function stopAmbient(){ambientEpoch++;ambient.pause();ambient.removeAttribute('data-nature-active');}
 function syncAmbient(){
   if(!activeGarden||!settled||!stage.hasAttribute('data-garden-finished')||!canAnimate()){stopAmbient();return;}
   if(!ambient.paused&&ambient.hasAttribute('data-nature-active'))return;
   const epoch=++ambientEpoch;
-  ambient.preload='auto';
+  if(mode==='desktop'&&ambient.ended)ambient.currentTime=desktopReturn;
+  prepareAmbient();
   const reveal=()=>{if(epoch===ambientEpoch&&activeGarden&&canAnimate()&&!ambient.paused&&ambient.readyState>=2)ambient.setAttribute('data-nature-active','');};
   ambient.play().then(()=>{if(epoch!==ambientEpoch)return;if(ambient.requestVideoFrameCallback)ambient.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal);setTimeout(reveal,200);}).catch(()=>{});
 }
-ambient.hidden=false;ambient.loop=true;ambient.muted=true;ambient.defaultMuted=true;
-ambient.addEventListener('error',()=>ambient.removeAttribute('data-nature-active'));
+ambient.hidden=false;ambient.muted=true;ambient.defaultMuted=true;
+ambient.addEventListener('ended',()=>{
+  if(mode==='desktop'&&ambient.ended)syncAmbient();
+});
+ambient.addEventListener('error',()=>{
+  if(flight&&!flight.native)flight.fallback();
+  else ambient.removeAttribute('data-nature-active');
+});
 document.addEventListener('visibilitychange',()=>{syncAmbient();if(document.hidden)clearTimeout(arrivalWatch);else if(activeGarden&&!stage.hasAttribute('data-garden-finished'))armArrival();});
 reducedMotion.addEventListener('change',syncAmbient);
 window.addEventListener('pagehide',stopAmbient);
@@ -65,9 +153,18 @@ function selectMedia(){
   const v=variant();if(v===mode)return false;mode=v;mediaEpoch++;
   // Encoded from the approved original footage, not dependent on
   // playbackRate support or on the display refresh rate.
-  stopAmbient();ambient.src=mode==='desktop'?desktopBird:file('nature','.mp4');ambient.preload='none';
-  intro.querySelector('source').src=arrivalFile();
-  intro.src=arrivalFile();intro.loop=false;intro.playbackRate=1;
+  stopAmbient();releaseFlight();ambient.loop=mode==='mobile';ambient.preload='none';
+  if(ambient.loop)ambient.src=file('nature','.mp4');
+  else if(ambient.hasAttribute('src')){ambient.removeAttribute('src');ambient.load()}
+  // Only portrait mode has a separate arrival. Avoid a second video request
+  // from the idle arrival element when the desktop film is already buffered.
+  if(mode==='mobile'){
+    intro.querySelector('source').src=portraitArrival;
+    intro.src=portraitArrival;
+  }else if(intro.hasAttribute('src')){
+    intro.removeAttribute('src');intro.querySelector('source').removeAttribute('src');intro.load();
+  }
+  intro.loop=false;intro.playbackRate=1;
   if(stage.dataset.phase!=='intro')preloadPosters();
   if(settled)showFinal();else showArrival();
   return true;
@@ -259,11 +356,11 @@ window.addEventListener('pageshow',e=>{if(e.persisted){syncAmbient();syncDesk()}
 function home(){
   const phase=stage.dataset.phase,active=phase==='world'&&stage.dataset.view==='scene'&&(!location.hash||location.hash==='#book');
   stage.toggleAttribute('data-garden-home',active);
-  if(phase==='intro'&&(activeGarden||settled)){
-    showArrival();if(mode==='desktop'&&ambient.readyState>0)ambient.currentTime=0;if(frameRequest&&intro.cancelVideoFrameCallback)intro.cancelVideoFrameCallback(frameRequest);frameRequest=0;
+  if(phase==='intro'&&(activeGarden||settled||flight)){
+    showArrival();releaseFlight();if(frameRequest&&intro.cancelVideoFrameCallback)intro.cancelVideoFrameCallback(frameRequest);frameRequest=0;
   }
   if(phase==='intro'&&!reducedMotion.matches)preparePage();
-  if(phase==='loading'||phase==='opening'){preparePage();preloadPosters();if(mode==='desktop'&&canAnimate())ambient.preload='auto';}
+  if(phase==='loading'||phase==='opening'){preparePage();preloadPosters();if(mode==='desktop'&&canAnimate())prepareAmbient();}
   if(active&&!activeGarden){
     activeGarden=true;
     if(settled||mode==='desktop')finishGarden();

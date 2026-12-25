@@ -8,15 +8,13 @@
 #bnd-book-trailer h2{font:500 clamp(15px,3vw,23px)/1.2 Georgia,serif;color:#f1ddba;margin:0;text-shadow:0 2px 6px #000;overflow-wrap:anywhere;letter-spacing:.015em}
 #bnd-book-trailer button{font:500 clamp(14px,2.8vw,16px)/1.15 Georgia,serif;min-height:44px;background:#171410;border:1px solid #ae9055;border-radius:4px;padding:.65rem .95rem;color:#f1ddba;cursor:pointer;white-space:nowrap;box-sizing:border-box}
 #bnd-book-trailer button:hover{background:#30271a}
-#bnd-book-trailer button:focus-visible,#individual-reader .ir-options .bnd-trailer-trigger:focus-visible{outline:2px solid #f1ddba;outline-offset:3px}
+#bnd-book-trailer button:focus-visible{outline:2px solid #f1ddba;outline-offset:3px}
 #bnd-book-trailer .trailer-screen{position:relative;width:min(100%,900px);height:100%;min-height:0;margin:auto;display:grid;place-items:center;overflow:hidden}
 #bnd-book-trailer video{display:block;width:100%;height:100%;min-height:0;object-fit:contain;background:#050609}
 #bnd-book-trailer .trailer-ending-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050609;opacity:0;pointer-events:none;transition:none}
 #bnd-book-trailer.is-ending .trailer-ending-cover{opacity:1}
 #bnd-book-trailer footer{display:flex;align-items:center;justify-content:center;min-height:23px}
 #bnd-book-trailer .trailer-status{font:14px/1.3 Georgia,serif;color:#b8aa91;margin:0;text-align:center}
-#individual-reader .ir-options .bnd-trailer-trigger{border-color:#b99a61!important;color:#f0d7a4!important}
-#individual-reader .ir-options .bnd-trailer-trigger[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){#bnd-book-trailer,#bnd-book-trailer .trailer-ending-cover{transition:none}}
 
 /* Keep the original video geometry; even the longest title cannot displace
@@ -36,3 +34,25 @@
 }
 
 #bnd-book-trailer .trailer-retry{padding:9px 16px;min-height:44px;background:#30261c;color:#f5e7cc;border:1px solid #b99a61;border-radius:20px;cursor:pointer}#bnd-book-trailer .trailer-retry[hidden]{display:none!important}
+
+/* A film launched inside the reader has one return action. */
+#bnd-book-trailer .trailer-read[hidden]{display:none!important}
+#bnd-book-trailer .trailer-screen{width:100%}
+#individual-reader[data-v6-single] .sr-tools #sr-trailer{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px!important;white-space:nowrap}
+#individual-reader[data-v6-single] .sr-tools #sr-trailer[hidden]{display:none!important}
+#individual-reader[data-reading-focus] #sr-trailer{visibility:hidden}
+#individual-reader[data-v6-single] .sr-tools #sr-focus{min-width:44px!important}
+@media(max-width:899px),(pointer:coarse){
+ #individual-reader[data-v6-single] #sr-trailer span{display:none}
+}
+/* Keep the title on its own row beside a full set of reading controls. */
+@media(max-width:520px){
+ #individual-reader[data-v6-single] .sr-reading-header:has(#sr-trailer:not([hidden])){height:auto;grid-template-columns:max-content minmax(0,1fr);grid-template-areas:"back tools" "title title";gap:2px;padding:env(safe-area-inset-top) 6px 3px}
+ #individual-reader[data-v6-single] .sr-reading-header:has(#sr-trailer:not([hidden])) #sr-replay{grid-area:back}
+ #individual-reader[data-v6-single] .sr-reading-header:has(#sr-trailer:not([hidden])) #ir-title{grid-area:title;line-height:1.3}
+ #individual-reader[data-v6-single] .sr-reading-header:has(#sr-trailer:not([hidden])) .sr-tools{grid-area:tools}
+}
+@media(max-width:380px){
+ #individual-reader[data-v6-single] .sr-reading-header:has(#sr-trailer:not([hidden])){padding-inline:4px}
+ #individual-reader[data-v6-single] .sr-reading-header:has(#sr-trailer:not([hidden])) #sr-replay{padding-inline:1px;font-size:14px}
+}
