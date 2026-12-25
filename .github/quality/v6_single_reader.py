@@ -2,6 +2,8 @@ import json, threading, http.server, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path.cwd()
+FREE_PAGES=15
+TOTAL_PAGES=FREE_PAGES+1
 class Quiet(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
  def copyfile(self,source,output):
@@ -26,12 +28,12 @@ with sync_playwright() as pw:
   print('Testing:',slug,flush=True)
   p.goto(url+f'?read={slug}&skiptrailer=1&scena=biblioteca#library-world',wait_until='domcontentloaded')
   p.wait_for_selector('#individual-reader[open][data-reader-mode="chapter"]',timeout=25000)
-  expect(p.locator('#sr-counter')).to_have_text('1 / 6')
+  expect(p.locator('#sr-counter')).to_have_text(f'1 / {TOTAL_PAGES}')
   assert_layout(p,slug)
   assert p.locator('#sr-sheet').inner_text().strip() or p.locator('#sr-sheet img').count(),slug
-  for i in range(2,7):
-   p.locator('#sr-next').click();expect(p.locator('#sr-counter')).to_have_text(f'{i} / 6',timeout=12000)
-   if i<6:assert_layout(p,slug)
+  for i in range(2,TOTAL_PAGES+1):
+   p.locator('#sr-next').click();expect(p.locator('#sr-counter')).to_have_text(f'{i} / {TOTAL_PAGES}',timeout=12000)
+   if i<TOTAL_PAGES:assert_layout(p,slug)
   img=p.locator('#sr-sheet .sr-promo img')
   p.wait_for_function("() => {const i=document.querySelector('#sr-sheet .sr-promo img');return i&&i.complete&&i.naturalWidth>0}",timeout=12000)
   assert img.get_attribute('src').endswith(f'{slug}.webp'),slug
@@ -39,9 +41,9 @@ with sync_playwright() as pw:
   assert any('amazon.' in l for l in links),slug
   if book.get('google_play'):assert book['google_play'] in links,slug
   assert p.locator('#sr-next').is_disabled()
-  p.locator('#sr-prev').click();expect(p.locator('#sr-counter')).to_have_text('5 / 6')
+  p.locator('#sr-prev').click();expect(p.locator('#sr-counter')).to_have_text(f'{FREE_PAGES} / {TOTAL_PAGES}')
   p.locator('#sr-replay').click();expect(p.locator('#individual-reader')).not_to_be_visible()
-  print('All five pages and purchase verified:',slug,flush=True)
+  print('All fifteen pages and purchase verified:',slug,flush=True)
  ctx,p,errors=make(393,800)
  for book in books:check(p,book)
  assert not errors,errors;ctx.close()
@@ -55,9 +57,9 @@ with sync_playwright() as pw:
  p.wait_for_selector('#individual-reader[open][data-reader-mode="chapter"]',timeout=25000)
  timing=p.locator('#sr-film').evaluate('(v)=>({time:v.currentTime,rate:v.playbackRate,paused:v.paused})')
  assert 4.48<=timing['time']<=4.75 and timing['rate']==1.125 and timing['paused'],timing
- p.locator('#sr-next').click();expect(p.locator('#sr-counter')).to_have_text('2 / 6',timeout=12000)
+ p.locator('#sr-next').click();expect(p.locator('#sr-counter')).to_have_text(f'2 / {TOTAL_PAGES}',timeout=12000)
  assert p.locator('#sr-book').get_attribute('data-paper-engine') in ('canvas','webgl')
- p.locator('#sr-prev').click();expect(p.locator('#sr-counter')).to_have_text('1 / 6',timeout=12000)
+ p.locator('#sr-prev').click();expect(p.locator('#sr-counter')).to_have_text(f'1 / {TOTAL_PAGES}',timeout=12000)
  assert not errors,errors;print('Original film handoff and original paper engine:',timing,flush=True)
  ctx.close();browser.close()
 server.shutdown()

@@ -287,6 +287,7 @@ function drawFlatCone(){
   if(!raised){for(let j=0;j<7;j++){const a=s.turn+j*STEP;cc.beginPath();cc.moveTo(q.x,q.y);cc.lineTo(q.x+q.rx*Math.cos(a),q.y+q.ry*Math.sin(a));cc.strokeStyle='#050e19cc';cc.lineWidth=2.7;cc.stroke()}}
   // Thin edge light from the atmosphere, not a metal outline.
   if(i!==0){cc.save();surfacePath(cc,q,i,s.turn);cc.lineWidth=1.2;cc.strokeStyle='#c6e5e11c';cc.stroke();cc.restore()}
+  if(selected&&!complete){cc.save();surfacePath(cc,q,i,s.turn);cc.strokeStyle='#bfe3f2';cc.lineWidth=4;cc.shadowColor='#8fd0ee';cc.shadowBlur=14;cc.stroke();cc.restore()}
   if(complete){cc.save();surfacePath(cc,q,i,s.turn);cc.strokeStyle='#eed19a';cc.lineWidth=5;cc.shadowColor='#efbd6a';cc.shadowBlur=20;cc.stroke();cc.restore()}
   // Released volumes rise above their own landmass rather than sitting on a mechanical rim.
   for(let j=0;j<7;j++){
@@ -341,6 +342,7 @@ function drawWeather(time=0){
  }
 }
 function initialPose(){
+ if(current!==1)return false; // The first-paint image depicts only Noderra selected.
  // This small first-paint image was rendered from the current real world geometry
  // and release masks. Never show stale lights if the catalogue changes.
  if(allPublished!==10||!worlds[1].items.every(b=>b.published)||!worlds[2].items.every((b,j)=>b.published===(j<3)))return false;
