@@ -104,7 +104,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 }
 /* A settled, orientation-specific background is never removed during decoder swaps. */
 #book[data-garden-home][data-petals-visible] #world-scene{
- background-image:url('/garden/petals-desktop.webp')!important;
+ background-image:url('/garden/petals-desktop.webp?v=19')!important;
  background-size:var(--garden-render-w,100%) var(--garden-render-h,100%)!important;
  background-position:calc(var(--garden-left,50%) - var(--garden-render-w,100%)/2) calc(var(--garden-top,50%) - var(--garden-render-h,100%)/2)!important;
  background-repeat:no-repeat!important;
@@ -113,7 +113,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
  #book[data-garden-home][data-petals-visible] #world-scene{background-image:url('/garden/petals-mobile.webp')!important}
 }
 #book[data-garden-home]:not([data-petals-visible]) #world-scene{
- background-image:url('/garden/arrival-3s-desktop.webp')!important;
+ background-image:url('/garden/arrival-3s-desktop.webp?v=19')!important;
  background-size:var(--garden-render-w,100%) var(--garden-render-h,100%)!important;
  background-position:calc(var(--garden-left,50%) - var(--garden-render-w,100%)/2) calc(var(--garden-top,50%) - var(--garden-render-h,100%)/2)!important;
  background-repeat:no-repeat!important;
@@ -193,4 +193,23 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
  #book[data-phase="intro"][data-view="entrance"]>.bnd-mood-inscription{left:var(--desktop-mood-x,54.4%)!important;top:var(--desktop-mood-y,12%)!important;transform:translate(-50%,-50%)!important;font-size:clamp(14px,1.35vw,22px)!important;width:max-content!important;text-shadow:0 1px 4px #21160d,0 1px 8px #21160d}
  #book[data-view="entrance"]:is([data-phase="intro"],[data-phase="loading"]) .entrance-controls{left:50%!important;width:min(440px,calc(100% - 24px))!important}
  #book[data-view="entrance"][data-phase="intro"] #portal:focus-visible::after{left:var(--desktop-focus-left,46%);right:var(--desktop-focus-right,38%);top:var(--desktop-focus-top,19%);bottom:var(--desktop-focus-bottom,31%)}
+}
+
+/* New native landscape garden: all text shares the exact video crop coordinate system. */
+@media (aspect-ratio > 4/5){
+ #book #world-choices .bnd-motto{--x:719px;--y:525px;--angle:0deg;--size:22px;--tw:330px;--th:74px}
+ #book #world-choices .step--library{--x:756px;--y:447px;--angle:0deg;--size:35px;--tw:265px;--th:58px}
+ #book #world-choices .step--about{--x:784px;--y:386px;--angle:0deg;--size:31px;--tw:205px;--th:48px}
+ #book #world-choices .step--contact{--x:818px;--y:331px;--angle:0deg;--size:27px;--tw:170px;--th:44px}
+}
+
+/* Desktop opening: play the source at its native aspect ratio, with no stretch. */
+@media (min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #book[data-view="entrance"] #opening-film{left:50%!important;top:50%!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+}
+
+/* Desktop: present navigational lettering in the very first garden paint. */
+@media (aspect-ratio > 4/5){
+ #book[data-phase="world"][data-view="scene"] #bnd-garden-text{opacity:1!important;visibility:visible!important;transition:none!important}
+ #book[data-garden-home]:not([data-garden-finished]) #world-scene{background-image:url('/garden/arrival-3s-desktop.webp?v=19')!important}
 }

@@ -25,7 +25,7 @@
    const sw=1280,sh=720,cover=Math.max(w/sw,h/sh);
    const sx=Math.min(cover,w/560),sy=Math.min(cover,h/480);
    const visible=w/sx,focus=640+110*clamp((1040-visible)/430,0,1);
-   return frame(w,h,sw,sh,sx,sy,focus,360);
+   return frame(w,h,sw,sh,sx,sy,focus,Math.max(360,585-h/(2*sy)));
  }
  function point(f,x,y){return [f.x+(x-f.bw/2)*f.sx,f.y+(y-f.bh/2)*f.sy];}
  return {mode,door,garden,point};

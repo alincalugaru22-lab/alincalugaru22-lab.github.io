@@ -3,10 +3,10 @@ const mobile=matchMedia('(max-aspect-ratio:4/5)');
 let mode,settled=false,activeGarden=false,arrivalWatch=0,frameRequest=0,orientationPoster=null,mediaEpoch=0;
 const variant=()=>mobile.matches?'mobile':'desktop';
 const file=(type,suffix)=>'/garden/v6-'+type+'-'+mode+suffix;
-const finalPoster=()=>'/garden/petals-'+mode+'.webp';
+const finalPoster=()=>mode==='desktop'?'/garden/petals-desktop.webp?v=19':'/garden/petals-mobile.webp';
 const landing=()=>1;
-const arrivalFile=()=>'/garden/arrival-3s-'+mode+'.mp4';
-const arrivalPoster=()=>'/garden/arrival-3s-'+mode+'.webp';
+const arrivalFile=()=>mode==='desktop'?'/garden/arrival-3s-desktop.mp4?v=19':'/garden/arrival-3s-mobile.mp4';
+const arrivalPoster=()=>mode==='desktop'?'/garden/arrival-3s-desktop.webp?v=19':'/garden/arrival-3s-mobile.webp';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let ambientEpoch=0;
 function canAnimate(){return !document.hidden&&!reducedMotion.matches&&!navigator.connection?.saveData;}
@@ -37,6 +37,7 @@ function showFinal(){
 function showArrival(){
   stopAmbient();settled=false;stage.removeAttribute('data-petals-visible');stage.removeAttribute('data-arrival-frame');stage.removeAttribute('data-garden-fallback');stage.removeAttribute('data-garden-finished');
   if(stage.dataset.phase!=='intro')preloadPosters();
+  if(mode==='desktop'&&activeGarden)stage.setAttribute('data-petals-visible','');
 }
 function finishGarden(){
   showFinal();stage.setAttribute('data-garden-finished','');stage.setAttribute('data-garden-fallback','');
@@ -60,7 +61,7 @@ function selectMedia(){
   const v=variant();if(v===mode)return false;mode=v;mediaEpoch++;
   // Encoded from the approved original footage, not dependent on
   // playbackRate support or on the display refresh rate.
-  stopAmbient();ambient.src=file('nature','.mp4');ambient.preload='none';
+  stopAmbient();ambient.src=mode==='desktop'?'/garden/v6-waterlife-desktop.mp4?v=19':file('nature','.mp4');ambient.preload='none';
   intro.querySelector('source').src=arrivalFile();
   intro.src=arrivalFile();intro.loop=false;intro.playbackRate=1;
   if(stage.dataset.phase!=='intro')preloadPosters();
