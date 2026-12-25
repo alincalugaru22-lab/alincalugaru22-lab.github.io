@@ -4,6 +4,7 @@ const stage=document.getElementById('book'), plane=document.getElementById('bnd-
 if(!stage||!plane||!video||!nav)return;
 const desktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
 let epoch=0,lastActive=false,dialogOrigin=null;
+const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
 function layout(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
  const contain=Math.min(w/1280,h/720),cover=Math.max(w/1280,h/720);
@@ -13,7 +14,14 @@ function layout(){
 }
 function sync(){
  const active=desktop.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
- const shouldPlay=active&&!reduced.matches&&!document.hidden&&!navigator.connection?.saveData;
+ if(active){const poster=plane.querySelector('img');if(!poster.getAttribute('src'))poster.src=poster.dataset.studioSrc;}
+ const shouldPlay=active&&!reduced.matches&&!document.hidden&&!navigator.connection?.saveData&&!moodDialog?.open;
+ for(const {video:coverVideo,poster} of moodCovers){
+  if(active&&poster&&!poster.getAttribute('src'))poster.src=poster.dataset.coverPoster;
+  if(!coverVideo)continue;
+  if(shouldPlay){if(!coverVideo.getAttribute('src'))coverVideo.src=coverVideo.dataset.coverSrc||'/assets/mood/calm-waterfall-v5-cover.mp4';if(coverVideo.paused)coverVideo.play().catch(()=>{});}
+  else{coverVideo.pause();if(!active||reduced.matches)coverVideo.removeAttribute('data-ready');}
+ }
  nav.inert=!(active&&stage.dataset.phase==='intro');
  if(!shouldPlay){epoch++;video.pause();if(!active||reduced.matches)video.removeAttribute('data-ready');}
  else{
@@ -24,10 +32,14 @@ function sync(){
  lastActive=active;
  layout();
 }
+for(const {video:coverVideo} of moodCovers){
+ coverVideo?.addEventListener('playing',()=>{if(!coverVideo.paused)coverVideo.setAttribute('data-ready','')});
+ coverVideo?.addEventListener('error',()=>coverVideo.removeAttribute('data-ready'));
+}
 video.addEventListener('playing',()=>{if(!video.paused&&desktop.matches&&!document.hidden)video.setAttribute('data-ready','')});
 video.addEventListener('error',()=>video.removeAttribute('data-ready'));
 nav.addEventListener('click',event=>{
- const target=event.target.closest('.studio-target');if(!target||!desktop.matches||nav.inert||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ const target=event.target.closest('.studio-target');if(!target||!desktop.matches||nav.inert)return;
  event.preventDefault();
  if(target.dataset.door!==undefined){document.getElementById('portal').click();return;}
  if(target.dataset.mood){dialogOrigin=target;const trigger=document.getElementById('bnd-mood-inscription'),dialog=document.getElementById('bnd-mood-dialog');trigger.click();if(dialog.open)dialog.querySelector('[data-mood="'+target.dataset.mood+'"]')?.click();return;}
@@ -35,8 +47,9 @@ nav.addEventListener('click',event=>{
 });
 document.getElementById('studio-site-nav').addEventListener('click',e=>{const a=e.target.closest('[data-route]');if(!a)return;e.preventDefault();stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:a.dataset.route}));});
 document.getElementById('bnd-mood-dialog')?.addEventListener('close',()=>{if(dialogOrigin&&desktop.matches&&stage.dataset.phase==='intro')dialogOrigin.focus({preventScroll:true});dialogOrigin=null;});
+if(moodDialog)new MutationObserver(sync).observe(moodDialog,{attributes:true,attributeFilter:['open']});
 new ResizeObserver(layout).observe(stage);
 new MutationObserver(sync).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
-desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>video.pause());
+desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{video.pause();moodCovers.forEach(({video:coverVideo})=>coverVideo?.pause())});
 sync();
 })();

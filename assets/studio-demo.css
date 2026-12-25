@@ -32,28 +32,20 @@
 #studio-site-nav{display:none}
 @media(prefers-reduced-motion:reduce){#bnd-studio-video{opacity:0!important}.studio-target,.studio-target-label{transition:none!important}}
 
-/* Award-candidate typography: fixed, localised lettering, positioned in the
-   original 1280×720 artwork coordinate system. Never moves with the ambient film. */
+/* The door label belongs on the book-door, above the author's head. */
 @media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
- #bnd-studio-plane>picture,#bnd-studio-plane>picture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
- .studio-lettering{position:absolute;inset:0;pointer-events:none;color:#f0d7a2}
- .studio-plate{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.04;font-family:Georgia,serif;font-weight:600;white-space:nowrap;letter-spacing:-.3px}
- .studio-sign{left:850px;top:118px;width:190px;height:47px;transform:rotate(-4deg);color:#472b15;background:linear-gradient(105deg,#e5c494,#f7dfb4 60%,#e8c79b);border-radius:1px;flex-direction:column;font-size:15px;font-weight:500;box-shadow:inset 0 0 6px #b58b5444}
- .studio-sign small{font-size:12px;font-style:italic;line-height:1.3}
- .studio-literary{left:169px;top:463px;width:85px;height:36px;background:linear-gradient(100deg,#14272b,#102127);color:#e8c78b;transform:rotate(-2deg);font-size:15px;border-radius:1px}
- .studio-published{left:295px;top:458px;width:82px;height:40px;background:linear-gradient(105deg,#dac7a4,#f0dec0);color:#523a23;transform:rotate(-4deg);font-size:15px;border-radius:1px}
- .studio-coming{left:415px;top:452px;width:78px;height:37px;background:linear-gradient(105deg,#e1caa4,#f4e3c2);color:#523a23;transform:rotate(-3deg);font-size:15px;border-radius:1px}
- .studio-calm,.studio-mystery,.studio-adventure,.studio-romance,.studio-laughter,.studio-children{width:80px;height:21px;font-size:15px;border-radius:1px}
- .studio-calm{left:855px;top:182px;background:linear-gradient(90deg,#354a30,#263829)}
- .studio-mystery{left:960px;top:181px;background:linear-gradient(90deg,#192b35,#142a35)}
- .studio-adventure{left:855px;top:263px;background:linear-gradient(90deg,#24404a,#1a3038)}
- .studio-romance{left:960px;top:263px;background:linear-gradient(90deg,#653a38,#583333)}
- .studio-laughter{left:856px;top:345px;background:linear-gradient(90deg,#976631,#744721)}
- .studio-children{left:960px;top:344px;background:linear-gradient(90deg,#dec59c,#ead5af);color:#513720;font-size:14px}
- .studio-name,.studio-author{writing-mode:vertical-rl;text-orientation:mixed;color:#e3c182;background:linear-gradient(90deg,#381a16,#542b22 45%,#381a16);font-size:12px;letter-spacing:.8px;font-weight:500}
- .studio-name{left:610px;top:197px;width:19px;height:181px}
- .studio-author{left:609px;top:404px;width:19px;height:55px;font-size:11px}
- /* A clean gold inscription on the door, rather than a floating opaque button. */
- .studio-target.studio-door .studio-target-label{left:52%;top:24px;bottom:auto;transform:translate(-50%,0) rotate(-2deg);padding:3px 7px;background:#542b20b3;border:1px solid #d3b4778f;box-shadow:0 1px 3px #1f120d66;color:#fff4d8;font-size:12px;font-weight:500;letter-spacing:.025em;line-height:1.15}
- #studio-site-nav a{background:#30241d80;border-color:#c3a36a66;color:#fff6e2;font-weight:500;box-shadow:none}
+ #bnd-studio-nav .studio-target.studio-door .studio-target-label{top:23px;bottom:auto;left:calc(50% + 4px);transform:translateX(-50%) skewY(-9.3deg);transform-origin:center top;padding:2px 6px;background:#351b16e8;border:1px solid #e8c98a9c;color:#fff4d8;font-size:13px;line-height:1.15;box-shadow:0 2px 6px #0005}
+ #bnd-studio-nav :is(.studio-calm-cover,.studio-mystery-cover){position:absolute;inset:5px 3px 4px 7px;overflow:hidden;isolation:isolate;border:1px solid #9a8142;border-radius:2px;box-shadow:inset 0 0 6px #1119;pointer-events:none;background:#203829}
+ #bnd-studio-nav :is(.studio-calm-cover,.studio-mystery-cover) :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% center;pointer-events:none}
+ #bnd-studio-nav :is(.studio-calm-cover,.studio-mystery-cover) video{opacity:0}
+ #bnd-studio-nav :is(.studio-calm-cover,.studio-mystery-cover) video[data-ready]{opacity:1}
+ #bnd-studio-nav :is(.studio-calm-title,.studio-mystery-title){position:absolute;inset:0 0 auto;padding:3px 1px 5px;text-align:center;background:linear-gradient(#152419d9,transparent);color:#fff1cf;font:600 16px/1.1 Georgia,serif;text-shadow:0 1px 3px #000}
+ #bnd-studio-nav .studio-target:is([data-mood="calm"],[data-mood="mystery"]) .studio-target-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){#bnd-studio-nav :is(.studio-calm-cover,.studio-mystery-cover) video{opacity:0!important}}
+
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-studio-nav .studio-mystery-cover{inset:5px 3px 4px 7px;background:#0d1921}
+ #bnd-studio-nav .studio-mystery-cover :is(img,video){object-position:center}
+ #bnd-studio-nav .studio-mystery-title{background:linear-gradient(#0b1528e8,transparent)}
 }
