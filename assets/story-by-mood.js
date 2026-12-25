@@ -14,6 +14,39 @@ const moods={
 let catalog=[["the-spark-code","The Spark Code","English · Romance, speculative fiction"],["h2l1-happiness-formula","H2L1 — Happiness Formula","English · Romance"],["fuck-earth","Fuck… Earth!","English · Speculative fiction"],["my-genius-partner-is-terror","My Genius Partner Is Terror","English · Speculative fiction"],["veritasis","Veritasis","English · Mystery, speculative fiction"],["pact-with-ailo","Pact with AILO","English · Speculative fiction"],["zidarun-duat","Zidarun Duat","English · Mystery, speculative fiction"],["the-last-step-the-first-trace","The Last Step. The First Trace.","English · Reflection"],["overpark","Overpark","English · Technology"],["utcn","UTCN","English · Technology"],["le-code-de-letincelle","Le Code de l’Étincelle","Français · Romance, speculative fiction"],["moki-and-the-flower-on-the-hill","Moki and the Flower on the Hill","English · Children’s books"],["the-13th-10-03","The 13th 10.03","English · Mystery, speculative fiction"],["return-to-the-first-age","Return to the First Age","English · Reflection"],["mufilo","Mufilo","English · Children’s books"],["latitude-91-inside-or-outside","LATITUDE 91° — Inside or Outside?","English · Speculative fiction"],["nodia","NODIA","English · Speculative fiction"],["vareth","VARETH","English · Speculative fiction"],["my-angel-my-problem","My Angel, My Problem","English · Romance, speculative fiction"],["eradyn","ERADYN","English · Science fiction"],["zirat","ZIRAT","English · Science fiction"],["moki-pip-the-carrot-map","Moki & Pip — The Carrot Map","English · Children’s fiction"],["moki-pip-the-sneezing-wood","Moki & Pip — The Sneezing Wood","English · Children’s fiction"],["pact-with-ailo-2","Pact with AILO 2","English · Comedy"],["atlas","A Thousand Lies About Salvation","English · Science fiction thriller"],["love-sir","L.O.V.E Sir!","English · Military comedy"],["christmas-uninvited","Christmas, Uninvited","English · Romantic comedy"],["moki-pip-the-last-christmas-light","Moki & Pip — The Last Christmas Light","English · Children’s fiction"],["kryvan","KRYVAN","English · Science fiction"],["thareon","THAREON","English · Science fiction"],["herythan","HERYTHAN","English · Science fiction"],["karveth","KARVETH","English · Science fiction"],["the-universe-that-died-twice","The Universe That Died Twice","English · Science fiction"],["how-to-break-up-in-public","How to Break Up in Public","English · Romantic comedy"],["engaged-by-typo","ENGAGED BY TYPO","English · Romantic comedy"],["the-death-filter","THE DEATH FILTER","English · Science fiction thriller"],["atherion","ATHERION","English · Science fiction"],["elyndar","ELYNDAR","English · Science fiction"]];
 let active=null,loaded=false,refreshPromise=null,lastChoice=null,quotePromise=null,quoteList=[],quoteIndex=0,quoteTicket=0;
 const recommendation=document.getElementById('bnd-mood-recommendation');
+const calmBackdrop=dialog.querySelector('.bnd-calm-backdrop'),calmVideo=calmBackdrop.querySelector('video'),calmPoster=calmBackdrop.querySelector('img'),calmMotion=dialog.querySelector('.bnd-calm-motion');
+const calmDesktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)'),calmReduced=matchMedia('(prefers-reduced-motion:reduce)');
+let calmTicket=0,calmUserPaused=false,calmSession=false;
+function releaseCalm(){
+ ++calmTicket;calmVideo.pause();calmVideo.removeAttribute('src');calmVideo.load();calmBackdrop.hidden=true;calmMotion.hidden=true;delete dialog.dataset.liveCalm;delete calmBackdrop.dataset.playing;calmSession=false;calmUserPaused=false;
+}
+function motionLabel(){
+ const label=calmVideo.ended?'Replay garden':calmVideo.paused?'Play garden':'Pause garden';
+ calmMotion.textContent=label;calmMotion.setAttribute('aria-label',label+' animation');
+}
+function startCalm(){
+ if(!calmSession||document.hidden||calmReduced.matches||navigator.connection?.saveData)return;
+ if(!calmVideo.getAttribute('src'))calmVideo.src='/assets/mood/calm-live.mp4';
+ if(calmVideo.ended)calmVideo.currentTime=0;
+ const ticket=++calmTicket;
+ calmVideo.play().then(()=>{if(ticket!==calmTicket||!calmSession||document.hidden)calmVideo.pause();motionLabel()}).catch(motionLabel);
+}
+function syncCalm(){
+ const enabled=active==='calm'&&dialog.open&&calmDesktop.matches;
+ if(!enabled){if(calmSession)releaseCalm();return;}
+ if(!calmSession){calmSession=true;calmBackdrop.hidden=false;dialog.dataset.liveCalm='true';if(!calmPoster.getAttribute('src'))calmPoster.src='/assets/mood/calm-live-poster.webp';}
+ calmMotion.hidden=calmReduced.matches||!!navigator.connection?.saveData;
+ if(document.hidden||calmReduced.matches||navigator.connection?.saveData){++calmTicket;calmVideo.pause();if(calmReduced.matches||navigator.connection?.saveData)delete calmBackdrop.dataset.playing;}
+ else if(!calmUserPaused&&!calmVideo.ended&&calmVideo.paused)startCalm();
+ motionLabel();
+}
+calmVideo.addEventListener('playing',()=>{if(calmSession){calmBackdrop.dataset.playing='true';motionLabel()}});
+calmVideo.addEventListener('pause',motionLabel);calmVideo.addEventListener('ended',motionLabel);
+calmVideo.addEventListener('error',()=>{delete calmBackdrop.dataset.playing;motionLabel()});
+calmMotion.addEventListener('click',()=>{if(calmVideo.paused||calmVideo.ended){calmUserPaused=false;startCalm()}else{calmUserPaused=true;++calmTicket;calmVideo.pause();}motionLabel()});
+calmDesktop.addEventListener('change',syncCalm);calmReduced.addEventListener('change',syncCalm);document.addEventListener('visibilitychange',syncCalm);
+window.addEventListener('pagehide',()=>{++calmTicket;calmVideo.pause()});
+
 function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=1').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
 function showQuote(){
  if(!recommendation||!quoteList.length)return;
@@ -45,11 +78,11 @@ function belongs(id,genre){
 function createLink(book){
  const [slug,name,genre]=book,a=document.createElement('a');
  a.className='bnd-mood-book';a.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';a.setAttribute('aria-label','Read free preview of '+name);
- const cover=document.createElement('img');cover.src='/published/covers/'+slug+'-256.webp';cover.alt='';cover.width=128;cover.height=192;cover.loading='lazy';cover.decoding='async';
+ const cover=document.createElement('img');cover.src='/published/covers/'+slug+'-256.webp';if(active==='calm'&&calmDesktop.matches)cover.src='/published/covers/'+slug+'.webp';cover.alt='';cover.width=128;cover.height=192;cover.loading='lazy';cover.decoding='async';
  const heading=document.createElement('strong');heading.textContent=name;
  const detail=document.createElement('small');detail.textContent=genre;
  const read=document.createElement('span');read.className='bnd-mood-read';read.textContent='Read free preview';
- a.append(cover,heading,detail,read);return a;
+ const bookFace=document.createElement('span');bookFace.className='bnd-mood-book-face';bookFace.append(cover);a.append(bookFace,heading,detail,read);return a;
 }
 function render(id){
  const mood=moods[id],bySlug=new Map(catalog.map(b=>[b[0],b]));
@@ -81,10 +114,10 @@ function select(choice){
  active=id;lastChoice=choice;dialog.dataset.theme=id;dialog.dataset.screen='experience';dialog.setAttribute('aria-labelledby','bnd-mood-feeling');
  chooser.hidden=true;experience.hidden=false;
  art.src=mood.art;feeling.textContent=mood.label;description.textContent=mood.description;render(id);
- shelf.scrollTop=0;feeling.focus({preventScroll:true});
+ syncCalm();shelf.scrollTop=0;feeling.focus({preventScroll:true});
 }
 function showChooser(restore=true){
- active=null;dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
+ active=null;if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
  experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){recommendation.hidden=true;recommendation.replaceChildren()}
  if(restore)(lastChoice||title).focus({preventScroll:true});
 }
