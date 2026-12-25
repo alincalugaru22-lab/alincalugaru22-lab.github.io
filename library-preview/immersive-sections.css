@@ -214,3 +214,25 @@ body.v6-responsive > #book:has(:is(#literary-universe,#coming-soon,#library,#lib
 #book:has(>#about[aria-hidden="false"]) > :is(#world-scene,#world-choices){
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;
 }
+
+/* Match the About scene's opaque navigation band for Contact. Keep the
+   garden mounted, but never let it bleed through the reserved Home strip. */
+#book:has(>#contact[aria-hidden="false"]){background:#392519!important}
+#book:has(>#contact[aria-hidden="false"]) > :is(#world-scene,#world-choices){
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;
+}
+/* Accessible gold on ivory, preserving the approved editorial palette. */
+#book #about .author-profile .reading section .kicker{color:#785f33}
+#book #about .author-profile .closing blockquote{background:transparent;color:#f6f1e7}
+/* During the desktop turn, blend the outer left desk seam into the exact
+   surrounding tabletop. The closed jacket and final spread remain opaque. */
+@media(min-aspect-ratio:6/5) and (max-aspect-ratio:2/1){
+ #book #literary-universe .literary-turn::before{
+   content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+   background:url('/responsive/literary-wide.webp') center calc(50% + min(80vw,79dvh,880px) * 1672 / 941 * .05) / max(100vw,calc(100dvh * 1672 / 941)) auto no-repeat;
+   clip-path:polygon(0 26.6%,8% 26.6%,8% 75.4%,0 75.4%);
+   mask-image:linear-gradient(to right,#000,transparent 8%);
+   animation:literary-occlusion var(--turn-time) linear both;
+ }
+ #book #literary-universe .literary-jacket{z-index:2}
+}

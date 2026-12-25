@@ -169,12 +169,12 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
  }
 }
 
-/* Final polish: keep the approved vertical room visible while the panoramic
-   opening acquires its first frame. Fade rather than make a hard cut. */
+/* Keep the portrait plate completely opaque until the opening decoder has
+   presented a frame. Then make a clean cinematic cut, never blend two perspectives. */
 #book[data-view="entrance"][data-phase="opening"] #bnd-old-door{
- display:block;animation:bnd-opening-handoff .42s ease-in-out both;pointer-events:none;
+ display:none!important;animation:none!important;
 }
-@keyframes bnd-opening-handoff{0%{opacity:1}100%{opacity:0;visibility:hidden}}
+#book[data-view="entrance"] #opening-film{transition:none!important}
 #book[data-phase="world"] .whiteout{transition-duration:.42s!important}
 @media(prefers-reduced-motion:reduce){
  #book[data-phase="opening"] #bnd-old-door{animation:none;display:none}
