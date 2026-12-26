@@ -1,0 +1,2 @@
+Z003 Medium Italic. Subset generated 2026-12-26 for this biography. License in LICENSE-URW.txt. Full original in Z003-MediumItalic.otf.
+pyftsubset Z003-MediumItalic.otf --text='Alin Alex Călugăru' --flavor=woff --output-file=author-name.woff

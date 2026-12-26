@@ -2,6 +2,8 @@
   "en": {
     "Library": "Library",
     "About the Author": "About the Author",
+    "Read my story": "Read my story",
+    "Garden music": "Garden music",
     "Contact": "Contact",
     "Published Books": "Published Books",
     "Literary Universe": "Literary Universe",
@@ -72,6 +74,8 @@
   "ro": {
     "Library": "Bibliotecă",
     "About the Author": "Despre autor",
+    "Read my story": "Citește povestea mea",
+    "Garden music": "Muzica grădinii",
     "Contact": "Contact",
     "Published Books": "Cărți publicate",
     "Literary Universe": "Univers literar",
@@ -142,6 +146,8 @@
   "fr": {
     "Library": "Bibliothèque",
     "About the Author": "À propos de l’auteur",
+    "Read my story": "Lire mon histoire",
+    "Garden music": "Musique du jardin",
     "Contact": "Contact",
     "Published Books": "Livres publiés",
     "Literary Universe": "Univers littéraire",
@@ -212,6 +218,8 @@
   "de": {
     "Library": "Bibliothek",
     "About the Author": "Über den Autor",
+    "Read my story": "Meine Geschichte lesen",
+    "Garden music": "Gartenmusik",
     "Contact": "Kontakt",
     "Published Books": "Veröffentlichte Bücher",
     "Literary Universe": "Literarisches Universum",
@@ -282,6 +290,8 @@
   "es": {
     "Library": "Biblioteca",
     "About the Author": "Sobre el autor",
+    "Read my story": "Leer mi historia",
+    "Garden music": "Música del jardín",
     "Contact": "Contacto",
     "Published Books": "Libros publicados",
     "Literary Universe": "Universo literario",
@@ -352,6 +362,8 @@
   "it": {
     "Library": "Biblioteca",
     "About the Author": "L’autore",
+    "Read my story": "Leggi la mia storia",
+    "Garden music": "Musica del giardino",
     "Contact": "Contatti",
     "Published Books": "Libri pubblicati",
     "Literary Universe": "Universo letterario",
@@ -422,6 +434,8 @@
   "pt": {
     "Library": "Biblioteca",
     "About the Author": "Sobre o autor",
+    "Read my story": "Ler a minha história",
+    "Garden music": "Música do jardim",
     "Contact": "Contacto",
     "Published Books": "Livros publicados",
     "Literary Universe": "Universo literário",
@@ -492,6 +506,8 @@
   "nl": {
     "Library": "Bibliotheek",
     "About the Author": "Over de auteur",
+    "Read my story": "Lees mijn verhaal",
+    "Garden music": "Muziek in de tuin",
     "Contact": "Contact",
     "Published Books": "Gepubliceerde boeken",
     "Literary Universe": "Literair universum",
@@ -562,6 +578,8 @@
   "pl": {
     "Library": "Biblioteka",
     "About the Author": "O autorze",
+    "Read my story": "Przeczytaj moją historię",
+    "Garden music": "Muzyka w ogrodzie",
     "Contact": "Kontakt",
     "Published Books": "Wydane książki",
     "Literary Universe": "Literackie uniwersum",
@@ -632,6 +650,8 @@
   "sv": {
     "Library": "Bibliotek",
     "About the Author": "Om författaren",
+    "Read my story": "Läs min berättelse",
+    "Garden music": "Musik i trädgården",
     "Contact": "Kontakt",
     "Published Books": "Utgivna böcker",
     "Literary Universe": "Litterärt universum",
@@ -702,6 +722,8 @@
   "da": {
     "Library": "Bibliotek",
     "About the Author": "Om forfatteren",
+    "Read my story": "Læs min historie",
+    "Garden music": "Musik i haven",
     "Contact": "Kontakt",
     "Published Books": "Udgivne bøger",
     "Literary Universe": "Litterært univers",
@@ -772,6 +794,8 @@
   "no": {
     "Library": "Bibliotek",
     "About the Author": "Om forfatteren",
+    "Read my story": "Les min historie",
+    "Garden music": "Musikk i hagen",
     "Contact": "Kontakt",
     "Published Books": "Utgitte bøker",
     "Literary Universe": "Litterært univers",
@@ -842,6 +866,8 @@
   "fi": {
     "Library": "Kirjasto",
     "About the Author": "Tietoa kirjailijasta",
+    "Read my story": "Lue tarinani",
+    "Garden music": "Puutarhan musiikki",
     "Contact": "Yhteystiedot",
     "Published Books": "Julkaistut kirjat",
     "Literary Universe": "Kirjallinen universumi",
@@ -912,6 +938,8 @@
   "ja": {
     "Library": "ライブラリー",
     "About the Author": "著者について",
+    "Read my story": "私の物語を読む",
+    "Garden music": "庭の音楽",
     "Contact": "お問い合わせ",
     "Published Books": "刊行作品",
     "Literary Universe": "物語の世界",
@@ -982,6 +1010,8 @@
   "zh": {
     "Library": "书库",
     "About the Author": "关于作者",
+    "Read my story": "阅读我的故事",
+    "Garden music": "花园音乐",
     "Contact": "联系",
     "Published Books": "已出版作品",
     "Literary Universe": "文学宇宙",

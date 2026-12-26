@@ -1,0 +1,224 @@
+/* One stationary garden behind the interactive chapter and standalone profiles. */
+@font-face{font-family:AuthorName;src:url('/assets/fonts/author-name.woff') format('woff');font-display:swap}
+body.garden-biography,#book[data-view="author"]{--ivory:#fffaf0;--leaf:#f4d396;--margin:clamp(1rem,3vw,3rem);--bar:calc(60px + env(safe-area-inset-top,0px))}
+body.garden-biography{background:#121b17}
+body.garden-biography,#book[data-view="author"]{color-scheme:dark;isolation:isolate;color:var(--ivory);}
+.writer-garden{
+  --focus:50% 54%;--reading:1;
+  position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1;
+  background:#152017 url('media/garden-still.webp') var(--focus)/cover no-repeat;
+}
+#book > .writer-garden{position:absolute;z-index:0}
+.writer-garden video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--focus);display:block}
+.writer-garden[hidden],.writer-garden video[hidden],.garden-switches[hidden]{display:none}
+.writer-garden::before,.writer-garden::after{
+  position:absolute;content:'';inset:0;z-index:1;
+}
+.writer-garden::before{
+  background:linear-gradient(to bottom,#090f0dc9,transparent 16%,transparent 80%,#08110f77),
+    linear-gradient(to right,#071410e0,#0a1714a6 26%,#0d19152b 48%,transparent 70%);
+}
+.writer-garden::after{opacity:var(--reading);background:linear-gradient(to right,#070e0cba 0%,#07100ecf 48%,#07110d16 81%)}
+#book #about[aria-hidden="false"]{background:transparent!important;scroll-padding-top:0;scrollbar-color:#fff1cf63 transparent;scrollbar-width:thin}
+#book:has(> #about[aria-hidden="false"]) > .bnd-quiet-home{
+  right:max(var(--margin),env(safe-area-inset-right));padding:.25rem .25rem;
+  color:var(--ivory);font:500 1.075rem/1.2 Georgia,serif;gap:.56rem;min-height:44px;
+  border:0;background:none;text-shadow:0 1px 5px #000;backdrop-filter:none;
+}
+#book:has(> #about[aria-hidden="false"]) > .bnd-quiet-home::before{
+  content:'';width:1.04rem;height:1.1rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23fff8e6' stroke-width='1.65' fill='none' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2 11 12 2l10 9M5 9v12h5v-7h4v7h5V9'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#book:has(> #about[aria-hidden="false"]) > .bnd-quiet-home:hover{color:var(--leaf);text-decoration:underline;text-underline-offset:.32rem}
+.garden-switches{
+  position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:max(var(--margin),env(safe-area-inset-left));
+  z-index:17;display:flex;gap:.24rem;align-items:center;
+}
+.garden-switches button{
+  display:grid;place-items:center;min-height:44px;min-width:44px;border-radius:50%;
+  color:var(--ivory);border:1px solid #fff3d359;cursor:pointer;background:#0b151268;touch-action:manipulation;
+}
+.garden-switches button:hover,.garden-switches button:focus-visible{background:#0d1d19db;color:var(--leaf)}
+.garden-switches svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.garden-switches [data-playing="true"] .gf-play,.garden-switches [data-playing="false"] .gf-pause,
+.garden-switches [aria-pressed="true"] .gf-off,.garden-switches [aria-pressed="false"] .gf-on{display:none}
+#book #about .author-profile :is(a,button):focus-visible,.garden-switches button:focus-visible,
+body.garden-biography a:focus-visible{outline:2px solid #ffe6aa!important;outline-offset:3px}
+.author-profile,.author-profile .hero,.author-profile .closing,.author-profile .reading,
+.author-profile .reading blockquote,.author-profile .closing blockquote{
+  color:var(--ivory);background:transparent;
+}
+.author-profile .hero::after{content:none}
+.author-profile .hero-inner{
+  position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  width:39%;margin:0 0 0 1.2vw;height:auto;min-height:calc(100svh - var(--bar));
+  padding:0 0 clamp(1.7rem,6svh,5rem);
+}
+.author-profile .portrait{
+  display:block;position:static;object-fit:contain;filter:none;height:auto;width:clamp(14rem,min(34vw,50svh),37rem);max-width:96%;
+  --fade:radial-gradient(ellipse 75% 100% at 50% 0%,#000 64%,#000c 73%,#0005 84%,transparent 99%);
+  -webkit-mask-image:var(--fade);mask-image:var(--fade);
+}
+.author-profile .identity{
+  width:100%;position:relative;inset:auto;margin-top:clamp(-1.85rem,-3.3svh,-.5rem);text-align:center;
+  padding:0 .5rem;overflow-wrap:anywhere;text-shadow:0 2px 12px #06110db8;
+}
+.author-profile .identity .kicker,.author-profile .reading section .kicker,
+#book #about .author-profile .reading section .kicker,.author-profile .closing .kicker{
+  font:600 .8125rem/1.6 system-ui,sans-serif;letter-spacing:.18em;color:var(--leaf);text-wrap:balance
+}
+.author-profile .identity .kicker{display:flex;justify-content:center;align-items:center;gap:1em;margin:0 auto clamp(.7rem,1.9svh,1.4rem)}
+.author-profile .identity .kicker::before,.author-profile .identity .kicker::after{content:'';height:1px;width:min(3vw,2.95rem);background:#f4d396ad}
+.author-profile .profile-name{
+  font:700 clamp(3.2rem,min(6.7vw,10.7svh),7.4rem)/1.01 Editorial,Georgia,serif;
+  letter-spacing:-.037em;margin:0;color:var(--ivory);
+}
+.author-profile .identity .read-story {
+  display:inline-flex;align-items:center;justify-content:center;gap:.85rem;
+  background:none;border:0;padding:0;cursor:pointer;letter-spacing:normal;text-transform:none;
+  min-height:44px;margin:clamp(.65rem,2.4svh,2rem) auto 0;
+  color:var(--leaf);font:italic 1.125rem/1.35 Georgia,serif;text-decoration:none;
+}
+.author-profile .read-story::before,.author-profile .read-story::after{content:'';width:2.4rem;height:1px;background:linear-gradient(90deg,transparent,#e9cf90)}
+.author-profile .read-story::after{transform:rotate(180deg)}
+.author-profile .identity .read-story:hover{text-decoration:underline;text-underline-offset:.25rem}
+.author-profile .reading:focus{outline:none}
+.author-profile .closing::before{
+  content:'';display:block;width:9rem;height:1.2rem;margin:clamp(1.45rem,3.8svh,2.75rem) auto .25rem;
+  background:url('/entrance/ornament.svg') center/contain no-repeat;
+}
+.author-profile .reading,.author-profile .closing,body.garden-biography > main{
+  margin:0 auto 0 clamp(1.6rem,6vw,7.5rem);
+  max-width:min(36em,44vw);padding:0 0 3rem;color:var(--ivory);
+  font:400 clamp(1.125rem,1.36vw,1.32rem)/1.78 Georgia,serif;
+  text-shadow:0 1px 3px #0009;overflow-wrap:break-word;
+}
+.author-profile .reading{padding-top:2rem}
+.author-profile .reading h2,body.garden-biography :is(h1,h2,h3){color:var(--ivory)}
+.author-profile .reading .opening{
+  font:italic 400 clamp(1.48rem,2.24vw,2.2rem)/1.44 Georgia,serif;
+  margin:0 auto clamp(3rem,5vw,5rem);border:0;padding:0;text-wrap:pretty
+}
+.author-profile .reading .opening p{margin:0}
+.author-profile .reading .quiet-quote{color:var(--leaf);border-color:#eed19b}
+.author-profile .memory-photo img{box-shadow:0 8px 26px #07100e4d;outline:3px solid #ffefcfcc;outline-offset:-1px}
+.author-profile .memory-photo figcaption,.author-profile .footnote{color:#f5e3c2}
+.author-profile .closing{border:0;padding-bottom:max(5rem,env(safe-area-inset-bottom))}
+.author-profile .closing::before{margin:0 auto 2.45rem}
+.author-profile .closing blockquote{padding:0;text-wrap:balance}
+.author-profile .signature{color:var(--leaf);font-family:AuthorName,cursive;font-size:clamp(2.25rem,min(10.8vw,5vw + 1.25rem),3.4rem);text-wrap:balance}
+.author-profile .closing .actions a{color:var(--ivory);font-size:1rem;text-decoration:underline;text-decoration-color:#edd194}
+.author-profile a:hover,.garden-biography a:hover{color:var(--leaf);text-decoration-thickness:2px}
+.garden-biography > header,.garden-biography > footer{
+  background:#0b151487;border-color:#ffeec741;color:var(--ivory);position:relative;
+}
+.garden-biography > header{min-height:var(--bar);padding-right:clamp(8rem,13vw,14rem)}
+.garden-biography > .garden-switches{position:fixed;inset:auto var(--margin) max(.75rem,env(safe-area-inset-bottom)) auto}
+.garden-biography > .garden-switches button{background:#0a1a17cf}
+.garden-biography > .garden-switches::before{content:none}
+.garden-biography .wordmark{color:var(--leaf)}
+.garden-biography nav [aria-current]{text-decoration:underline;text-decoration-color:var(--leaf);text-underline-offset:5px}
+.garden-biography > main#content{padding-block:3rem 6rem}
+.garden-biography > main figure{text-align:center;margin:2.5rem auto}
+.garden-biography > main blockquote{background:none}
+.garden-biography > footer{padding-bottom:6rem}
+@media(min-width:701px) and (max-width:1000px){
+  .author-profile .reading,.author-profile .closing,.garden-biography > main#content{max-width:56vw}
+  .writer-garden::after{background:linear-gradient(90deg,#081311bb,#07100ebd 61%,#07110d16 93%)}
+}
+@media(max-width:800px), (max-aspect-ratio:7/10){
+  body.garden-biography > .garden-switches{position:absolute;inset:calc(8px + env(safe-area-inset-top,0px)) var(--margin) auto auto}
+  body.garden-biography > .garden-switches:not([hidden]) + header{padding:var(--bar) 1rem 1rem}
+}
+@media(min-aspect-ratio: 6/5) and (max-aspect-ratio: 8/5){
+  .writer-garden{--focus:42% 54%}
+}
+@media(max-aspect-ratio: 11/10){
+  .writer-garden{--focus:85% 50%}
+}
+@media(max-width:700px) and (orientation:portrait), (max-aspect-ratio:7/10){
+  .writer-garden{--focus:78% 50%}
+  .writer-garden::before{background:radial-gradient(ellipse 52% 23% at 50% 30%,#06100e8c 7%,#08100d44 54%,transparent 100%),linear-gradient(180deg,#07110ec9,#0815131a 26%,#090f0d26 47%,#07120e19 64%,#081310c7 74%,#081410e0)}
+  .writer-garden::after{background:#06100ed4}
+  .author-profile .hero-inner{width:100%;margin:0;justify-content:space-between;padding:1.4svh 0 max(3svh,env(safe-area-inset-bottom));min-height:calc(100svh - var(--bar))}
+  /* Let foliage gradually show through the lapels without fading the face. */
+  .author-profile .portrait{
+    width:min(81%,38svh,26rem);
+    --fade:radial-gradient(ellipse 66% 99% at 50% 2%,#000 55%,#000f 60%,#000c 67%,#0007 76%,#0002 86%,transparent 96%);
+  }
+  .author-profile .identity{margin:1rem auto 0}
+  .author-profile .identity .kicker{margin-bottom:1.2svh;font-size:.75rem}
+  .author-profile .identity .kicker::before,.author-profile .identity .kicker::after{width:8vw}
+  .author-profile .profile-name{font-size:clamp(2.75rem,min(15.8vw,7.1svh),4.8rem)}
+  .author-profile .identity .read-story{margin-top:.65svh;font-size:1.04rem}
+  .author-profile .reading,.author-profile .closing,body.garden-biography > main#content{width:100%;margin:0 auto;max-width:36rem;padding-inline:clamp(1.4rem,6vw,2.5rem)}
+  .author-profile .reading{font-size:1.1rem}
+  .author-profile .reading .opening{font-size:clamp(1.4rem,5.6vw,1.65rem)}
+  .author-profile .closing .actions{gap:.25rem 1.35rem}
+  body.garden-biography > header{justify-content:center;gap:.45rem;padding:1rem}
+  body.garden-biography > header nav{justify-content:center;gap:0 1.15rem}
+  body.garden-biography > header nav a{white-space:nowrap}
+  .garden-biography .author-profile .hero-inner{min-height:calc(100svh - 10.5rem)}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .author-profile .hero-inner{width:45%;padding-bottom:.25rem}
+  .author-profile .portrait{width:min(39vw,47svh)}
+  .author-profile .identity .kicker{font-size:.75rem;margin-bottom:.3rem}
+  .author-profile .profile-name{font-size:clamp(2.1rem,10svh,3.3rem)}
+  .author-profile .identity .read-story{margin-top:0;font-size:1rem}
+  .author-profile .reading,.author-profile .closing,body.garden-biography > main#content{max-width:min(70vw,36rem)}
+  .writer-garden::after{background:linear-gradient(90deg,#081311bb,#07100ec9 76%,#07110d16)}
+}
+@media(prefers-reduced-motion:reduce){
+  html:has(.writer-garden),#book #about{scroll-behavior:auto!important}
+}
+@media print,(forced-colors:active){
+  .garden-switches,.writer-garden{display:none!important}
+  .author-profile .hero-inner{min-height:0}
+  .author-profile .portrait{mask-image:none;-webkit-mask-image:none}
+}
+
+/* The existing editorial chapter has its own sound button, hidden by the Home strip. */
+#book[data-view="author"] #about .author-profile{padding-bottom:0}
+#book:not([data-view="author"]) > :is(.writer-garden,.garden-switches){display:none}
+#book #about .author-profile .read-story{box-shadow:none}
+.garden-switches button{padding:0}
+.garden-switches button[hidden]{display:none}
+@media(min-width:701px) and (min-aspect-ratio:7/10), (orientation:landscape){
+  body:has(>#book[data-view="author"]) #bnd-audience-choice,
+  body.garden-biography #bnd-audience-choice{
+    left:auto;right:var(--safe-right);bottom:var(--safe-bottom);
+    max-width:calc(40vw - var(--safe-right));max-height:calc(100svh - 72px - var(--safe-bottom));
+  }
+}
+@media(max-width:700px) and (orientation:portrait), (max-aspect-ratio:7/10){
+  body:has(>#book[data-view="author"]) #bnd-audience-choice,
+  body.garden-biography #bnd-audience-choice{
+    bottom:var(--safe-bottom);max-height:42svh;
+  }
+  /* Leave the primary action and last lines reachable at any text scale. */
+  #book[data-view="author"] #about[aria-hidden="false"]{bottom:var(--author-reserve,0px)!important}
+  body.garden-biography{padding-bottom:var(--author-reserve,0px)}
+  html:has(body.garden-biography){scroll-padding-bottom:var(--author-reserve,0px)}
+  #book[data-view="author"]:has(~ #bnd-audience-choice) .hero-inner{
+    justify-content:flex-start;min-height:calc(100svh - var(--bar) - var(--author-reserve,0px));
+  }
+  body:has(#bnd-audience-choice) .author-profile .hero-inner{justify-content:flex-start}
+  body:has(#bnd-audience-choice) .author-profile .portrait{width:min(74%,31svh,22rem)}
+  body:has(#bnd-audience-choice) .author-profile .identity{margin-top:-.6rem}
+  body:has(#bnd-audience-choice) .author-profile .profile-name{font-size:clamp(2.15rem,min(13.5vw,6.35svh),4.4rem)}
+  body:has(#bnd-audience-choice) .author-profile .identity .kicker{margin-bottom:.55svh}
+  body:has(#bnd-audience-choice) .writer-garden::before{
+    background:linear-gradient(180deg,#07110ec2,#08151344 23%,#081410cc 41%,#07120e9c 56%,#08131026 66%,#081410b0)
+  }
+  .garden-biography .author-profile .hero-inner{min-height:calc(100svh - var(--author-header,10.5rem) - var(--author-reserve,0px))}
+}
+@media(max-height:540px) and (orientation:landscape){
+  body:has(#bnd-audience-choice) .author-profile :is(.reading,.closing),
+  body.garden-biography:has(#bnd-audience-choice) > main#content{max-width:51vw}
+}
+/* Only the non-interactive landing targets, never keyboard controls. */
+#book #about[tabindex="-1"]:focus,#book #about #about-title[tabindex="-1"]:focus,#book #about #author-story[tabindex="-1"]:focus{outline:none}
+body.garden-biography > .garden-switches{position:absolute;inset:calc(8px + env(safe-area-inset-top,0px)) var(--margin) auto auto}
+/* Keep #about fragment navigation inside the chapter, even on short landscape screens. */
+#book[data-view="author"]{overflow:clip!important}
+#book #about[aria-hidden="false"]{scroll-margin-top:var(--bar)}

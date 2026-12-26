@@ -655,6 +655,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 #coming-soon .workshop::after{background:linear-gradient(to bottom,#100c0ab8 0,transparent 15%),linear-gradient(to top,#100c0ada 0,#100c0ac9 104px,transparent 178px)}
 #book .scene-motion:focus-visible{outline:2px solid #ffdf96;outline-offset:3px}
 </style>
+<link media="print" onload="this.media='all';this.onload=null" rel="stylesheet" href="/about/garden.css?v=26g1">
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
@@ -930,14 +931,21 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
       </div></div>
     </article>
   </section>
+  <div class="writer-garden" hidden aria-hidden="true">
+  <video data-video="/about/media/garden-loop.mp4" preload="none" width="1280" height="720" muted loop playsinline disablepictureinpicture tabindex="-1"></video>
+</div>
+<div class="garden-switches" role="group" aria-label="Garden" hidden>
+  <button type="button" class="garden-play" aria-label="Play garden video" data-play="Play garden video" data-pause="Pause garden video"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="gf-play" fill="currentColor" d="M6 4v16l14-8Z"/><path class="gf-pause" fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+  <button type="button" class="garden-sound ir-sound" aria-label="Garden music" title="Garden music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="gf-off" d="m16 10 5 5m0-5-5 5"/><path class="gf-on" d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/></svg></button>
+</div>
   <a class="bnd-quiet-home" href="#book" aria-label="Home — return to the garden">Home</a>
-  <section id="about" class="chapter" inert aria-hidden="true" aria-labelledby="about-title"><div class="author-backbar"><a class="sheet__back" href="#book">Back to the garden</a></div><article class="author-profile" lang="en">
+  <section id="about" class="chapter" tabindex="-1" inert aria-hidden="true" aria-labelledby="about-title"><div class="author-backbar"><a class="sheet__back" href="#book">Back to the garden</a></div><article class="author-profile" lang="en">
 <header class="hero"><div class="hero-inner">
 <img class="portrait" data-src="/published/author-original.webp" width="1330" height="1182" alt="Portrait of Alin Alex Călugăru, wearing a navy jacket and white shirt" fetchpriority="auto">
 
-<div class="identity"><p class="kicker">The person behind the stories</p><h2 class="profile-name" id="about-title">Alin Alex<br>Călugăru</h2><p class="role">AUTHOR · CREATOR</p></div>
+<div class="identity"><p class="kicker">About the Author</p><h2 class="profile-name" id="about-title">Alin Alex<br>Călugăru</h2><button class="read-story" type="button" aria-controls="author-story">Read my story</button></div>
 </div></header>
-<div class="reading">
+<div class="reading" id="author-story" tabindex="-1">
 <blockquote class="opening"><p>Long before I published my first book, I was already carrying worlds inside me.</p></blockquote>
 <section><p class="kicker">Where it began</p><h2>A small village.<br>A much larger world.</h2>
 <p>I grew up in a village near Târgu Jiu, in Romania. At ten, I discovered Jules Verne in my school library. I could open a book and find myself somewhere I had never been. That feeling stayed with me.</p>
@@ -1151,6 +1159,7 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadFilters,{once:true});else loadFilters();
 })();
 </script>
+<script src="/about/garden.js?v=26g1" defer></script>
 </body>
 </html>
 
