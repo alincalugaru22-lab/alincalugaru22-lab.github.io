@@ -20,7 +20,7 @@ const root=document.createElement('dialog');root.id='individual-reader';root.dat
 root.innerHTML=`<section id="sr-opening" aria-label="Opening book"><div class="sr-opening-surround"></div>
 <div id="sr-movie" class="sr-movie"><img id="sr-plate" data-src="/published/garden-closed-v51.webp" alt=""><video id="sr-film" data-poster="/published/garden-closed-v51.webp" muted playsinline preload="none" aria-hidden="true"><source src="/published/garden-opening-v51.mp4" type="video/mp4"></video><div id="sr-jacket" class="sr-jacket"><img alt=""></div><div class="sr-ink sr-ink-left" aria-hidden="true"></div><div class="sr-ink sr-ink-right" aria-hidden="true"></div></div>
 <header class="sr-opening-heading"><strong id="sr-opening-title"></strong></header><button type="button" class="sr-opening-back" id="sr-opening-back">Books</button><div class="sr-opening-actions"><button type="button" id="sr-skip">Skip opening</button></div></section>
-<section id="sr-reader" hidden aria-label="Reading preview"><header class="sr-reading-header"><button type="button" id="sr-replay">Books</button><h2 id="ir-title"></h2><div class="sr-tools"><button id="sr-trailer" class="bnd-trailer-trigger" type="button" aria-haspopup="dialog" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 2.7a.8.8 0 0 1 1.2-.7l9 5.3a.8.8 0 0 1 0 1.4l-9 5.3a.8.8 0 0 1-1.2-.7z"/></svg><span>Watch trailer</span></button><button id="sr-mode" type="button" hidden>Art</button><button id="sr-focus" type="button" aria-pressed="false" aria-label="Focus reading" title="Focus reading">◫</button><button id="sr-font" type="button" aria-label="Aa — Change text size">Aa</button><button id="sr-theme" type="button" aria-label="Reading theme: Paper" title="Reading theme: Paper">◐</button><button id="sr-sound" type="button" aria-label="Sound on">♫</button></div></header>
+<section id="sr-reader" hidden aria-label="Reading preview"><header class="sr-reading-header"><button type="button" id="sr-replay">Books</button><h2 id="ir-title"></h2><button type="button" id="sr-all-moods" hidden>All moods</button><div class="sr-tools"><button id="sr-trailer" class="bnd-trailer-trigger" type="button" aria-haspopup="dialog" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 2.7a.8.8 0 0 1 1.2-.7l9 5.3a.8.8 0 0 1 0 1.4l-9 5.3a.8.8 0 0 1-1.2-.7z"/></svg><span>Watch trailer</span></button><button id="sr-mode" type="button" hidden>Art</button><button id="sr-focus" type="button" aria-pressed="false" aria-label="Focus reading" title="Focus reading">◫</button><button id="sr-font" type="button" aria-label="Aa — Change text size">Aa</button><button id="sr-theme" type="button" aria-label="Reading theme: Paper" title="Reading theme: Paper">◐</button><button id="sr-sound" type="button" aria-label="Sound on">♫</button></div></header>
 <nav id="sr-series" class="sr-series" aria-label="Series navigation" hidden><div id="sr-series-label" class="sr-series-label"></div><div class="sr-series-links"><button type="button" id="sr-volume-prev">Previous volume</button><a id="sr-series-all">Entire series</a><button type="button" id="sr-volume-next">Next volume</button></div></nav>
 <div id="sr-book" class="sr-book" role="group" aria-label="Swipe or use the left and right arrow keys to turn pages" aria-keyshortcuts="ArrowLeft ArrowRight" tabindex="0"><article id="sr-sheet" class="sr-sheet"></article><canvas id="sr-curl" class="sr-curl" aria-hidden="true" hidden></canvas><div id="sr-measure" class="sr-sheet sr-measure" aria-hidden="true"></div></div>
 <nav class="sr-navigation" aria-label="Page navigation"><button id="sr-prev" type="button">Previous</button><div class="sr-page-meter"><span id="sr-counter" role="status" aria-live="polite"></span><div class="sr-progress" aria-hidden="true"><i id="sr-progressBar"></i></div></div><button id="sr-next" type="button">Next</button></nav></section>`;
@@ -31,6 +31,40 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)'),slow=()=>navigator.
 const OPEN_AT=4.5,ctx=curl.getContext('2d',{alpha:true}),base='/published/';
 const t=s=>window.V6I18n?.t(s)||s;
 const jsonPreview=(u,valid)=>window.BNDPreviewData?window.BNDPreviewData.json(u,valid):fetch(u).then(r=>{if(!r.ok)throw Error('Preview unavailable');return r.json()}).then(v=>{if(!valid(v))throw Error('Invalid preview');return v});
+// Reader chrome follows the current visit, never a catalogue genre or shared URL.
+// One path per mood feeds both the first leaf and the page-turn canvas.
+const moodMarks={
+ calm:'M4 13 Q9 8 14 13T24 13T34 13T44 13M8 19Q12 16 16 19T24 19T32 19T40 19M27 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+ mystery:'M28 2a11 11 0 1 0 6 16A10 10 0 0 1 28 2Z M35 4v7m-3.5-3.5h7',
+ adventure:'M24 0l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM24 0v26M11 13h26M33 13a9 9 0 1 1-18 0a9 9 0 1 1 18 0',
+ romance:'M24 23C11 9 23 3 24 1Q36 11 24 23ZM24 23Q12 21 12 9Q18 10 20 13M24 23Q36 21 36 9Q30 10 28 13M10 15L5 14Q10 25 24 23Q38 25 43 14L38 15',
+ laughter:'M3 11Q12 26 20 13T29 9Q33 16 20 13T8 20M29 12Q37 19 44 8M35 2v5M39 6l4-3M8 4l3 3',
+ children:'M21 2Q21 12 12 13Q21 14 21 24Q22 14 30 13Q22 12 21 2ZM34 2v8M30 6h8M9 4v5M6 6.5h6M36 20a2 2 0 1 1-4 0a2 2 0 1 1 4 0'
+};
+function moodMark(){
+ const mark=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ mark.setAttribute('class','sr-mood-mark');mark.setAttribute('viewBox','0 0 48 26');
+ mark.setAttribute('aria-hidden','true');mark.setAttribute('focusable','false');
+ const path=document.createElementNS(mark.namespaceURI,'path');
+ path.setAttribute('d',moodMarks[root.dataset.moodOrigin]);mark.append(path);
+ return mark;
+}
+const allMoods=$('sr-all-moods');
+function setMoodOrigin(id){
+ const name=Object.hasOwn(moodMarks,id)&&document.querySelector('.bnd-mood-choice[data-mood="'+id+'"] strong')?.textContent.trim();
+ if(name)root.dataset.moodOrigin=id;else delete root.dataset.moodOrigin;
+ allMoods.hidden=!name;
+ if(name)allMoods.textContent=document.querySelector('.bnd-mood-back')?.textContent.replace(/^←\s*/,'').trim()||'All moods';
+ const back=$('sr-replay');
+ back.textContent=name?'← '+name:t('Books');
+ if(name)back.setAttribute('aria-label',t('Back')+' · '+name);
+ else back.removeAttribute('aria-label');
+}
+allMoods.onclick=()=>{
+ if(!root.dataset.moodOrigin||!root.open)return;
+ window.dispatchEvent(new Event('bnd:reader-all-moods'));
+ closeReader();
+};
 const bookmarkKey='bnd-reading-position-v1';
 let bookmarks={};try{const saved=JSON.parse(localStorage.getItem(bookmarkKey)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))bookmarks=saved}catch{}
 const focusBtn=$('sr-focus'),themeBtn=$('sr-theme');let focused=false,textureJob=0;
@@ -122,6 +156,10 @@ function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cl
 // the chapter title, imprint or setting with narrative text. Nothing is removed
 // from the source; consume an exact prefix, or leave the original parsing intact.
 const editorialIntros={
+ "the-last-step-the-first-trace": {
+  "heading": ["CHAPTER 1","THE TRACE","When the Story Disappears but the Feeling Remains"],
+  "lead": ["The photograph inside us"]
+ },
  "vareth": {
   "heading": [
    "CHAPTER ONE —",
@@ -262,10 +300,16 @@ function textParts(){
 }
 function content(target,index,items){
  target.replaceChildren();const copy=el('div','sr-copy');target.append(copy);
+ if(index===0&&root.dataset.moodOrigin)copy.append(moodMark());
  if(index===0&&headings.length){
   for(const line of editorialFront)copy.append(el('p','sr-chapter',line));
-  copy.append(el('p','sr-chapter',headings[0]));if(headings.length>1)copy.append(el('h1',null,headings.slice(1).join(' ')));
-  for(const line of editorialLead)copy.append(el('p',null,line));
+  copy.append(el('p','sr-chapter',headings[0]));
+  if(selected.slug==='the-last-step-the-first-trace'&&editorialLead.length){
+   copy.append(el('h1','sr-trace-title',headings[1]),el('p','sr-subtitle',headings[2]),el('p','sr-subhead',editorialLead[0]));
+  }else{
+   if(headings.length>1)copy.append(el('h1',null,headings.slice(1).join(' ')));
+   for(const line of editorialLead)copy.append(el('p',null,line));
+  }
  }
  for(const txt of items)copy.append(el('p',null,txt));
  return copy;
@@ -403,6 +447,11 @@ trailerButton.onclick=async()=>{
  if(current&&offset!=null)current.scrollTop=offset;
 };
 function controls(){
+ // Give the illustrated opening its emblem in the margin without shrinking the artwork.
+ const label=$('sr-series-label'),mark=label.querySelector('.sr-mood-mark');
+ if(root.dataset.moodOrigin&&chapter?.facsimile?.length&&mode==='chapter'&&page===0){
+  if(!mark)label.prepend(moodMark());
+ }else mark?.remove();
  const end=pages.length,active=document.activeElement;
  // Move focus before native disabled removes it from the dialog.
  const boundary=(active===prev&&page===0)||(active===next&&page>=end);
@@ -440,6 +489,13 @@ window.addEventListener('bnd:garden-playback',soundLabel);
     const clip=(x)=>({x:x.left-origin.left,y:x.top-origin.top,w:x.width,h:x.height});
     const rounded=(b,radius)=>{c.beginPath();c.roundRect(b.x,b.y,b.w,b.h,radius)};
     c.save();c.beginPath();c.rect(0,0,r.w,r.h);c.clip();
+    const mark=sheet.querySelector('.sr-mood-mark');
+    if(mark&&typeof Path2D==='function'){
+      const b=clip(mark.getBoundingClientRect());
+      c.save();c.translate(b.x,b.y);c.scale(b.w/48,b.h/26);
+      c.strokeStyle=getComputedStyle(mark).color;c.lineWidth=1.25;c.lineCap='round';c.lineJoin='round';
+      c.stroke(new Path2D(mark.firstChild.getAttribute('d')));c.restore();
+    }
     for(const a of sheet.querySelectorAll('.sr-purchase a')){
       const s=getComputedStyle(a),b=clip(a.getBoundingClientRect());
       rounded(b,parseFloat(s.borderRadius)||0);c.fillStyle=s.backgroundColor;c.fill();
@@ -584,12 +640,12 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  }
  const coverReady=direct?false:await Promise.race([coverImg.decode().then(()=>true).catch(()=>false),new Promise(res=>setTimeout(()=>res(false),650))]);
  if(id!==gen)return;
- if(historyKind==='new'&&trigger?.matches('.bnd-mood-book,.bnd-mood-quote-open')&&
+ if(historyKind==='new'&&trigger?.matches('.bnd-mood-book,.bnd-mood-quote-open,.bnd-mood-featured')&&
     (!trigger.isConnected||!trigger.closest('#bnd-mood-dialog[open]')))return;
  window.BNDAssets?.hydrate(root);page=0;busy=false;reading=false;started=false;
  mode=restored?.bndReaderMode==='art'&&selected.illustrations?.length?'art':chapter?'chapter':'art';textParts();zoom=preferences.zoom;setFocus(false,false);font.setAttribute('aria-pressed',String(zoom));applyTheme();
  root.style.setProperty('--font-size',zoom?'clamp(20px,2.9vmin,25px)':'clamp(17px,2.4vmin,22px)');root.dataset.readerMode='opening';$('ir-title').textContent=selected.title;$('sr-opening-title').textContent=selected.title;syncTrailerButton();
- sheet.lang=slug==='le-code-de-letincelle'?'fr':'en';$('sr-replay').textContent=t('Books');$('sr-opening-back').textContent=t('Books');$('sr-skip').textContent=t('Skip opening');prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();
+ sheet.lang=slug==='le-code-de-letincelle'?'fr':'en';setMoodOrigin(historyKind==='new'?trigger?.closest?.('#bnd-mood-dialog[open]')?.dataset.theme:readerState()?.bndMoodOrigin?.theme);$('sr-opening-back').textContent=t('Books');$('sr-skip').textContent=t('Skip opening');prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();
  opening.hidden=false;reader.hidden=false;reader.inert=true;reader.setAttribute('aria-hidden','true');movie.classList.remove('sr-playing');film.pause();film.currentTime=0;film.playbackRate=1.28;
  readerHash=location.hash;root.showModal();enterHistory(slug,historyKind);paginate();if(restored&&Number.isSafeInteger(restored.bndReaderPage))page=Math.max(0,Math.min(restored.bndReaderPage,pages.length));else if(resume&&mode!=='art')page=Math.min(saved.page,Math.max(0,pages.length-1));draw(illustration);if(!direct&&coverReady){setupInk();renderTrack(0)}window.dispatchEvent(new Event('reader-open'));$('sr-opening-back').focus({preventScroll:true});
  if(direct||!coverReady||!chapter){enterReading();return}
@@ -658,7 +714,7 @@ function resizeReader(){
 }
 document.addEventListener('visibilitychange',()=>{if(!root.open||reading)return;if(document.hidden){clearTimeout(timer);timer=0;film.pause()}else if(started){armTimeout();film.play().catch(enterReading)}});
 reduced.addEventListener?.('change',()=>{if(root.open&&!reading&&reduced.matches)enterReading()});
-window.addEventListener('v6:language-ready',()=>{refreshBookmarks();if(!root.open||busy)return;syncTrailerButton();setFocus(focused,false);readCatalog().then(updateSeries).catch(()=>{});prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();draw()});
+window.addEventListener('v6:language-ready',()=>{refreshBookmarks();if(!root.open||busy)return;syncTrailerButton();setMoodOrigin(root.dataset.moodOrigin);setFocus(focused,false);readCatalog().then(updateSeries).catch(()=>{});prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();draw()});
 function cancelOnNavigation(event){
  const target=readerState();
  if(event.type==='hashchange'&&target)return; // popstate owns managed reader entries

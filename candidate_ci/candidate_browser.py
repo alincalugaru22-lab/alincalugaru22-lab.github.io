@@ -324,6 +324,21 @@ def test_mood(page, origin, expect, mark):
     expect(dialog).to_have_attribute("data-screen", "experience")
     expect(page.locator("#bnd-mood-feeling")).to_be_focused()
     expect(dialog.locator(".bnd-mood-book").first).to_be_visible(timeout=20000)
+    # Cover, action and shelf highlight must always point to the same preview.
+    featured = dialog.locator(".bnd-mood-featured")
+    read = dialog.locator(".bnd-mood-quote-open")
+    another = dialog.locator("#bnd-mood-recommendation button")
+    expect(featured).to_be_visible(timeout=20000)
+    first = featured.get_attribute("href")
+    for step in range(2):
+        if step:
+            another.click()
+            expect(another).to_be_focused()
+            expect(featured).not_to_have_attribute("href", first)
+        target = featured.get_attribute("href")
+        expect(read).to_have_attribute("href", target)
+        expect(dialog.locator('.bnd-mood-book[aria-current="true"]')).to_have_attribute("href", target)
+    mark("mood_recommendation_sync")
     # Back restores the initiating mood selection. Never extract book/quote text.
     dialog.locator(".bnd-mood-back").click()
     expect(dialog).to_have_attribute("data-screen", "choose")

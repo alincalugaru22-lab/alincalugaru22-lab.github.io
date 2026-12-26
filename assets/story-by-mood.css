@@ -27,12 +27,38 @@
 #bnd-mood-dialog .bnd-mood-choice-copy strong{font:400 clamp(22px,2.4vw,36px)/1.05 Georgia,serif;letter-spacing:-.025em}
 #bnd-mood-dialog .bnd-mood-choice-copy small{color:#fff3dc;font:400 clamp(13px,1.5vw,16px)/1.25 Georgia,serif}
 @media(hover:hover) and (pointer:fine){#bnd-mood-dialog .bnd-mood-choice:hover img{transform:scale(1.035)}#bnd-mood-dialog .bnd-mood-choice:hover{border-color:#f0d19a}}
-#bnd-mood-dialog[data-theme="calm"]{--mood-paper:#eef0e5;--mood-ink:#26392d;--mood-muted:#425b49;--mood-accent:#3f624a;--mood-line:#b8c5ac;--mood-card:#f7f7ef}
-#bnd-mood-dialog[data-theme="mystery"]{--mood-paper:#151f2b;--mood-ink:#f4ead5;--mood-muted:#d1be9b;--mood-accent:#f0cf87;--mood-line:#425166;--mood-card:#1c2938}
-#bnd-mood-dialog[data-theme="adventure"]{--mood-paper:#152d37;--mood-ink:#f0f3e7;--mood-muted:#c6e1d9;--mood-accent:#e3d19c;--mood-line:#3e6269;--mood-card:#1b3c47}
-#bnd-mood-dialog[data-theme="romance"]{--mood-paper:#f6e8e4;--mood-ink:#4b282c;--mood-muted:#765253;--mood-accent:#884a4c;--mood-line:#d8b7b2;--mood-card:#fbf3ee}
-#bnd-mood-dialog[data-theme="laughter"]{--mood-paper:#fff0d4;--mood-ink:#493019;--mood-muted:#79522c;--mood-accent:#925b25;--mood-line:#e4c697;--mood-card:#fffaec}
-#bnd-mood-dialog[data-theme="children"]{--mood-paper:#f0f2d9;--mood-ink:#344526;--mood-muted:#53683c;--mood-accent:#575f2c;--mood-line:#c9d2a7;--mood-card:#fbf9e8}
+/* One palette for the scene, shelf and reader. Only mounted text loads fonts. */
+@font-face{font-family:MoodDisplay;src:url(fonts/mood-display.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:MoodText;src:url(fonts/mood-text.woff2) format('woff2');font-display:swap}
+@font-face{font-family:MoodText;src:url(fonts/mood-italic.woff2) format('woff2');font-style:italic;font-display:swap}
+@font-face{font-family:MoodLabel;src:url(fonts/mood-label.woff2) format('woff2');font-weight:700;font-display:swap}
+
+:is(#bnd-mood-dialog[data-theme="calm"],#individual-reader[data-mood-origin="calm"]){
+ --mp-paper:#f8f2e4;--mp-ink:#223a32;--mp-primary:#355749;--mp-glow:#dce9dd;--mp-accent:#7d632f;
+}
+:is(#bnd-mood-dialog[data-theme="mystery"],#individual-reader[data-mood-origin="mystery"]){
+ --mp-paper:#142437;--mp-ink:#fff2da;--mp-primary:#eed5a5;--mp-glow:#33465d;--mp-accent:#f1cd8a;
+}
+:is(#bnd-mood-dialog[data-theme="adventure"],#individual-reader[data-mood-origin="adventure"]){
+ --mp-paper:#f9efd8;--mp-ink:#352e1b;--mp-primary:#64451e;--mp-glow:#eddbb6;--mp-accent:#774c1d;
+}
+:is(#bnd-mood-dialog[data-theme="romance"],#individual-reader[data-mood-origin="romance"]){
+ --mp-paper:#fff4ed;--mp-ink:#43202a;--mp-primary:#78384a;--mp-glow:#f7dbd7;--mp-accent:#8d424e;
+}
+:is(#bnd-mood-dialog[data-theme="laughter"],#individual-reader[data-mood-origin="laughter"]){
+ --mp-paper:#fff6df;--mp-ink:#27293d;--mp-primary:#923d25;--mp-glow:#ffe3ba;--mp-accent:#8b4324;
+}
+:is(#bnd-mood-dialog[data-theme="children"],#individual-reader[data-mood-origin="children"]){
+ --mp-paper:#f9f6e8;--mp-ink:#343226;--mp-primary:#36574c;--mp-glow:#d7ecdf;--mp-accent:#745827;
+}
+#individual-reader[data-mood-origin]{--mp-detail:var(--mp-accent)}
+#individual-reader[data-mood-origin="mystery"]{--mp-detail:#344664}
+#bnd-mood-dialog[data-theme]{
+ --mood-paper:var(--mp-paper);--mood-ink:var(--mp-ink);--mood-accent:var(--mp-primary);
+ --mood-muted:var(--mp-ink);--mood-line:color-mix(in srgb,var(--mp-primary) 35%,transparent);
+ --mp-wash:radial-gradient(ellipse at -15% 44%,var(--mp-glow),transparent 54%),
+           radial-gradient(ellipse at 110% 100%,var(--mp-glow),transparent 45%),var(--mp-paper);
+}
 #bnd-mood-dialog .bnd-mood-experience{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);height:100%;background:var(--mood-paper);color:var(--mood-ink)}
 #bnd-mood-dialog .bnd-mood-scene{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:0;isolation:isolate;overflow:hidden;color:#fff8e6;background:#302d24}
 #bnd-mood-dialog :is(.bnd-mood-scene-art,.bnd-calm-backdrop){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;z-index:-2}
@@ -485,4 +511,192 @@
  #bnd-mood-dialog .bnd-mood-scene-nav{padding-inline:8px;gap:5px}
  #bnd-mood-dialog .bnd-mood-scene .bnd-mood-back,
  #bnd-mood-dialog .bnd-mood-scene .bnd-calm-motion{font-size:14px;padding-inline:6px;min-height:44px}
+}
+
+/* Pocket edition. Keep the existing motion, audio and navigation handlers. */
+@media(max-width:900px) and (orientation:portrait){
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser{
+  --inset:clamp(16px,6.5vw,46px);
+  background:radial-gradient(ellipse at 50% 50%,#263d3d,#111f23 84%);
+  padding:max(12px,env(safe-area-inset-top)) var(--inset) max(18px,env(safe-area-inset-bottom));
+  gap:clamp(12px,2.4dvh,26px)
+ }
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser::before{display:none}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading{grid-template-columns:1fr 44px 96px;gap:6px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading h2{
+  font:700 clamp(21px,6.3vw,34px)/1.07 MoodDisplay,Georgia,serif;color:#fff3dd;letter-spacing:-.02em
+ }
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-grid{
+  grid-template-rows:repeat(3,minmax(126px,1fr));gap:clamp(10px,1.9dvh,28px) clamp(16px,6vw,42px);
+  max-width:min(100%,61dvh)
+ }
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice{
+  --caption:clamp(32px,5dvh,49px);
+  border:0;border-radius:0;background:none;box-shadow:none;min-height:126px;text-align:center
+ }
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice::before{
+  inset:0 0 var(--caption);border-radius:50% 50% 1px 1px / 60% 60% 1px 1px;border-color:#e1bd7b
+ }
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice::after{display:none}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice :is(img,video){
+  width:calc(100% - 8px);height:calc(100% - var(--caption) - 8px);inset:4px;
+  border-radius:50% 50% 1px 1px / 60% 60% 1px 1px;transform:none
+ }
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy{height:var(--caption);padding:4px 0 0;place-items:start center}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy strong{font:700 clamp(19px,5.9vw,30px)/1.12 MoodDisplay,Georgia,serif;color:#fff3dd}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-choice-copy small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+/* One recommendation, including a real link on the featured book. */
+#bnd-mood-dialog[data-theme] .bnd-mood-shelf-heading{
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;padding:0;border:0
+}
+#bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation:not([hidden]){
+ display:grid;max-width:none;gap:9px;justify-items:center;align-content:center;
+ margin:0 auto 34px;border:0;border-radius:0;padding:0;text-align:center;
+ color:var(--mp-ink);text-shadow:none;background:none;overflow-wrap:anywhere
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation h3{
+ font:700 .6875rem/1.35 MoodLabel,Arial,sans-serif;letter-spacing:.17em;color:var(--mp-accent);
+ margin:0;text-transform:uppercase;text-wrap:balance
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation cite{
+ display:block;font:700 clamp(1.7rem,7.8vw,2.1rem)/1.06 MoodDisplay,Georgia,serif;
+ color:inherit;letter-spacing:-.016em;text-wrap:balance;max-width:21ch;opacity:1
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation blockquote{
+ font:italic clamp(1rem,4.25vw,1.125rem)/1.45 MoodText,Georgia,serif;
+ color:inherit;text-wrap:balance;max-width:39ch;margin:2px auto 4px;text-shadow:none
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-featured{
+ display:block;padding:0;min-height:0;margin:0 auto 12px;border:0;background:none;border-radius:0;
+ width:var(--pick-width,128px);box-shadow:0 10px 19px #19150435,0 1px 2px #19150459
+}
+#bnd-mood-dialog .bnd-mood-featured img{
+ display:block;object-fit:contain;aspect-ratio:2/3;width:100%;height:auto;
+ outline:1px solid #dfbe7c;outline-offset:3px
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-quote-actions{
+ justify-content:center;align-items:center;gap:0 14px;max-width:100%;margin:0
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-quote-open{
+ color:var(--mp-paper);background:var(--mp-primary);font:700 .96rem/1.35 Georgia,serif;
+ min-height:46px;padding:10px 17px;border:none;border-radius:4px;text-decoration:none;text-shadow:none
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation button{
+ color:var(--mp-primary);background:none;border:0;padding:6px 3px;text-decoration:underline;
+ text-underline-offset:4px;text-decoration-thickness:1px;font:400 .94rem/1.3 Georgia,serif;text-shadow:none
+}
+#bnd-mood-dialog[data-theme] #bnd-mood-recommendation :is(a,button):focus-visible{
+ outline:2px solid var(--mp-ink);outline-offset:5px
+}
+#bnd-mood-dialog .bnd-mood-book[aria-current="true"] img{outline:2px solid #bd9149;outline-offset:3px}
+#bnd-mood-dialog[data-theme] .bnd-mood-scene-copy h2{font-family:MoodDisplay,Georgia,serif;font-weight:700}
+#bnd-mood-dialog[data-theme] .bnd-mood-scene-copy p{text-wrap:balance}
+
+/* Narrow and split views share one paper stock. Let large text increase the
+   height of the scene. The scroll area includes the scene in portrait. */
+@media not all and (min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme]{width:100vw;height:100dvh;border:0;border-radius:0}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav{
+  z-index:4;padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));gap:7px
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav :is(.bnd-mood-back,.bnd-mood-close,#bnd-mood-sound){
+  position:relative;z-index:2;background:#101b19de;border-color:#ffe8b884;color:#fff4da
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav .bnd-mood-back{padding-inline:13px;border-radius:24px;font:400 .94rem/1.1 Georgia,serif}
+ #bnd-mood-dialog[data-theme] .bnd-calm-motion:not([hidden]){
+  position:absolute;inset:0;z-index:1;width:100%;height:100%;
+  background:none;border:0;border-radius:0;box-shadow:none;padding:0;
+  color:transparent;font-size:0;text-shadow:none;touch-action:manipulation
+ }
+ #bnd-mood-dialog[data-theme] .bnd-calm-motion:focus-visible{outline:2px solid #fff4d2;outline-offset:-4px}
+ #bnd-mood-dialog[data-theme] .bnd-calm-motion:focus-visible::after{
+  content:attr(aria-label);position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);
+  white-space:nowrap;color:#fff8e6;background:#101b15e8;border-radius:22px;padding:8px 14px;font:400 14px/1.18 Georgia,serif
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-experience{grid-template-columns:minmax(230px,40%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ #bnd-mood-dialog[data-theme] .bnd-mood-shelf{
+  padding:24px max(18px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) 18px;
+  scroll-padding:12px;background:var(--mp-wash);background-size:100% min(850px,100%);background-repeat:no-repeat
+ }
+ #bnd-mood-dialog[data-theme] #bnd-mood-results{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;align-items:stretch;max-width:570px;margin:auto
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-book{border:0;gap:6px;padding:0;text-wrap:balance}
+ #bnd-mood-dialog[data-theme] .bnd-mood-book img{width:min(100%,148px);margin-bottom:5px}
+ #bnd-mood-dialog[data-theme] .bnd-mood-book .bnd-mood-read{margin-top:auto}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-copy{padding:10px max(14px,env(safe-area-inset-right)) 18px max(14px,env(safe-area-inset-left))}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-copy h2{font-size:clamp(32px,6vw,46px)}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav .bnd-mood-back{padding-inline:8px}
+}
+@media (max-width:539px), (max-width:680px) and (min-height:501px), (orientation:portrait){
+ #bnd-mood-dialog[data-theme] .bnd-mood-experience{
+  --overlap:clamp(32px,6.3dvh,52px);--pick-width:clamp(96px,min(32.4vw,17.4dvh),156px);
+  display:grid;grid-template-columns:100%;grid-template-areas:'scene' 'shelf';
+  grid-template-rows:minmax(clamp(192px,33.5dvh,330px),auto) auto;align-content:start;
+  position:relative;isolation:isolate;overflow:auto;overscroll-behavior:contain;scroll-padding-top:calc(66px + env(safe-area-inset-top))
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene{display:contents}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene :is(.bnd-mood-scene-art,.bnd-calm-backdrop,.bnd-calm-motion),
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene::after{
+  grid-area:scene;position:relative;inset:auto;min-width:0;min-height:0;align-self:stretch;
+  width:100%;height:100%;z-index:0
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene img.bnd-mood-scene-art{position:absolute;inset:0}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene .bnd-calm-motion:not([hidden]){z-index:1}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene::after{
+  background:linear-gradient(to bottom,#0e140e20,#0e140e26 18%,#0b1115bf 67%,#0b1115cc);pointer-events:none
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-copy{
+  grid-area:scene;align-self:end;text-align:center;z-index:1;pointer-events:none;
+  padding:calc(66px + env(safe-area-inset-top)) 16px calc(var(--overlap) + 17px)
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-copy h2{font-size:clamp(38px,12vw,56px);letter-spacing:-.022em;line-height:1.04;margin-bottom:5px}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-copy p{font:400 .9375rem/1.4 MoodText,Georgia,serif;max-width:42ch;margin:auto;color:#fffbee}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav{
+  grid-area:scene;align-self:start;position:sticky;top:0;pointer-events:none
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav button{pointer-events:auto}
+ #bnd-mood-dialog[data-theme] .bnd-mood-experience[data-scrolled] .bnd-mood-scene-nav{
+  background:var(--mp-paper);box-shadow:0 2px 9px #0e17191a;pointer-events:auto
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-experience[data-scrolled] .bnd-mood-scene-nav :is(.bnd-mood-back,.bnd-mood-close,#bnd-mood-sound){
+  background:transparent;border-color:var(--mood-line);color:var(--mp-ink);text-shadow:none
+ }
+ #bnd-mood-dialog[data-theme] .bnd-mood-shelf{
+  grid-area:shelf;min-height:min-content;overflow:visible;position:relative;z-index:2;
+  padding-top:0;scroll-padding:0;background-size:100% clamp(520px,78dvh,860px)
+ }
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-featured{
+  margin-top:calc(-1 * var(--overlap));position:relative
+ }
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation:not([hidden]){margin-bottom:clamp(32px,8dvh,78px)}
+ #bnd-mood-dialog[data-theme] .bnd-mood-quote-actions{flex-direction:column}
+ #bnd-mood-dialog[data-theme] #bnd-mood-results{padding-top:16px}
+}
+@media(max-width:999px) and (min-width:540px) and (orientation:landscape) and (max-height:500px){
+ #bnd-mood-dialog[data-theme] .bnd-mood-experience{--pick-width:clamp(76px,24dvh,114px);grid-template-columns:minmax(238px,42%) minmax(0,1fr)}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav{padding-inline:8px;gap:5px}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-nav .bnd-mood-back{padding-inline:6px;font-size:.875rem}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-copy p{font-size:14px}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene-copy h2{font-size:32px}
+ #bnd-mood-dialog[data-theme] .bnd-mood-scene{overflow:auto}
+}
+/* In the wide cinematic scene the featured spread sits beside the landscape.
+   Retain each world's composition and the existing 3D shelves. */
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation:not([hidden]){
+  --pick-width:clamp(88px,15.4vh,146px);
+  grid-template-columns:var(--pick-width) minmax(0,1fr);
+  grid-template-rows:auto auto 1fr auto;column-gap:clamp(18px,2vw,34px);row-gap:6px;
+  text-align:left;justify-items:start;max-width:650px;
+  padding:clamp(16px,2.4vh,26px) clamp(20px,2vw,34px);
+  margin:6px 0 clamp(20px,3vh,36px);background:var(--mp-wash);
+  border-radius:3px;box-shadow:0 12px 40px #0003
+ }
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] #bnd-mood-recommendation:not([hidden]){margin-inline:auto}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-featured{grid-column:1;grid-row:1/-1;align-self:center;margin:0}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation blockquote{font-size:clamp(16px,1.28vw,19px);max-width:100%}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation cite{max-width:100%;font-size:clamp(25px,2.3vw,34px)}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-quote-actions{justify-content:start}
 }

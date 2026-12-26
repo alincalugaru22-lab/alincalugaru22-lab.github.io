@@ -18,7 +18,7 @@ const calmBackdrop=dialog.querySelector('.bnd-calm-backdrop'),calmIntro=calmBack
 // Use the same players for the compact header and the full desktop scene.
 // Mount once, before setting sources, so rotation never reparents a playing video.
 art.after(calmBackdrop);
-dialog.querySelector('.bnd-mood-back').after(calmMotion);
+dialog.querySelector('.bnd-mood-scene-nav').after(calmMotion);
 const calmReduced=matchMedia('(prefers-reduced-motion:reduce)');
 let calmTicket=0,calmUserPaused=false,calmSession=false,calmPhase='intro',liveMood=null;
 const cinematicSources={
@@ -148,43 +148,50 @@ window.addEventListener('pageshow',syncMotion);
 window.addEventListener('pagehide',()=>portalVideos.forEach(v=>v.pause()));
 
 function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=1').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
-// The compact Calm layout and its existing reading links share one selection.
-// A breakpoint change must not replace the trigger or reset the reader's focus.
-const phoneStyle=document.querySelector('link[href*="/assets/phone-scenes.css"]');
-const phoneView=phoneStyle && matchMedia(phoneStyle.media);
 const shelfTitle=document.getElementById('bnd-mood-shelf-title');
 const defaultTitle=shelfTitle.textContent;
-function presentCalmPick(){
- if(active!=='calm'||!recommendation||recommendation.hidden||!quoteList.length)return;
- const [[slug,name],quote]=quoteList[quoteIndex%quoteList.length];
- const compact=phoneView?.matches;
- const read=recommendation.querySelector('.bnd-mood-quote-open');
- const line=recommendation.querySelector('blockquote'),source=recommendation.querySelector('cite');
- // End the short excerpt at the author's own pause, keeping the full source intact.
- line.textContent=compact&&slug==='the-last-step-the-first-trace'?quote.replace(/:.+$/,'…'):quote;
- if(compact)line.before(source);else source.before(line);
- shelfTitle.textContent=compact?'Featured for this mood':defaultTitle;
- const covers=results.querySelectorAll('.bnd-mood-book');
- for(const cover of covers){
-  if(compact&&cover.href===read.href)cover.setAttribute('aria-current','true');
-  else cover.removeAttribute('aria-current');
- }
- status.textContent=covers.length+(covers.length===1?' title':' titles')+(compact?'. Featured: '+name:'');
-}
-phoneView?.addEventListener('change',presentCalmPick);
 function showQuote(){
  if(!recommendation||!quoteList.length)return;
- const [book,quote]=quoteList[quoteIndex%quoteList.length];const [slug,name]=book;
- const line=document.createElement('blockquote');line.textContent=quote;line.lang=slug==='le-code-de-letincelle'?'fr':'en';
- const source=document.createElement('cite');source.textContent=name;
+ const [[slug,name],quote]=quoteList[quoteIndex%quoteList.length];
+ const href=readingLink(slug);
+ const label='Read 15 free pages of '+name;
+ const featured=document.createElement('a');
+ featured.href=href;featured.className='bnd-mood-featured bnd-read-choice';
+ featured.setAttribute('aria-label',label);
+ featured.append(bookImage(slug,true));
+ const source=document.createElement('cite');
+ source.textContent=slug==='the-death-filter'?'The Death Filter':name;
+ const line=document.createElement('blockquote');
+ line.textContent='“'+quote+'”';
+ line.lang=source.lang=slug==='le-code-de-letincelle'?'fr':'en';
  const actions=document.createElement('div');actions.className='bnd-mood-quote-actions';
- const read=document.createElement('a');read.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';read.textContent='Read 15 free pages';read.className='bnd-mood-quote-open bnd-read-choice';read.setAttribute('aria-label','Read 15 free pages of '+name);
- const another=document.createElement('button');another.type='button';another.textContent='Another story';another.hidden=quoteList.length<2;another.onclick=()=>{quoteIndex=(quoteIndex+1)%quoteList.length;showQuote();recommendation.querySelector('button')?.focus({preventScroll:true})};
- actions.append(read,another);recommendation.replaceChildren(line,source,actions);recommendation.hidden=false;
- presentCalmPick();
+ const read=document.createElement('a');
+ read.href=href;read.textContent='Read 15 free pages';read.className='bnd-mood-quote-open bnd-read-choice';read.setAttribute('aria-label',label);
+ const another=document.createElement('button');
+ another.type='button';another.textContent='Another story';another.hidden=quoteList.length<2;
+ another.onclick=()=>{
+  quoteIndex=(quoteIndex+1)%quoteList.length;
+  showQuote();
+  const next=recommendation.querySelector('button');
+  next.focus({preventScroll:true});
+  // Bring the new pick back into view without scrolling the page behind the dialog.
+  const box=next.getBoundingClientRect();
+  if(box.bottom>innerHeight||box.top<0)next.scrollIntoView({block:'nearest'});
+ };
+ actions.append(read,another);
+ recommendation.replaceChildren(featured,shelfTitle,source,line,actions);
+ recommendation.hidden=false;
+ shelfTitle.textContent='Featured for this mood';
+ const covers=results.querySelectorAll('.bnd-mood-book');
+ for(const cover of covers){
+  if(cover.href===read.href)cover.setAttribute('aria-current','true');
+  else cover.removeAttribute('aria-current');
+ }
+ status.textContent=covers.length+(covers.length===1?' title':' titles')+'. Featured: '+name;
 }
 async function loadQuote(books,id){
  const ticket=++quoteTicket;if(!recommendation)return;recommendation.hidden=true;
+ quoteList=[];quoteIndex=0;shelfTitle.textContent=defaultTitle;
  const quotes=await quoteData();if(ticket!==quoteTicket||active!==id||!dialog.open)return;
  quoteList=books.filter(b=>typeof quotes[b[0]]==='string').map(b=>[b,quotes[b[0]]]);if(id==='mystery'){const pos=quoteList.findIndex(([b])=>b[0]==='the-death-filter');if(pos>0)quoteList.unshift(quoteList.splice(pos,1)[0])}quoteIndex=0;showQuote();
 }
@@ -200,15 +207,20 @@ function belongs(id,genre){
  if(id==='laughter')return /comedy|humor|humour|satire/.test(g);
  return false;
 }
-function createLink(book){
- const [slug,name,genre]=book,a=document.createElement('a');
- a.className='bnd-mood-book bnd-read-choice';a.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';
+function readingLink(slug){return '/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library'}
+function bookImage(slug,featured=false){
  const cover=document.createElement('img');
  const path='/published/covers/'+slug;
- cover.loading='lazy';cover.decoding='async';
+ cover.loading=featured?'eager':'lazy';cover.decoding='async';
  const compact=["kryvan", "thareon", "herythan", "karveth"].includes(slug);
  cover.srcset=path+'-256.webp 1x, '+path+(compact?'.webp 2x':'-480.webp 2x, '+path+'.webp 3x');
  cover.src=path+'-256.webp';cover.alt='';cover.width=128;cover.height=192;
+ return cover;
+}
+function createLink(book){
+ const [slug,name,genre]=book,a=document.createElement('a');
+ a.className='bnd-mood-book bnd-read-choice';a.href=readingLink(slug);
+ const cover=bookImage(slug);
  const heading=document.createElement('strong');heading.textContent=name;
  const detail=document.createElement('small');detail.textContent=genre;
  const read=document.createElement('span');read.className='bnd-mood-read';read.textContent='Read free preview';
@@ -245,13 +257,13 @@ function select(choice){
  active=id;lastChoice=choice;dialog.dataset.theme=id;dialog.dataset.screen='experience';dialog.setAttribute('aria-labelledby','bnd-mood-feeling');
  chooser.hidden=true;experience.hidden=false;syncPortals();
  art.src=mood.art;feeling.textContent=mood.label;description.textContent=mood.description;render(id);
- syncCalm();shelf.scrollTop=0;feeling.focus({preventScroll:true});
+ syncCalm();experience.scrollTop=0;shelf.scrollTop=0;feeling.focus({preventScroll:true});
 }
 function showChooser(restore=true){
  origin=null;
  active=null;if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
  shelfTitle.textContent=defaultTitle;
- experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){recommendation.hidden=true;recommendation.replaceChildren()}
+ experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){status.before(shelfTitle);recommendation.hidden=true;recommendation.replaceChildren()}
  syncPortals();if(restore)(lastChoice||title).focus({preventScroll:true});
 }
 function prepare(){
@@ -277,7 +289,7 @@ dialog.addEventListener('click',event=>{
  event.preventDefault();
  if(reader?.open||window.BNDReaderOpening)return;
  const slug=new URL(link.href).searchParams.get('read');
- origin={theme:active,quote:quoteList[quoteIndex]?.[0][0],viaQuote:recommendation?.contains(link),href:link.getAttribute('href'),
+ origin={theme:active,quote:quoteList[quoteIndex]?.[0][0],viaQuote:recommendation?.contains(link),viaCover:link.classList.contains('bnd-mood-featured'),href:link.getAttribute('href'),
          top:shelf.scrollTop,outer:experience.scrollTop,width:shelf.clientWidth};
  link.focus({preventScroll:true});
  window.openPhysicalReader(slug,link);
@@ -288,6 +300,10 @@ window.addEventListener('reader-open',()=>{
  // The reader carries it forward if the user switches volumes.
  if(history.state?.bndReader&&!history.state.bndMoodOrigin)history.replaceState({...history.state,bndMoodOrigin:origin},'');
  syncCalm();
+});
+// The reader closes via history.back(). Leave the history entry intact for Forward.
+window.addEventListener('bnd:reader-all-moods',()=>{
+ if(origin)origin={...origin,showAll:true};
 });
 window.addEventListener('popstate',async()=>{
  if(history.state?.bndReader){origin=history.state.bndMoodOrigin||null;return}
@@ -301,6 +317,10 @@ window.addEventListener('popstate',async()=>{
   if(!dialog.open)trigger.click();
  }
  if(!dialog.open)return;
+ if(saved.showAll){
+  lastChoice=choices.find(c=>c.dataset.mood===saved.theme);
+  showChooser();return;
+ }
  if(active!==saved.theme)select(choices.find(c=>c.dataset.mood===saved.theme));
  syncCalm();
  // A fresh catalogue may rebuild the links and replace the quote on reload.
@@ -309,13 +329,19 @@ window.addEventListener('popstate',async()=>{
  if(!dialog.open||reader?.open||active!==saved.theme||origin)return;
  const index=quoteList.findIndex(([book])=>book[0]===saved.quote);
  if(index>=0&&index!==quoteIndex){quoteIndex=index;showQuote()}
- const links=(saved.viaQuote?recommendation:results).querySelectorAll('a.bnd-read-choice');
+ const links=saved.viaQuote
+  ?recommendation.querySelectorAll(saved.viaCover?'.bnd-mood-featured':'.bnd-mood-quote-open')
+  :results.querySelectorAll('a.bnd-read-choice');
  const target=[...links].find(a=>a.getAttribute('href')===saved.href)||feeling;
- // On desktop the whole scene scrolls. Narrow screens scroll just the shelf.
+ // In split views the shelf scrolls independently. Portrait and wide scenes share a scrollport.
  experience.scrollTop=saved.outer||0;shelf.scrollTop=saved.top;
  target.focus({preventScroll:true});
  if(shelf.clientWidth!==saved.width)target.scrollIntoView({block:'nearest'});
 });
+// Give sticky controls a paper backing only when text can pass underneath.
+experience.addEventListener('scroll',()=>{
+ experience.toggleAttribute('data-scrolled',experience.scrollTop>10);
+},{passive:true});
 dialog.querySelector('.bnd-mood-back').addEventListener('click',()=>showChooser());
 dialog.querySelectorAll('.bnd-mood-close').forEach(button=>button.addEventListener('click',()=>dialog.close()));
 dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});
