@@ -91,6 +91,19 @@
     script.onerror = () => {loaded=false;discard();script.remove();};
     document.head.appendChild(script);
   }
+  // Keep the unresolved notice in the scrolling catalogue footer. Filtering
+  // down to a single saved title must never put its star behind a fixed panel.
+  const catalogue = document.getElementById('library-index');
+  const results = catalogue?.querySelector('#books-results');
+  function placePanel() {
+    if (!panel) return;
+    if (results && catalogue.getAttribute('aria-hidden') === 'false') {
+      if (panel.previousElementSibling !== results) results.after(panel);
+    } else if (panel.parentNode !== document.body) document.body.appendChild(panel);
+  }
+  if (results) new MutationObserver(placePanel).observe(catalogue, {
+    attributes:true, attributeFilter:['aria-hidden']
+  });
   let resize;
   function dismiss() {
     resize?.disconnect();
@@ -139,7 +152,7 @@
     controls.append(btn(yes,'yes'),btn(no,'no'));
     const a=document.createElement('a');a.href='/privacy/#audience-statistics';a.textContent=link;controls.append(a);
     const text=document.createElement('div');text.className='bnd-audience-copy';text.append(heading,p);
-    panel.append(text,controls);document.body.appendChild(panel);
+    panel.append(text,controls);placePanel();
     // At large text sizes, keep the full disclosure reachable above both choices.
     if (window.ResizeObserver) {
       resize = new ResizeObserver(() => {

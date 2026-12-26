@@ -121,3 +121,22 @@ body:has(>#book:is([data-view="entrance"],[data-garden-home])) #bnd-audience-cho
   #book[data-garden-home] #world-choices .step--contact a{--lift:max(0px,var(--touch-min,44px) - 57px)}
   #book[data-garden-home] #world-choices .step--library a{--drop:max(0px,var(--touch-min,44px) - 57px)}
 }
+
+/* Only the catalogue can accommodate a notice in its own scroll flow.
+   On full-screen scenes with edge controls, defer it until the visitor
+   returns to the garden or studio. No decision is inferred. */
+#library-index #bnd-audience-choice{
+  position:static;inset:auto;max-height:none;max-width:100%;
+  width:min(30rem,100%);margin:1.75rem auto 1rem;box-shadow:none;
+  color:#342719;border-color:#bcaa8f;background:#f4ecde;
+}
+#library-index #bnd-audience-choice :is(button,a){color:#342719}
+#library-index #bnd-audience-choice :focus-visible{outline-color:#583811}
+body:has(>#book > :is(#library,#latitude-atlas,#latitude-91)[aria-hidden="false"]) > #bnd-audience-choice{
+  display:none;
+}
+@media(min-width:601px) and (min-height:501px), (min-width:1000px){
+  body:has(>#book > :is(#library-world,#literary-universe)[aria-hidden="false"]) > #bnd-audience-choice{
+    display:none;
+  }
+}
