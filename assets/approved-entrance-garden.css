@@ -19,7 +19,9 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-pha
 #book[data-view="entrance"] #portal{inset:0!important;z-index:5!important;cursor:pointer}
 /* Controls stay off the artwork itself, while the actual door remains clickable. */
 #book[data-view="entrance"] .entrance-controls,#book[data-view="entrance"] #entrance-music{z-index:6!important}
-#book[data-phase="world"][data-garden-home] #world-scene{background:#272b1a!important;inset:0!important;overflow:hidden}
+/* Keep the black lettering legible during a cold load or a failed poster.
+   The approved opaque garden still covers this fallback edge to edge. */
+#book[data-phase="world"][data-garden-home] #world-scene{background:#f2e7d2!important;inset:0!important;overflow:hidden}
 #book[data-garden-home] #world-scene>:is(img,video){position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:var(--garden-render-w,100%)!important;height:var(--garden-render-h,100%)!important;transform:translate(-50%,-50%)!important;object-fit:fill!important;mask-image:none!important;-webkit-mask-image:none!important;visibility:visible!important;display:block!important;filter:none!important}
 #book[data-garden-home] #world-scene>img{opacity:1!important}
 #book[data-garden-home] #world-scene[data-ready][data-frame-ready] #world-film{opacity:1!important}

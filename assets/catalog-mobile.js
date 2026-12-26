@@ -328,20 +328,19 @@
     event.preventDefault();
     showDetails(row,row.querySelector('.catalog-cover'),true);
   });
-  // Removing a saved item while viewing favourites can hide the open row.
+  // Run after the button's own save handler. In a native click a microtask
+  // queued in capture can run before that handler has updated the filters.
   list.addEventListener('click', event => {
     const save = event.target.closest('.bnd-save-book');
-    if (!save || !media.matches) return;
-    const row = save.closest('li');
-    const visible = Array.from(list.children).filter(el => !el.hidden);
-    const index = visible.indexOf(row);
-    queueMicrotask(() => {
-      if (!row.hidden) return;
-      if (current?.row === row) dismissDetails();
-      else (visible[index+1]?.querySelector('.bnd-save-book') ||
-            visible[index-1]?.querySelector('.bnd-save-book') || search).focus();
-    });
-  },true);
+    const row = save?.closest('li');
+    if (!row?.hidden) return;
+    if (current?.row === row) return dismissDetails();
+    const rows = Array.from(list.children);
+    const index = rows.indexOf(row);
+    const next = rows.slice(index + 1).find(item => !item.hidden)
+      || rows.slice(0, index).reverse().find(item => !item.hidden);
+    (next?.querySelector('.bnd-save-book') || search).focus();
+  });
   dismiss.addEventListener('click',dismissDetails);
   sheet.addEventListener('cancel',e => { e.preventDefault(); dismissDetails(); });
   sheet.addEventListener('click',e => {

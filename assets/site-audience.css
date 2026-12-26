@@ -91,7 +91,7 @@ body:has(>#book:is([data-view="entrance"],[data-garden-home])) #bnd-audience-cho
 }
 /* Expand the outer petals away from About. The opposite inset keeps the
    original inscription in place. Only expand when all three rows can fit. */
-@media(orientation:landscape) and (min-width:800px) and (min-height:300px) and (max-height:580px){
+@media(orientation:landscape) and (min-width:568px) and (min-height:300px) and (max-height:580px){
   #book[data-garden-home] #world-choices .bnd-petal a{
     min-height:calc(var(--touch-min,44px) + .05px)!important;
   }
@@ -110,4 +110,14 @@ body:has(>#book:is([data-view="entrance"],[data-garden-home])) #bnd-audience-cho
     position:relative!important;top:var(--drop);bottom:auto;
     padding-bottom:calc(2 * var(--drop))!important;box-sizing:border-box;
   }
+}
+/* On small landscape phones the three inscriptions are 55 and 61 artwork
+   pixels apart. Bias the middle target by 3px to equalise the outer margins.
+   The lettering stays on its original coordinates, including after rotation. */
+@media(orientation:landscape) and (min-width:568px) and (max-width:799.98px) and (min-height:300px) and (max-height:580px){
+  #book[data-garden-home] #world-choices .step--about a{
+    bottom:-3px;padding-top:0!important;padding-bottom:6px!important;
+  }
+  #book[data-garden-home] #world-choices .step--contact a{--lift:max(0px,var(--touch-min,44px) - 57px)}
+  #book[data-garden-home] #world-choices .step--library a{--drop:max(0px,var(--touch-min,44px) - 57px)}
 }

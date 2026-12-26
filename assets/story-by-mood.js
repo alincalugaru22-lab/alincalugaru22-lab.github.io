@@ -18,7 +18,18 @@ const calmBackdrop=dialog.querySelector('.bnd-calm-backdrop'),calmIntro=calmBack
 // Use the same players for the compact header and the full desktop scene.
 // Mount once, before setting sources, so rotation never reparents a playing video.
 art.after(calmBackdrop);
-dialog.querySelector('.bnd-mood-scene-nav').after(calmMotion);
+// Keep the control in the desktop tab order, away from the scrolling covers.
+// In compact layouts the scene itself remains the pause target.
+const sceneNav=dialog.querySelector('.bnd-mood-scene-nav');
+const wideScene=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)');
+function placeMotionControl(){
+ const hadFocus=document.activeElement===calmMotion;
+ if(wideScene.matches)sceneNav.querySelector('.bnd-mood-back').after(calmMotion);
+ else sceneNav.after(calmMotion);
+ if(hadFocus)calmMotion.focus({preventScroll:true});
+}
+placeMotionControl();
+wideScene.addEventListener('change',placeMotionControl);
 const calmReduced=matchMedia('(prefers-reduced-motion:reduce)');
 let calmTicket=0,calmUserPaused=false,calmSession=false,calmPhase='intro',liveMood=null;
 const cinematicSources={
@@ -56,7 +67,8 @@ function releaseCalm(){
 function motionLabel(){
  if(!calmSession)return;
  const label=(activeCalmVideo().paused?'Play ':'Pause ')+(cinematicSources[liveMood]?.label||'scene');
- calmMotion.textContent=label;calmMotion.setAttribute('aria-label',label+' animation');
+ calmMotion.toggleAttribute('data-paused',activeCalmVideo().paused);
+ calmMotion.textContent=label;calmMotion.title=label;calmMotion.setAttribute('aria-label',label+' animation');
 }
 function prepareCalm(){
  if(!calmIntro.getAttribute('src')&&calmPhase==='intro'){

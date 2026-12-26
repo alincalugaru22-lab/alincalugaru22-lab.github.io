@@ -20,9 +20,23 @@
    if(i<0){const div=document.createElement('div');div.className='photo-frontmatter';div.innerHTML='<span>ALIN ALEX<br>CALUGARU</span><strong>Published<br>Books</strong>';el.append(div);return}
    const im=new Image();im.src=source(i);im.alt="Cover of "+books[i].title+" by Alin Alex Călugăru"+(typeof books[i].genre==="string"&&books[i].genre.includes(" · ")?" — "+books[i].genre.split(" · ").slice(1).join(" · "):"");im.draggable=false;el.append(im);
  }
+ 
+ // The curl engine already ignores input while locked. Native disabled
+ // during each turn drops keyboard focus, so reserve it for the two ends.
+ function syncNavigation(){
+  controls.setAttribute("aria-busy", String(engine.busy));
+  if(engine.busy)return;
+  const first=index===0,last=index===books.length-1;
+  if(!first)prev.disabled=false;
+  if(!last)next.disabled=false;
+  if(first&&document.activeElement===prev)next.focus({preventScroll:true});
+  if(last&&document.activeElement===next)prev.focus({preventScroll:true});
+  if(first)prev.disabled=true;
+  if(last)next.disabled=true;
+ }
  function sync(){
   if(!active)return;
-  const b=books[index];showLeaf(leaves[0],index-1);showLeaf(leaves[1],index);title.textContent=b.title;title.href=b.url;title.dataset.readerSlug=b.slug;count.textContent=(index+1)+' / '+books.length;prev.disabled=engine.busy||index===0;next.disabled=engine.busy||index===books.length-1;status.textContent=b.title+', '+(index+1)+' of '+books.length;preload(index)
+  const b=books[index];showLeaf(leaves[0],index-1);showLeaf(leaves[1],index);title.textContent=b.title;title.href=b.url;title.dataset.readerSlug=b.slug;count.textContent=(index+1)+' / '+books.length;syncNavigation();status.textContent=b.title+', '+(index+1)+' of '+books.length;preload(index)
  }
  const engine=PhysicalBook.make(host,{photo:geometry,getSpread,getInkSpread:(w,h,d)=>getSpread(w,h,d,true),canTurn:d=>active&&state==='open'&&index+d>=0&&index+d<books.length,onTurn:d=>{index+=d;sync()},onBusy:b=>{host.toggleAttribute('data-turning',b);sync()},onClick:side=>{const i=side==='left'?index-1:index;if(i>=0)window.openPhysicalReader?.(books[i].slug,host)}});
  function setState(v){if(v==='open'){openedOnce=true;GardenBookTrack.clear(inscription,leaves);}state=v;section.dataset.bookState=v;controls.inert=v!=='open';host.inert=v!=='open';skip.textContent=v==='closed'?'Open book':'Skip opening';if(v==='open'){sync();requestAnimationFrame(()=>engine.refresh())}else if(v==='closed')requestAnimationFrame(()=>{if(state==='closed')GardenBookTrack.render(scene,inscription,leaves,0)})}

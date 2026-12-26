@@ -197,6 +197,9 @@
   position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
   width:100%;max-width:220px;margin:0 auto;padding-top:16px;
 }
+#library-index #books-results .catalog-title {
+  display:grid;place-items:center;min-height:44px;min-width:44px;
+}
 #library-index.bnd-phone-gallery #books-results .catalog-title {
   font:600 clamp(1rem,4.4vw,1.15rem)/1.18 Georgia,serif;
   letter-spacing:-.02em;color:var(--ink);text-decoration:none;text-wrap:balance;overflow-wrap:anywhere;

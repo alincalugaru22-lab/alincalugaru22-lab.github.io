@@ -71,7 +71,7 @@ function remember(){
  if(!selected||!reading)return;
  const state=readerState();
  if(state?.bndReader===selected.slug&&(state.bndReaderPage!==page||state.bndReaderMode!==mode)){
-  history.replaceState({...state,bndReaderPage:page,bndReaderMode:mode},'');
+  history.replaceState({...state,bndReaderPage:page,bndReaderMode:mode,bndReaderPositions:modePositions},'');
  }
  if(mode==='art')return;
  bookmarks[selected.slug]={page:Math.min(page,Math.max(0,pages.length-1)),mode,updatedAt:Date.now()};
@@ -106,7 +106,7 @@ function readerState(){
  return state&&typeof state.bndReader==='string'&&/^[a-z0-9-]+$/.test(state.bndReader)&&state.bndReaderHash===location.hash?state:null;
 }
 function withoutReader(state){
- const copy={...(state||{})};for(const key of ['bndReader','bndReaderHash','bndReaderDepth','bndReaderPage','bndReaderMode'])delete copy[key];return copy;
+ const copy={...(state||{})};for(const key of ['bndReader','bndReaderHash','bndReaderDepth','bndReaderPage','bndReaderMode','bndReaderPositions'])delete copy[key];return copy;
 }
 function baseReaderURL(){const url=new URL(location.href);url.searchParams.delete('read');url.searchParams.delete('skiptrailer');return url.pathname+url.search+url.hash}
 function enterHistory(slug,kind){
@@ -453,7 +453,26 @@ function controls(){
  counter.setAttribute('aria-label',atEnd?position:t(mode==='art'?'Illustrations':'Page')+' '+position);
  bar.style.width=(atEnd?100:(page+1)/end*100)+'%';
 }
-function switchMode(which){if(busy)return;mode=which;root.dataset.readerMode=which;page=0;paginate();draw();book.focus({preventScroll:true})}
+// Keep independent bookmarks for the chapter and illustrations. Only numeric
+// positions go into history. The current book's leaves stay in memory.
+let modePositions={},modeLeaves={};
+const scrollRegion=()=>sheet.querySelector('.sr-copy,.sr-promo');
+function restoreScroll(top){
+ const region=scrollRegion();
+ if(region&&Number.isFinite(top))region.scrollTop=top;
+}
+function switchMode(which){
+ if(busy||which===mode)return;
+ modePositions[mode]={page,top:scrollRegion()?.scrollTop||0};
+ modeLeaves[mode]=pages;
+ mode=which;root.dataset.readerMode=which;
+ if(modeLeaves[mode])pages=modeLeaves[mode];else paginate();
+ const saved=modePositions[mode];
+ page=Number.isSafeInteger(saved?.page)?Math.max(0,Math.min(saved.page,pages.length)):0;
+ draw();restoreScroll(saved?.top);book.focus({preventScroll:true});
+}
+// A scrolled leaf no longer matches the previously painted page-turn texture.
+sheet.addEventListener('scroll',()=>{cached=null},true);
 function soundLabel(){const on=!!window.BNDGardenAudio?.enabled;sound.hidden=!window.BNDGardenAudio;sound.setAttribute('aria-pressed',String(on));sound.setAttribute('aria-label',window.BNDSoundPreference.name);sound.title=t(on?'Sound off':'Sound on')}
 sound.onclick=()=>window.BNDGardenAudio?.toggle();
 window.addEventListener('bnd:garden-playback',soundLabel);
@@ -535,7 +554,7 @@ window.addEventListener('bnd:garden-playback',soundLabel);
     const r=rect();if(r.w<10||r.h<10)return false;
     // Capture the current page before replacing the underlying DOM.
     const front=(sheet.querySelector("img")?texture():cached)||texture(),back=texture(true);
-    motion={dir,grip,p:0,dy:0,automatic,r,front,back};
+    motion={dir,grip,p:0,dy:0,automatic,r,front,back,top:scrollRegion()?.scrollTop};
     busy=true;curl.hidden=false;book.classList.add('sr-turning');drawCurl();
     retainFocus();sheet.inert=true;render(sheet,page+dir);controls();return true;
   }
@@ -550,6 +569,7 @@ window.addEventListener('bnd:garden-playback',soundLabel);
       drawCurl();
       if(k<1){raf=requestAnimationFrame(tick);return}
       if(commit)page+=dir;motion=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');draw();
+      if(!commit)restoreScroll(state.top);
     }
     if(duration)raf=requestAnimationFrame(tick);else tick(start);
   }
@@ -627,6 +647,8 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  if(historyKind==='new'&&trigger?.matches('.bnd-mood-book,.bnd-mood-quote-open,.bnd-mood-featured')&&
     (!trigger.isConnected||!trigger.closest('#bnd-mood-dialog[open]')))return;
  window.BNDAssets?.hydrate(root);page=0;busy=false;reading=false;started=false;
+ modeLeaves={};modePositions={...restored?.bndReaderPositions};
+ if(resume&&!modePositions.chapter)modePositions.chapter={page:saved.page,top:0};
  mode=restored?.bndReaderMode==='art'&&selected.illustrations?.length?'art':chapter?'chapter':'art';textParts();zoom=preferences.zoom;setFocus(false,false);font.setAttribute('aria-pressed',String(zoom));applyTheme();
  root.style.setProperty('--font-size',zoom?'clamp(20px,2.9vmin,25px)':'clamp(17px,2.4vmin,22px)');root.dataset.readerMode='opening';$('ir-title').textContent=selected.title;$('sr-opening-title').textContent=selected.title;syncTrailerButton();
  sheet.lang=slug==='le-code-de-letincelle'?'fr':'en';setMoodOrigin(historyKind==='new'?trigger?.closest?.('#bnd-mood-dialog[open]')?.dataset.theme:readerState()?.bndMoodOrigin?.theme);$('sr-opening-back').textContent=t('Books');$('sr-skip').textContent=t('Skip opening');prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();
@@ -688,12 +710,12 @@ window.addEventListener('resize',()=>{
 function resizeReader(){
  resizeTimer=0;
  if(!root.open)return;
+ // Orientation, fullscreen and mobile toolbar changes must never move words
+ // between pages while reading. Reflow the existing leaf and allow scrolling.
+ const offset=motion?motion.top:scrollRegion()?.scrollTop;
  if(busy){cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning')}
- // A delayed resize can run just after the trailer returns from fullscreen.
- const position=page,offset=sheet.querySelector('.sr-copy')?.scrollTop;
- paginate();page=Math.min(page,pages.length);draw();
- const copy=sheet.querySelector('.sr-copy');
- if(reading&&copy&&page===position&&offset!=null)copy.scrollTop=offset;
+ draw();
+ if(reading)restoreScroll(offset);
  if(!reading)renderTrack(film.currentTime)
 }
 document.addEventListener('visibilitychange',()=>{if(!root.open||reading)return;if(document.hidden){clearTimeout(timer);timer=0;film.pause()}else if(started){armTimeout();film.play().catch(enterReading)}});

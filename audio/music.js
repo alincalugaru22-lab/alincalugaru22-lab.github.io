@@ -11,11 +11,11 @@
   const button = document.createElement('button');
   button.id = 'entrance-music';
   button.type = 'button';
-  stage.append(button);
-  const desktopDoorControls=matchMedia('(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5)');
-  const arrangeEntranceMusic=()=>{document.querySelector('#entrance-controls')?.append(button);};
-  arrangeEntranceMusic();
-  desktopDoorControls.addEventListener('change',arrangeEntranceMusic);
+  (document.getElementById('entrance-controls') || stage).append(button);
+  // On phones the same toggle is a speaker icon. Its accessible name is
+  // stable and aria-pressed announces the state. Keep text for wider layouts.
+  const iconOnly = matchMedia(document.querySelector('link[href*="/assets/phone-scenes.css"]')?.media || 'not all');
+  iconOnly.addEventListener('change', label);
   let enabled = false, userMuted = window.BNDSoundPreference?.enabled === false, activated = false, frame = 0, ticket = 0;
   const entrance = () => ['intro', 'loading', 'opening'].includes(stage.dataset.phase) && !document.getElementById('individual-reader')?.open && !document.getElementById('bnd-book-trailer')?.open;
   // The dialog is modal, so move a single accessible toggle to the active header.
@@ -35,7 +35,10 @@
   function label() {
     const on = enabled && entrance() && !music.paused && !music.muted && !music.error;
     const action = on ? 'Music off' : 'Music on';
-    if(button.textContent!==action)button.textContent=action;
+    const caption = iconOnly.matches ? '' : action;
+    if(button.textContent!==caption)button.textContent=caption;
+    if(iconOnly.matches)button.title = window.BNDSoundPreference.name;
+    else button.removeAttribute('title');
     button.setAttribute('aria-pressed',String(on));
     moodSound.setAttribute('aria-pressed',String(on));
     moodSound.setAttribute('aria-label',window.BNDSoundPreference.name);

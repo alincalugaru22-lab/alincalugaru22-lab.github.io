@@ -156,7 +156,16 @@
   }
   document.getElementById('bnd-audience-allow')?.addEventListener('click',()=>select('yes'));
   document.getElementById('bnd-audience-deny')?.addEventListener('click',()=>select('no'));
-  window.addEventListener('storage',e=>{if(e.key===KEY){memory=null;updateSettings();if(enabled())start();else {started=false;discard();}}});
+  window.addEventListener('storage',e=>{
+    // Another tab (including the Privacy page) can set, revoke or clear consent.
+    if ((e.key!==KEY && e.key!==null) || e.storageArea!==(preview ? sessionStorage : localStorage)) return;
+    memory=null;
+    updateSettings();
+    if (choice()) dismiss();
+    else if (!document.getElementById('individual-reader')?.open) show();
+    if (enabled()) start();
+    else {started=false;discard();}
+  });
   window.addEventListener('reader-open',()=> {
     const b=currentBook();
     lastBook=b;

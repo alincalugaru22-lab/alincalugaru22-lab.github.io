@@ -4,7 +4,7 @@ const stage=document.getElementById('book'), plane=document.getElementById('bnd-
 if(!stage||!plane||!video||!nav)return;
 const desktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
 let inViewport=true;
-let epoch=0,lastActive=false,dialogOrigin=null;
+let epoch=0,lastActive=false,dialogOrigin=null,studioOrigin=null;
 const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover,.studio-adventure-cover,.studio-romance-cover,.studio-laughter-cover,.studio-children-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
 // Show all six posters immediately. Leave the first decode to the studio.
 let coverTimer=0, firstTimer=0, coverBudget=0;
@@ -45,6 +45,21 @@ function sync(){
   else{coverVideo.pause();if(!active||reduced.matches)coverVideo.removeAttribute('data-ready');}
  }
  nav.inert=!(active&&stage.dataset.phase==='intro');
+ // Back → Forward opens a studio shortcut without a second click.
+ if(!active&&lastActive&&!studioOrigin&&history.state?.bndStudioRoute===location.hash){
+  studioOrigin=[...stage.querySelectorAll('#bnd-studio-nav [data-route],#studio-site-nav [data-route]')]
+    .find(el=>el.dataset.route===location.hash);
+ }
+ // On desktop the shared portal is hidden. Wait until its visible counterpart
+ // is interactive again and keep any focus already restored by the router.
+ if(!nav.inert&&studioOrigin){
+  const focused=document.activeElement;
+  if(!focused||focused===document.body||focused.id==='portal'||focused.closest('[inert]')||
+     !focused.getClientRects().length||getComputedStyle(focused).visibility==='hidden')
+   studioOrigin.focus({preventScroll:true});
+  studioOrigin=null;
+ }
+ if(!desktop.matches)studioOrigin=null;
  if(!shouldPlay){epoch++;video.pause();if(!active||reduced.matches)video.removeAttribute('data-ready');}
  else{
   if(!video.getAttribute('src'))video.src='/entrance/studio-gemini.mp4';
@@ -69,11 +84,11 @@ video.addEventListener('error',()=>video.removeAttribute('data-ready'));
 nav.addEventListener('click',event=>{
  const target=event.target.closest('.studio-target');if(!target||!desktop.matches||nav.inert)return;
  event.preventDefault();
- if(target.dataset.door!==undefined){document.getElementById('portal').click();return;}
+ if(target.dataset.door!==undefined){studioOrigin=target;document.getElementById('portal').click();return;}
  if(target.dataset.mood){dialogOrigin=target;const trigger=document.getElementById('bnd-mood-inscription'),dialog=document.getElementById('bnd-mood-dialog');trigger.click();if(dialog.open)dialog.querySelector('[data-mood="'+target.dataset.mood+'"]')?.click();return;}
- if(target.dataset.route)stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:target.dataset.route}));
+ if(target.dataset.route){studioOrigin=target;stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:target.dataset.route}));}
 });
-document.getElementById('studio-site-nav').addEventListener('click',e=>{const a=e.target.closest('[data-route]');if(!a)return;e.preventDefault();stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:a.dataset.route}));});
+document.getElementById('studio-site-nav').addEventListener('click',e=>{const a=e.target.closest('[data-route]');if(!a)return;e.preventDefault();studioOrigin=a;stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:a.dataset.route}));});
 document.getElementById('bnd-mood-dialog')?.addEventListener('close',()=>{if(dialogOrigin&&desktop.matches&&stage.dataset.phase==='intro')dialogOrigin.focus({preventScroll:true});dialogOrigin=null;});
 if(moodDialog)new MutationObserver(sync).observe(moodDialog,{attributes:true,attributeFilter:['open']});
 if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
