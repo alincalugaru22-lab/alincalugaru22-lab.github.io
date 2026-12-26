@@ -47,6 +47,9 @@ function restoreEntrance(){
 entranceFilm?.addEventListener('play',holdEntrance);
 function pauseCalmClips(){calmClips.forEach(v=>v.pause());}
 function releaseCalm(){
+ // A pending image request can keep painting the previous mood. Clear both
+ // sizes while hidden, before the next scene has a chance to render.
+ for(const image of [art,calmPoster])image.removeAttribute('src');
  ++calmTicket;pauseCalmClips();calmClips.forEach(v=>{v.removeAttribute('src');v.preload='none';v.load()});
  calmBackdrop.hidden=true;calmMotion.hidden=true;delete dialog.dataset.liveCalm;delete calmBackdrop.dataset.playing;calmSession=false;calmUserPaused=false;calmPhase='intro';liveMood=null;
 }
@@ -256,8 +259,13 @@ function select(choice){
  const id=choice.dataset.mood,mood=moods[id];if(!mood)return;
  active=id;lastChoice=choice;dialog.dataset.theme=id;dialog.dataset.screen='experience';dialog.setAttribute('aria-labelledby','bnd-mood-feeling');
  chooser.hidden=true;experience.hidden=false;syncPortals();
- art.src=mood.art;feeling.textContent=mood.label;description.textContent=mood.description;render(id);
- syncCalm();experience.scrollTop=0;shelf.scrollTop=0;feeling.focus({preventScroll:true});
+ // Reuse the selected portal while its full-size poster is in flight.
+ const preview=choice.querySelector('img[data-mood-art]')?.getAttribute('src');
+ for(const image of [art,calmPoster]){
+  image.style.background=preview?'center / cover no-repeat url("'+preview+'")':'';
+ }
+ feeling.textContent=mood.label;description.textContent=mood.description;render(id);
+ syncCalm();art.src=mood.art;experience.scrollTop=0;shelf.scrollTop=0;feeling.focus({preventScroll:true});
 }
 function showChooser(restore=true){
  origin=null;
