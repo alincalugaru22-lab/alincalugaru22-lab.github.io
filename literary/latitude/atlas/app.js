@@ -210,7 +210,52 @@ function drawAtlas(){
 }
 const cx=320,cy=114,rx=220,ry=64,depth=28;
 const pt=(a,r=1)=>[cx+rx*r*Math.cos(a),cy+ry*r*Math.sin(a)];
+// Only the terrain rotates. One coordinate system drives names, lighting and taps.
+const scene=by('ring-scene'),pieces=by('pieces'),names=Array.from(pieces.children);
+const lit=by('sector-selected'),hoverLight=by('sector-hover');
+pieces.setAttribute('role','group');
+scene.append(pieces);
+let hoverIndex=-1,ignoreClick=false;
+// Terra's landmasses are not equally spaced. Bisect adjacent bearings just
+// like facing(), keeping the editorial volume order separate from geography.
+const sectors=worlds.map((w,i)=>w.items.map((item,j)=>{
+ const angle=bearing(i,j);
+ const deltas=w.items.map((_,k)=>(bearing(i,k)-angle+TAU)%TAU).filter(d=>d>0);
+ return [angle+(Math.max(...deltas)-TAU)/2,angle+Math.min(...deltas)/2];
+}));
+function sector(j){
+ const [a,b]=sectors[current][j],turn=state[current].turn;
+ return [a+turn,b+turn];
+}
+function lightSector(path,j){
+ if(j<0){path.removeAttribute('d');return}
+ const [a,b]=sector(j);
+ path.setAttribute('d','M'+cx+' '+cy+'L'+pt(a)+'A'+rx+' '+ry+' 0 0 1 '+pt(b)+'Z');
+}
+function hoverSector(j){
+ if(j===hoverIndex)return;
+ names[hoverIndex]?.classList.remove('lit');
+ hoverIndex=j;
+ names[j]?.classList.add('lit');
+ lightSector(hoverLight,j===state[current].idx?-1:j);
+}
+function positionNames(){
+ const s=state[current];
+ names.forEach((name,j)=>{
+  const [x,y]=pt(s.turn+bearing(current,j),.69);
+  name.style.left=x/640*100+'%';
+  name.style.top=y/292*100+'%';
+ });
+ lightSector(lit,s.idx);
+ if(hoverIndex!==-1)lightSector(hoverLight,hoverIndex===s.idx?-1:hoverIndex);
+}
+names.forEach((name,j)=>name.addEventListener('click',e=>{
+ if(e.detail&&ignoreClick)return;
+ if(j===state[current].idx&&worlds[current].items[j].preview)readCurrent(name);
+ else if(j!==state[current].idx)pick(j);
+}));
 function drawRing(){
+ positionNames();
  const staticRing=current===1&&initialPose()&&!ringPoster.dataset.failed;
  ringPoster.hidden=!staticRing;if(staticRing){if(rc)rc.clearRect(0,0,640,292);return}
  rc??=ring.getContext('2d');loadTerrain(current);
@@ -221,14 +266,14 @@ function drawRing(){
  rc.beginPath();ellipseArc(rc,cx,cy,rx,ry,0,Math.PI);rc.lineTo(cx-rx,cy+depth);rc.ellipse(cx,cy+depth,rx,ry,0,Math.PI,0,true);rc.closePath();
  const wall=rc.createLinearGradient(0,cy,0,cy+ry+depth);wall.addColorStop(0,'#2b4853');wall.addColorStop(1,'#0a111a');rc.fillStyle=wall;rc.fill();rc.strokeStyle='#8b7b596e';rc.lineWidth=1.5;rc.stroke();
  for(let j=0;j<7;j++){
-  const a=s.turn+j*STEP,b=a+STEP,book=w.items[j];
+  const [a,b]=sector(j),book=w.items[j];
   if(!book.published)continue;
   visibleArc(a,b,(lo,hi)=>{rc.beginPath();ellipseArc(rc,cx,cy,rx,ry,lo,hi);const [x,y]=pt(hi);rc.lineTo(x,y+depth);rc.ellipse(cx,cy+depth,rx,ry,0,hi,lo,true);rc.closePath();const g=rc.createLinearGradient(0,cy,0,cy+ry+depth);g.addColorStop(0,'#e2bc6f65');g.addColorStop(1,'#9b682f70');rc.fillStyle=g;rc.fill();rc.strokeStyle='#e3b46b6e';rc.stroke()});
  }
  rc.save();rc.translate(cx,cy);rc.scale(1,ry/rx);rc.beginPath();rc.arc(0,0,rx,0,TAU);rc.clip();rc.fillStyle='#153943';rc.fillRect(-rx,-rx,rx*2,rx*2);
  if(im.complete&&im.naturalWidth){rc.rotate(s.turn);rc.drawImage(im,-rx,-rx,rx*2,rx*2)}rc.restore();
  for(let j=0;j<7;j++){
-  const a=s.turn+j*STEP,b=a+STEP,mid=(a+b)/2,book=w.items[j],chosen=j===s.idx;
+  const [a,b]=sector(j),mid=s.turn+bearing(current,j),book=w.items[j],chosen=j===s.idx;
   rc.save();band(rc,q,a,b,0);rc.clip();
   if(book.published){const [x,y]=pt(mid,.62);rc.fillStyle=gradient(rc,x,y,rx*.29,'#e8c67d64','#dba75200');rc.globalCompositeOperation='screen'}else{rc.fillStyle='rgba(3,10,19,.60)'}
   rc.fillRect(cx-rx,cy-ry,rx*2,ry*2);rc.restore();
@@ -236,9 +281,9 @@ function drawRing(){
 
  }
  // The seven sector seams rotate with the texture.
- for(let j=0;j<7;j++){const a=s.turn+j*STEP;rc.beginPath();rc.moveTo(cx,cy);rc.lineTo(...pt(a));rc.lineWidth=2;rc.strokeStyle='#050e19bf';rc.stroke()}
+ for(let j=0;j<7;j++){const [a]=sector(j);rc.beginPath();rc.moveTo(cx,cy);rc.lineTo(...pt(a));rc.lineWidth=2;rc.strokeStyle='#050e19bf';rc.stroke()}
  if(current===0){rc.beginPath();ellipseArc(rc,cx,cy,rx,ry,0,TAU);rc.strokeStyle='#526c7c';rc.lineWidth=5;rc.stroke()}
- for(let j=0;j<7;j++){const a=s.turn+(j+.5)*STEP;if(Math.sin(a)<.16)continue;const [x,y]=pt(a);rc.beginPath();rc.arc(x,y+depth*.55,j===s.idx?5.5:3.5,0,TAU);rc.fillStyle=w.items[j].published?'#ffe0a2':'#7b8b98';rc.save();if(w.items[j].published){rc.shadowBlur=12;rc.shadowColor='#ffce7e'}rc.fill();rc.restore()}
+ for(let j=0;j<7;j++){const a=s.turn+bearing(current,j);if(Math.sin(a)<.16)continue;const [x,y]=pt(a);rc.beginPath();rc.arc(x,y+depth*.55,j===s.idx?5.5:3.5,0,TAU);rc.fillStyle=w.items[j].published?'#ffe0a2':'#7b8b98';rc.save();if(w.items[j].published){rc.shadowBlur=12;rc.shadowColor='#ffce7e'}rc.fill();rc.restore()}
 }
 // The large atlas is a physical, separately rotating seven-ring perspective model.
 // In each ring the ground texture, wedge divisions, cliff sections and book covers share the same angle.
@@ -446,8 +491,21 @@ function render(){
  by('canon-note').textContent=current===0?'Terra crowns the atlas and closes the main cycle (XLIV–L).':'';
  updateBookPosition();
  [...by('worlds').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===current)));
- const pieces=by('pieces');pieces.replaceChildren();
- w.items.forEach((item,j)=>{const el=document.createElement('button');el.className='piece'+(item.published?' published':'');el.type='button';el.textContent=item.title;el.setAttribute('aria-pressed',String(j===i));el.setAttribute('aria-label',item.title+', '+(item.published?'published':'coming soon'));el.addEventListener('click',()=>pick(j));pieces.append(el)})
+ const followFocus=pieces.contains(document.activeElement);
+ hoverSector(-1);
+ pieces.classList.toggle('terra',current===0);
+ scene.closest('.reader').classList.toggle('mixed-volumes',count>0&&count<w.items.length);
+ w.items.forEach((item,j)=>{
+  const el=names[j],active=j===i;
+  el.className='continent-name'+(item.published?'':' upcoming');
+  el.textContent=item.title;
+  el.setAttribute('aria-pressed',String(active));
+  el.setAttribute('aria-disabled',String(active&&!item.preview));
+  const action=active&&item.preview?'Read ':'';
+  el.setAttribute('aria-label',action+item.title+', '+(item.published?'published':'coming soon'));
+ });
+ positionNames();
+ if(followFocus)names[i].focus({preventScroll:true});
 }
 worlds.forEach((w,i)=>{const b=by('worlds').children[i]||document.createElement('button');b.type='button';b.textContent=w.short;b.style.setProperty('--world-y',layouts[i].label+'%');b.classList.toggle('has-published',w.items.some(item=>item.published));b.addEventListener('click',()=>selectWorld(i,true));if(!b.parentNode)by('worlds').append(b)});
 by('atlas-art').addEventListener('click',e=>{
@@ -488,11 +546,55 @@ function endCone(e,cancel=false){
 cone.addEventListener('pointerup',e=>endCone(e));cone.addEventListener('pointercancel',e=>endCone(e,true));
 by('focus-btn').addEventListener('click',()=>{focused=!focused;updateCamera();resizeAtlas();by('atlas-viewport').classList.toggle('focused',focused);by('focus-btn').textContent=focused?'Return to atlas':'Explore world';by('atlas-hint').textContent=focused?'Drag to explore the continent':'Drag the worlds to rotate';by('focus-btn').setAttribute('aria-pressed',String(focused));requestDraw()});
 by('prev').addEventListener('click',()=>step(-1));by('next').addEventListener('click',()=>step(1));
-function ringCoords(e){const r=ring.getBoundingClientRect(),scale=Math.min(r.width/640,r.height/292),ox=(r.width-640*scale)/2,oy=(r.height-292*scale)/2;return{x:(e.clientX-r.left-ox)/scale,y:(e.clientY-r.top-oy)/scale}}
-ring.addEventListener('pointerdown',e=>{const p=ringCoords(e);drag={x:p.x,y:p.y,base:state[current].turn,moved:false};ring.setPointerCapture?.(e.pointerId)});
-ring.addEventListener('pointermove',e=>{if(!drag)return;const p=ringCoords(e),dx=p.x-drag.x,dy=p.y-drag.y;if(!drag.moved&&(Math.abs(dx)<9||Math.abs(dy)>Math.abs(dx))){if(Math.abs(dy)>12)drag=null;return}drag.moved=true;ring.classList.add('dragging');state[current].target=drag.base+dx/220*Math.PI;requestDraw()});
-function finishDrag(e,cancel=false){if(!drag)return;const d=drag;drag=null;ring.classList.remove('dragging');const s=state[current];if(d.moved){s.idx=facing(current,Math.PI/2-s.target);pick(s.idx);return}if(cancel)return;const p=ringCoords(e),x=(p.x-cx)/rx,y=(p.y-cy)/ry;if(x*x+y*y>1.2)return;const a=Math.atan2(y,x);pick(facing(current,a-s.turn))}
-ring.addEventListener('pointerup',e=>finishDrag(e));ring.addEventListener('pointercancel',e=>finishDrag(e,true));
+function ringCoords(e){
+ const r=ring.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*640/r.width,y:(e.clientY-r.top)*292/r.height};
+}
+function hitSector(p){
+ const x=(p.x-cx)/rx,y=(p.y-cy)/ry;
+ if(x*x+y*y>1.08)return -1;
+ return facing(current,Math.atan2(y,x)-state[current].turn);
+}
+scene.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ ignoreClick=false;hoverSector(-1);
+ const p=ringCoords(e),button=e.target.closest('.continent-name');
+ drag={...p,base:state[current].turn,moved:false,button,id:e.pointerId};
+ e.target.setPointerCapture?.(e.pointerId);
+});
+scene.addEventListener('pointermove',e=>{
+ if(!e.isPrimary)return;
+ const p=ringCoords(e);
+ if(!drag){
+  if(e.pointerType==='mouse'){
+   const button=e.target.closest('.continent-name');
+   hoverSector(button?names.indexOf(button):hitSector(p));
+  }
+  return;
+ }
+ if(drag.id!==e.pointerId)return;
+ const dx=p.x-drag.x,dy=p.y-drag.y;
+ if(!drag.moved&&(Math.abs(dx)<9||Math.abs(dy)>Math.abs(dx))){
+  if(Math.abs(dy)>12){drag=null;ignoreClick=true}
+  return;
+ }
+ ignoreClick=drag.moved=true;
+ ring.classList.add('dragging');
+ state[current].target=drag.base+dx/rx*Math.PI;requestDraw();
+});
+function finishDrag(e,cancel=false){
+ if(!drag||drag.id!==e.pointerId)return;
+ const d=drag,s=state[current];drag=null;
+ ring.classList.remove('dragging');
+ if(d.moved){pick(facing(current,Math.PI/2-s.target));return}
+ if(cancel||d.button)return;
+ const hit=hitSector(ringCoords(e));
+ if(hit>=0&&hit!==s.idx)pick(hit);
+}
+scene.addEventListener('pointerleave',()=>hoverSector(-1));
+scene.addEventListener('pointerup',e=>finishDrag(e));
+scene.addEventListener('pointercancel',e=>finishDrag(e,true));
+scene.addEventListener('lostpointercapture',e=>finishDrag(e,true));
 document.addEventListener('keydown',e=>{if(e.target.closest?.('dialog'))return;if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
 function readCurrent(trigger){
  const b=worlds[current].items[state[current].idx];if(!b.published||!embeddedActive)return;

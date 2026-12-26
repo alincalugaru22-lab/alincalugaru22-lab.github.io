@@ -206,3 +206,66 @@ footer{border-color:#8e9da52b;padding:13px 15px;justify-content:space-between;ma
 #worlds button:focus-visible{outline:2px solid #d2f3ff!important;outline-offset:3px}
 @media(min-width:950px){.world-selection-ring{border-width:3px}}
 @media(prefers-reduced-motion:reduce){.world-selection{animation:none!important;transition:none!important}}
+
+/* The canvas includes transparent margins. Crop those, keeping the full rim,
+   arrow keys and text labels inside the available reading column. */
+.reader {container-type:inline-size}
+.reader .orbital {
+  display:flex;align-items:center;justify-content:center;isolation:isolate;
+  height:auto;overflow:clip;margin:6px -10px 11px;
+}
+#ring-scene {
+  position:relative;flex:none;width:min(calc((100% - 68px)*1.45455),480px);
+  aspect-ratio:640/340;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  margin-block:-3% -7%;
+}
+#ring-scene :is(#ring,#ring-poster,.disc-light,#pieces) {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:fill;
+  display:block;border:0;padding:0;margin:0;
+}
+#ring-scene #ring-poster[hidden]{display:none}
+#ring-scene .disc-light,#ring-scene #pieces{pointer-events:none}
+.disc-light path{stroke:#ffe2a1;stroke-width:1.55;stroke-linejoin:round;fill:#ffd58020}
+#sector-selected{filter:drop-shadow(0 0 5px #ffbd51a6)}
+#sector-hover{stroke:#f5ffff;fill:#fff6c92b}
+.continent-name{
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:auto;
+  cursor:pointer;touch-action:pan-y;appearance:none;border:0;padding:0 2px;background:transparent;
+  font:700 clamp(13px,3.55cqw,15px)/1.1 Georgia,serif;color:#ffdf9a;
+  min-height:24px;min-width:32px;text-shadow:0 1px 3px #010817,0 0 5px #010817,0 0 9px #010817;
+  -webkit-text-stroke:2px #091528b0;paint-order:stroke fill;
+}
+.continent-name::before{
+  content:"";position:absolute;inset:0 -7px;z-index:-1;
+  background:radial-gradient(ellipse,#041222ab 10%,#02142c6b 46%,transparent 73%);
+}
+.continent-name.upcoming{color:#e1cda8}
+.continent-name[aria-disabled=true]{cursor:grab}
+.continent-name:is(.lit,[aria-pressed=true],:focus-visible){
+  color:#fff3c7;text-shadow:0 1px 3px #000,0 0 4px #000,0 1px 9px #000,0 0 13px #ffbf52;
+  z-index:1;
+}
+.continent-name[aria-pressed=true]{font-size:clamp(15px,4cqw,17px)}
+.continent-name:focus-visible{outline-offset:0;outline-color:#fff8ce;border-radius:4px}
+.orbital .orbit-btn{
+  width:44px!important;height:48px!important;top:44%;padding:0!important;
+  font:400 2rem/1 Georgia,serif!important;display:grid!important;place-items:center;
+  transform:translateY(-50%)!important;
+}
+.orbital .orbit-btn::after{display:none!important}
+#pieces.terra .continent-name[aria-pressed=false]{display:none}
+@media (max-width:600px),(max-width:999px) and (max-height:500px){
+  #pieces .continent-name[aria-pressed=false]{display:none}
+  #pieces .continent-name[aria-pressed=true]{font-size:clamp(18px,5.75cqw,21px);min-height:44px;padding-inline:6px}
+  .reader .book{border-top:1px solid #c3b28a40;padding-top:16px}
+  .reader .world-heading{gap:8px;align-items:center}
+  .reader .world-heading h2{font-size:clamp(30px,10cqw,36px)}
+  .reader #world-count{white-space:normal;text-align:right}
+}
+
+/* Avoid a scroll jump at the last available book of a partially released world. */
+.reader.mixed-volumes .book{min-height:max(170px,calc(clamp(90px,9vw,132px)*1.5 + 12px))}
+.reader.mixed-volumes .book:has(.pending){align-items:start}
+@container (max-width:435px){
+  .reader.mixed-volumes .book{min-height:228px}
+}

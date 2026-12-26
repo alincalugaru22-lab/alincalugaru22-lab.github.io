@@ -48,6 +48,25 @@
     }
   }
   const compact = matchMedia('(max-width: 760px), (max-width: 980px) and (max-height: 500px)');
+  // A filter removed from the phone layout must not restrict its results.
+  // Keep the desktop choice only until Reset or the next desktop layout.
+  const phone = matchMedia(document.querySelector('link[href*="/assets/phone-scenes.css"]').media);
+  const originalHint = search.placeholder;
+  let desktopGenre = '';
+  function syncPhone() {
+    search.placeholder = phone.matches ? (locale === 'fr' ? 'Rechercher un livre' :
+      search.labels[0]?.textContent.trim() || 'Search books') : originalHint;
+    if (phone.matches) {
+      if (!genre.value) return;
+      desktopGenre = genre.value;
+      genre.value = '';
+    } else {
+      if (!desktopGenre) return;
+      genre.value = desktopGenre;
+      desktopGenre = '';
+    }
+    genre.dispatchEvent(new Event('change', {bubbles:true}));
+  }
   const button = (name, text) => {
     const control = document.createElement('button');
     control.type = 'button';
@@ -108,7 +127,7 @@
     refresh();
   });
   reset.addEventListener('click', () => {
-    genre.value = language.value = search.value = '';
+    desktopGenre = genre.value = language.value = search.value = '';
     saved.checked = false;
     toggle.focus({preventScroll: true});
     search.dispatchEvent(new Event('input'));
@@ -121,7 +140,10 @@
   for (const select of [genre, language, ...document.querySelectorAll('[data-amazon-store]')]) {
     select.addEventListener('change', refresh);
   }
-  window.addEventListener('v6:language-ready', refresh);
+  phone.addEventListener('change', syncPhone);
+  window.addEventListener('pageshow', syncPhone);
+  window.addEventListener('v6:language-ready', () => { syncPhone(); refresh(); });
+  syncPhone();
   compact.addEventListener('change', () => {
     const focused = document.activeElement;
     if (fields.contains(focused) || shelf.contains(focused)) expanded = true;
@@ -129,4 +151,235 @@
     refresh();
   });
   refresh();
+})();
+
+/* Phone gallery. Enhance the existing list without copying its reader, store,
+   favourite or sharing controls. Keep the desktop/no-script catalogue usable. */
+(() => {
+  'use strict';
+  const page = document.getElementById('library-index');
+  const list = page?.querySelector('#books-results');
+  const back = page?.querySelector('.sheet__back');
+  const scroll = page?.querySelector('.sheet__scroll');
+  const search = page?.querySelector('#book-search');
+  const phoneStyle = document.querySelector('link[href*="/assets/phone-scenes.css"]');
+  if (!list || !back || !scroll || !search || !phoneStyle || !window.HTMLDialogElement?.prototype.showModal) return;
+
+  const media = matchMedia(phoneStyle.media);
+  const titleOf = row => row.querySelector('.catalog-title');
+  const entries = new Map(Array.from(list.children, row => [titleOf(row).dataset.readerSlug, row]));
+  const t = key => window.V6I18n?.t(key) || key;
+  const studioText = {
+    en:'Back to studio', fr:'Retour au studio', ro:'Înapoi în studio', de:'Zurück ins Studio',
+    es:'Volver al estudio', it:'Torna allo studio', pt:'Voltar ao estúdio', nl:'Terug naar de studio',
+    pl:'Wróć do studia', sv:'Tillbaka till studion', da:'Tilbage til studiet', no:'Tilbake til studioet',
+    fi:'Takaisin studioon', ja:'書斎に戻る', zh:'返回书房'
+  };
+  const make = (name, cls) => Object.assign(document.createElement(name), {className:cls});
+  const sheet = make('dialog','bnd-book-sheet');
+  sheet.setAttribute('aria-labelledby','bnd-detail-heading');
+  const dismiss = make('button','bnd-detail-close');
+  dismiss.type = 'button';
+  dismiss.autofocus = true;
+  const summary = make('div','bnd-detail-summary');
+  const art = make('img','bnd-detail-cover');
+  art.alt = '';
+  art.decoding = 'async';
+  const copy = make('div','bnd-detail-copy');
+  const heading = make('h3','bnd-detail-heading');
+  heading.id = 'bnd-detail-heading';
+  const genre = make('p','bnd-detail-genre');
+  const hook = make('p','bnd-detail-intro');
+  copy.append(heading,genre);
+  summary.append(art,copy);
+  sheet.append(dismiss,summary,hook);
+  let current = null, blurbs = null, loading = false, rememberedScroll = 0;
+  let previousBack = back.textContent;
+  const inCatalog = () => location.hash === '#library-index';
+  const fromStudio = () => inCatalog() && history.state?.bndStudioCatalog;
+  function refreshBack() {
+    const direct = fromStudio();
+    const label = direct ? studioText[window.V6I18n?.lang] || studioText.en : previousBack;
+    if (back.textContent !== label) back.textContent = label;
+    back.setAttribute('href',direct ? '/' : '#library');
+  }
+  function refreshHook() {
+    if (!current) return;
+    hook.textContent = blurbs?.[current.slug] || '';
+    hook.hidden = !hook.textContent;
+  }
+  function warmDetails() {
+    if (blurbs || loading || !media.matches || !inCatalog()) return;
+    loading = true;
+    fetch('/assets/phone-blurbs.json?v=gallery2').then(r => r.ok ? r.json() : null)
+      .then(data => { blurbs = data; refreshHook(); })
+      .catch(() => { /* Keep the actions available if the blurb cannot load. */ })
+      .finally(() => { loading = false; });
+  }
+  function refreshLabels() {
+    dismiss.setAttribute('aria-label',t('Close'));
+    if (current) {
+      const trailer = current.actions.querySelector('.bnd-watch-choice');
+      if (trailer) trailer.textContent = t('Watch trailer');
+    }
+    refreshBack();
+  }
+  function closeDetails() {
+    if (!current) return;
+    const {info,actions,extras,origin,row} = current;
+    current = null;
+    if (sheet.open) sheet.close();
+    info.append(actions,extras);
+    sheet.remove();
+    art.removeAttribute('src');
+    if (!inCatalog() || page.inert || document.querySelector('dialog[open]')) return;
+    const target = row.hidden ? search : origin;
+    if (!target?.isConnected) return;
+    target.focus({preventScroll:!row.hidden});
+    // A same-document Back can clear focus after popstate has closed the
+    // sheet. Recover only a lost focus, never override a new interaction.
+    setTimeout(() => {
+      if (current || !inCatalog() || page.inert || document.querySelector('dialog[open]')) return;
+      if (!target.isConnected || target.closest('[inert],[hidden]') || !target.getClientRects().length) return;
+      if (document.activeElement === document.body || document.activeElement === document.documentElement)
+        target.focus({preventScroll:true});
+    },0);
+  }
+  function dismissDetails() {
+    if (!current) return;
+    if (history.state?.bndBookDetail === current.slug && !history.state?.bndReader) {
+      history.back();
+    } else closeDetails();
+  }
+  function showDetails(row,origin,push) {
+    if (!row || row.hidden || page.inert || !inCatalog()) return;
+    const title = titleOf(row);
+    const slug = title.dataset.readerSlug;
+    if (current?.slug === slug) return;
+    const info = row.querySelector('.catalog-info');
+    const actions = info.querySelector('.catalog-actions');
+    const extras = info.querySelector('.bnd-book-secondary');
+    const image = row.querySelector('.catalog-cover img');
+    if (!actions || !extras || !image) return;
+    closeDetails();
+    current = {row,slug,origin,info,actions,extras};
+    const lang = row.dataset.lang === 'French' ? 'fr' : 'en';
+    heading.lang = hook.lang = lang;
+    heading.textContent = title.textContent;
+    genre.textContent = info.querySelector('small').textContent;
+    art.src = image.currentSrc || image.src || image.dataset.src;
+    refreshHook();
+    refreshLabels();
+    warmDetails();
+    // Remain under the original li for delegated reader clicks, retailer
+    // de-duplication, translated labels, late editions and resume updates.
+    info.append(sheet);
+    sheet.append(actions,extras);
+    sheet.showModal();
+    sheet.scrollTop = 0;
+    if (push) {
+      try { history.pushState({...history.state,bndBookDetail:slug},''); }
+      catch { /* The native close button is also usable without History API. */ }
+    }
+  }
+  function changeLayout() {
+    page.classList.toggle('bnd-phone-gallery',media.matches);
+    for (const [slug,row] of entries) {
+      const cover = row.querySelector('.catalog-cover'), title = titleOf(row);
+      const save = row.querySelector('.bnd-save-book');
+      if (media.matches) {
+        title.id ||= 'bnd-card-' + slug;
+        cover.setAttribute('aria-labelledby',title.id);
+        cover.setAttribute('aria-haspopup','dialog');
+        title.setAttribute('aria-haspopup','dialog');
+        title.tabIndex = -1;
+        if (save) {
+          save.id ||= 'bnd-heart-' + slug;
+          save.setAttribute('aria-labelledby',save.id+' '+title.id);
+        }
+      } else {
+        cover.removeAttribute('aria-labelledby');
+        cover.removeAttribute('aria-haspopup');
+        title.removeAttribute('aria-haspopup');
+        title.removeAttribute('tabindex');
+        save?.removeAttribute('aria-labelledby');
+      }
+    }
+    warmDetails();
+  }
+  function sync() {
+    refreshBack();
+    warmDetails();
+    const state = history.state;
+    const row = inCatalog() && entries.get(state?.bndBookDetail);
+    if (!row || row.hidden) {
+      closeDetails();
+    } else if (media.matches && !state?.bndReader && !current) {
+      showDetails(row,row.querySelector('.catalog-cover'),false);
+    }
+  }
+  const ordinary = e => !e.defaultPrevented && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+  list.addEventListener('click', event => {
+    if (!media.matches || !ordinary(event)) return;
+    const target = event.target.closest('a.catalog-cover,a.catalog-title');
+    if (!target) return;
+    const row = target.closest('li');
+    if (!row?.querySelector('.bnd-book-secondary')) return;
+    event.preventDefault();
+    showDetails(row,row.querySelector('.catalog-cover'),true);
+  });
+  // Removing a saved item while viewing favourites can hide the open row.
+  list.addEventListener('click', event => {
+    const save = event.target.closest('.bnd-save-book');
+    if (!save || !media.matches) return;
+    const row = save.closest('li');
+    const visible = Array.from(list.children).filter(el => !el.hidden);
+    const index = visible.indexOf(row);
+    queueMicrotask(() => {
+      if (!row.hidden) return;
+      if (current?.row === row) dismissDetails();
+      else (visible[index+1]?.querySelector('.bnd-save-book') ||
+            visible[index-1]?.querySelector('.bnd-save-book') || search).focus();
+    });
+  },true);
+  dismiss.addEventListener('click',dismissDetails);
+  sheet.addEventListener('cancel',e => { e.preventDefault(); dismissDetails(); });
+  sheet.addEventListener('click',e => {
+    if (e.target !== sheet) return;
+    const r = sheet.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dismissDetails();
+  });
+  back.addEventListener('click',event => {
+    if (fromStudio() && ordinary(event)) { event.preventDefault(); history.back(); }
+  });
+  document.addEventListener('keydown',event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || !inCatalog() ||
+        document.querySelector('dialog[open]')) return;
+    if (media.matches && event.target === search && search.value) {
+      event.preventDefault();
+      search.value = '';
+      search.dispatchEvent(new Event('input',{bubbles:true}));
+    } else if (fromStudio()) {
+      event.preventDefault();
+      history.back();
+    }
+  },true);
+  scroll.addEventListener('scroll',() => {
+    if (fromStudio() && !page.inert) rememberedScroll = scroll.scrollTop;
+  },{passive:true});
+  window.addEventListener('hashchange',() => {
+    sync();
+    if (fromStudio() && rememberedScroll) {
+      const offset = rememberedScroll;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (fromStudio()) scroll.scrollTop = offset;
+      }));
+    }
+  });
+  window.addEventListener('popstate',sync);
+  window.addEventListener('v6:language-ready',refreshLabels);
+  media.addEventListener('change',changeLayout);
+  changeLayout();
+  refreshLabels();
+  sync();
 })();

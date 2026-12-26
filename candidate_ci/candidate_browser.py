@@ -258,7 +258,18 @@ def test_skip(page, origin, expect, mark):
           image.currentSrc.endsWith(desktop ? 'studio-gemini.webp' : 'door-poster-planar-v43.webp');}""",
         arg=studio
     )
-    skip.click()
+    if not studio and page.viewport_size["width"] <= 600:
+        # Phones reveal the skip control when reached from the keyboard.
+        for _ in range(12):
+            page.keyboard.press("Tab")
+            if skip.evaluate("e => e.matches(':focus-visible')"):
+                break
+        expect(skip).to_be_focused()
+        require(skip.evaluate("e => e.getBoundingClientRect().width >= 44"),
+                "keyboard_skip_revealed")
+        page.keyboard.press("Enter")
+    else:
+        skip.click()
     expect(page.locator("#book")).to_have_attribute("data-phase", "world")
     expect(page.locator("#world-choices")).to_be_visible()
     expect(page.locator("#library-step")).to_be_visible(timeout=20000)
@@ -373,15 +384,41 @@ def test_reader(page, origin, expect, mark):
     mark("reader_deep_link_close_cleanup")
 
 
+def open_catalogue_sample(page, expect, slug):
+    cover = page.locator(f'#books-results a.catalog-cover[data-reader-slug="{slug}"]')
+    expect(cover).to_be_visible(timeout=20000)
+    if page.viewport_size["width"] <= 600:
+        # Wait for the enhanced gallery. Mobile opens book details first.
+        expect(cover).to_have_attribute("aria-haspopup", "dialog")
+        cover.click()
+        sheet = page.locator("dialog.bnd-book-sheet[open]")
+        expect(sheet).to_be_visible()
+        require(sheet.evaluate("d => d.matches(':modal')"), "details_modal")
+        page.wait_for_function("(s) => history.state?.bndBookDetail === s", arg=slug)
+        sheet.locator(f'a.bnd-read-choice[data-reader-slug="{slug}"]').click()
+    else:
+        cover.click()
+    return cover
+
+
+def expect_catalogue_return(page, expect, slug, cover):
+    if page.viewport_size["width"] <= 600:
+        sheet = page.locator("dialog.bnd-book-sheet[open]")
+        expect(sheet).to_be_visible()
+        expect(sheet.locator(f'a.bnd-read-choice[data-reader-slug="{slug}"]')).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(sheet).to_be_hidden()
+        page.wait_for_function("() => !history.state?.bndBookDetail")
+    expect(cover).to_be_focused()
+
+
 def test_history(page, origin, expect, mark):
     # Direct catalog route; click the actual on-page link so the application,
     # not the test, creates its history entry.
     visit(page, origin, "/#library-index")
     expect(page.locator("#book")).to_have_attribute("data-phase", "world")
     expect(page.locator("#library-index")).to_have_attribute("aria-hidden", "false")
-    link = page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SLUG}"]')
-    expect(link).to_be_visible(timeout=20000)
-    link.click()
+    link = open_catalogue_sample(page, expect, SLUG)
     dialog = ready_reader(page, expect)
     page.wait_for_function(
         "(slug) => history.state?.bndReader === slug && history.state.bndReaderHash === location.hash",
@@ -401,7 +438,19 @@ def test_history(page, origin, expect, mark):
     expect(dialog).to_be_hidden()
     page.wait_for_function("() => !history.state?.bndReader")
     expect(link).to_be_visible()
+    expect_catalogue_return(page, expect, SLUG, link)
     mark("reader_books_returns_catalog")
+    if page.viewport_size["width"] <= 600:
+        # A plain tap to dismiss details must also return to the cover after
+        # the browser has finished restoring same-document history.
+        link.tap()
+        sheet = page.locator("dialog.bnd-book-sheet[open]")
+        sheet.locator(".bnd-detail-close").tap()
+        expect(sheet).to_be_hidden()
+        page.wait_for_function("() => !history.state?.bndBookDetail")
+        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true))))")
+        expect(link).to_be_focused()
+        mark("details_touch_returns_focus")
 
 
 SERIES_A="moki-pip-the-carrot-map"
@@ -416,7 +465,7 @@ def series_path(page,origin,expect,mark,direct):
         visit(page,origin,f"/?read={SERIES_A}&skiptrailer=1#library-world")
     else:
         visit(page,origin,"/#library-index")
-        page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SERIES_A}"]').click()
+        open_catalogue_sample(page, expect, SERIES_A)
     dialog=wait_slug(page,expect,SERIES_A)
     n,total=counter(page)
     assert_counter(page,expect,1,total)
@@ -496,8 +545,7 @@ def discover_path(page,origin,expect,mark,direct):
         link=None
     else:
         visit(page,origin,'/#library-index')
-        link=page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SLUG}"]')
-        link.click()
+        link = open_catalogue_sample(page, expect, SLUG)
     dialog=wait_slug(page,expect,SLUG)
     total=advance_to_promo(page,expect)
     related=page.locator('#sr-sheet .bnd-related-links a').first
@@ -518,7 +566,8 @@ def discover_path(page,origin,expect,mark,direct):
     page.locator('#sr-replay').click()
     expect(dialog).to_be_hidden()
     page.wait_for_function("() => !history.state?.bndReader && !new URLSearchParams(location.search).has('read')")
-    if link is not None: expect(link).to_be_focused()
+    if link is not None:
+        expect_catalogue_return(page, expect, SLUG, link)
     mark('discover_history_back_forward_and_exit')
 
 def test_discover_history(page,origin,expect,mark):
@@ -536,11 +585,16 @@ def test_series_race(page,origin,expect,mark):
        return new Promise(resolve=>setTimeout(resolve,900)).then(()=>real.call(this,input,...args));
       return real.call(this,input,...args);};})();""")
     visit(page,origin,'/#library-index')
-    page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SERIES_A}"]').click()
+    open_catalogue_sample(page, expect, SERIES_A)
     dialog=wait_slug(page,expect,SERIES_A)
     page.locator('#sr-volume-next').click()
     expect(dialog).to_be_hidden()
-    page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SLUG}"]').click()
+    if page.viewport_size["width"] <= 600:
+        # The modal makes the catalogue inert. Try reopening the first
+        # volume via its still-active sample link during the volume switch.
+        page.locator(f'dialog.bnd-book-sheet[open] a.bnd-read-choice[data-reader-slug="{SERIES_A}"]').click()
+    else:
+        page.locator(f'#books-results a.catalog-cover[data-reader-slug="{SLUG}"]').click()
     wait_slug(page,expect,SERIES_B)
     require(page.evaluate('() => history.state.bndReaderDepth===2'),'series_one_history_entry')
     mark('series_loading_ignores_competing_activation')

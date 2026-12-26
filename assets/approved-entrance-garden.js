@@ -251,9 +251,31 @@ let doorGeometry,openingFrame=0;
  const DESKTOP_HOLD=1.65;
  let deskActive=false,deskFrame=0,deskEpoch=0,deskFinished=false;
  function cancelDeskFrame(){if(deskFrame&&deskVideo?.cancelVideoFrameCallback)deskVideo.cancelVideoFrameCallback(deskFrame);deskFrame=0;}
+ // Native 24 fps camera move, measured at the upper gilded edge.
+ // Each row is [frame, centre x, centre y, zoom, change in slope].
+ // Reuse the same decoder and callback that stop the closed-door shot.
+ const coverLabel=deskVideo?.parentElement.querySelector('.bnd-door-touch');
+ const coverTrack=[
+   [0,696.50,168.58,1,0],[10,697.19,166.37,1.011,.001],
+   [20,697.93,163.35,1.031,0],[30,699.28,159.20,1.057,-.003],
+   [35,700.19,156.81,1.074,-.005],[39,700.96,154.57,1.089,-.012],
+   [41,701.24,153.41,1.093,-.015]
+ ];
+ let coverFrame=-1;
+ function alignCover(time){
+   const f=Math.min(41,Math.max(0,Math.round(time*24)));
+   if(!coverLabel||f===coverFrame)return;
+   coverFrame=f;
+   const i=Math.max(1,coverTrack.findIndex(row=>row[0]>=f));
+   const a=coverTrack[i-1],b=coverTrack[i],t=(f-a[0])/(b[0]-a[0]);
+   const at=k=>a[k]+t*(b[k]-a[k]);
+   coverLabel.style.setProperty('--film-camera',
+     'translate('+at(1)+'px,'+at(2)+'px) matrix('+at(3)+','+(at(3)*at(4))+',0,'+at(3)+',0,0) translate(-696.5px,-168.58px)');
+ }
  function watchDesk(_now,meta){
    deskFrame=0;
    if(!deskActive||document.hidden||!deskVideo)return;
+   alignCover(meta?.mediaTime??deskVideo.currentTime);
    deskVideo.setAttribute('data-ready','');
    if((meta?.mediaTime??deskVideo.currentTime)>=DESKTOP_HOLD){deskFinished=true;deskVideo.pause();return;}
    if(!deskVideo.paused&&deskVideo.requestVideoFrameCallback)deskFrame=deskVideo.requestVideoFrameCallback(watchDesk);
@@ -269,7 +291,13 @@ let doorGeometry,openingFrame=0;
    const epoch=deskEpoch;
    deskVideo.play().then(()=>{if(epoch!==deskEpoch||!deskActive||!canAnimate()){deskVideo.pause();return;}if(deskVideo.requestVideoFrameCallback&&!deskFrame)deskFrame=deskVideo.requestVideoFrameCallback(watchDesk);}).catch(()=>{});
  }
- deskVideo?.addEventListener('timeupdate',()=>{if(!deskActive)return;if(deskVideo.readyState>=2)deskVideo.setAttribute('data-ready','');if(deskVideo.currentTime>=DESKTOP_HOLD-.035){deskFinished=true;deskVideo.pause();cancelDeskFrame();}});
+ deskVideo?.addEventListener('timeupdate',()=>{if(!deskActive)return;if(deskVideo.readyState>=2){
+   if(!deskVideo.requestVideoFrameCallback||!deskVideo.hasAttribute('data-ready'))alignCover(deskVideo.currentTime);
+   deskVideo.setAttribute('data-ready','');
+ }if(deskVideo.currentTime>=DESKTOP_HOLD-.035){deskFinished=true;deskVideo.pause();cancelDeskFrame();}});
+ deskVideo?.addEventListener('pause',()=>{
+   if(deskActive&&deskVideo.readyState>=2)alignCover(deskVideo.currentTime);
+ });
  deskVideo?.addEventListener('error',()=>{deskVideo.removeAttribute('data-ready');deskFinished=true;});
  document.addEventListener('visibilitychange',syncDesk);
  reducedMotion.addEventListener('change',syncDesk);

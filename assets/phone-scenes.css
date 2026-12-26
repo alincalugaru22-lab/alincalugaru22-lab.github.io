@@ -1,0 +1,437 @@
+/* Reuse the scene controls, links and pressed state already owned by the player. */
+@media (max-width:600px), (max-width:999px) and (max-height:500px) and (orientation:landscape) {
+  #book {
+    --edge-top:max(10px,env(safe-area-inset-top));
+    --edge-left:max(14px,env(safe-area-inset-left));
+    --edge-right:max(14px,env(safe-area-inset-right));
+    --edge-bottom:max(14px,env(safe-area-inset-bottom));
+    --film-ink:#fff7e6;
+    --film-tint:rgba(22,20,16,.68);
+    --speaker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3Z M16 10l5 5m0-5-5 5'/%3E%3C/svg%3E");
+    --waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3Z M15.5 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
+    --book-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 6.5Q7 3 2 5v14q5-2 10 1.5Q17 17 22 19V5q-5-2-10 1.5V20'/%3E%3C/svg%3E");
+    --door-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 20h4V4h10q1 0 1 1v15h2m-5 0h3M8 4l8-2v20l-8-2'/%3E%3Ccircle cx='13' cy='12' r='.5'/%3E%3C/svg%3E");
+  }
+  /* The bench keeps its native film geometry and all three book links. */
+  #book #library-world[aria-hidden="false"] .library-controls{
+    inset:0 0 auto!important;width:auto!important;transform:none!important;
+    height:48px!important;background:none!important;pointer-events:none!important;padding:0!important;
+  }
+  #book #library-world[aria-hidden="false"] .library-controls::before,
+  #book #library-world[aria-hidden="false"] .library-controls :is(a,button)::after {display:none!important}
+  #book #library-world[aria-hidden="false"] .library-controls .sheet__back{
+    right:calc(var(--edge-right) + 50px)!important;
+  }
+  #book #library-world[aria-hidden="false"] .library-controls #library-home{
+    --mark:var(--door-mark);right:var(--edge-right)!important;left:auto!important;
+  }
+  #book #library-world[aria-hidden="false"] .library-controls #library-sound{
+    left:calc(var(--edge-left) + 50px)!important;right:auto!important;--mark:var(--speaker);
+  }
+  #book #library-world[aria-hidden="false"] #library-sound[aria-pressed="true"]{--mark:var(--waves)}
+  #book #library-world[aria-hidden="false"] button#library-motion.library-motion-accessible{
+    left:var(--edge-left)!important;right:auto!important;
+  }
+  /* A transparent group must not intercept taps intended for the door or petals. */
+  #book[data-view="entrance"] #entrance-controls.entrance-controls,
+  #book[data-garden-home] #world-controls.world-controls:not([hidden]) {
+    position:absolute!important;inset:0!important;transform:none!important;
+    width:auto!important;max-width:none!important;height:auto!important;max-height:none!important;
+    display:block!important;pointer-events:none!important;overflow:visible!important;
+    background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+    padding:0!important;margin:0!important;opacity:1!important;filter:none!important;backdrop-filter:none!important;
+  }
+  #book[data-view="entrance"] #entrance-controls > [hidden],
+  #book[data-garden-home] #world-controls[hidden]{display:none!important}
+  #book :is(#entrance-controls, #world-controls)::after,
+  #book :is(#entrance-controls, #world-controls)::before {display:none!important}
+  #book #library-world[aria-hidden="false"] .library-controls :is(a,button),
+  #book #library-world[aria-hidden="false"] button#library-motion,
+  #book[data-view="entrance"] #entrance-controls :is(#skip-intro,#entrance-music):not([hidden]),
+  #book[data-view="entrance"][data-phase="intro"] > #bnd-mood-inscription:not(:disabled),
+  #book[data-garden-home] #world-controls :is(#world-return,#world-sound):not([hidden]),
+  #book:is([data-view="entrance"],[data-garden-home]) #scene-motion:not([hidden]),
+  #book #literary-universe[aria-hidden="false"] a.literary-back,
+  #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound:not([hidden]) {
+    position:absolute!important;z-index:18!important;
+    inset:var(--edge-top) var(--edge-right) auto auto!important;
+    margin:0!important;padding:0 15px!important;display:inline-flex!important;align-items:center!important;
+    justify-content:center!important;flex-direction:row!important;gap:8px!important;
+    width:max-content!important;max-width:calc(100% - var(--edge-left) - var(--edge-right) - 108px)!important;
+    min-width:44px!important;min-height:44px!important;height:auto!important;
+    border-radius:28px!important;border:1px solid #fff2cf61!important;
+    box-sizing:border-box!important;opacity:1!important;background:var(--film-tint)!important;
+    box-shadow:0 2px 6px #100c051f,inset 0 1px 0 #fff8df12!important;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    color:var(--film-ink)!important;font:400 .97rem/1.16 Georgia,serif!important;
+    text-align:center!important;white-space:normal!important;text-wrap:balance;
+    letter-spacing:0!important;text-decoration:none!important;text-shadow:0 1px 2px #160e0866!important;
+    clip-path:none!important;transform:none!important;pointer-events:auto!important;
+    touch-action:manipulation;cursor:pointer;
+  }
+  /* A single entry to Moods. The desktop catalogue link remains available
+     without scripting until the existing mood dialog has initialized. */
+  #book[data-view="entrance"]:has(> #bnd-mood-inscription:enabled) #return-library,
+  #book[data-view="entrance"] > #bnd-mood-inscription:disabled,
+  #book[data-view="entrance"] .wide-inscription {display:none!important}
+  #book[data-view="entrance"] .phone-inscription[hidden]{display:inline!important}
+  #book[data-phase="intro"][data-view="entrance"] > #bnd-mood-inscription:enabled {
+    inset:auto auto var(--edge-bottom) 50%!important;transform:translateX(-50%)!important;
+    max-width:calc(100% - var(--edge-left) - var(--edge-right))!important;
+    min-height:46px!important;padding:5px 22px!important;
+    background:rgba(33,21,12,.84)!important;border-color:#f6d69d85!important;
+    font:400 1.075rem/1.2 Georgia,serif!important;letter-spacing:.015em!important;color:#ffe9bb!important;
+  }
+  #book[data-view="entrance"] > #bnd-mood-inscription:focus-visible {
+    outline:2px solid #fff4d2!important;outline-offset:3px!important;
+  }
+  /* Project a 200 x 44 inscription onto the gold border. Centre the ink
+     at (100,24), with a fixed text advance and baseline even during font swap.
+     The film's outer scale and crop apply equally to artwork and type. */
+  #book #bnd-old-frame .bnd-old-touch,
+  #book #bnd-approved-door .bnd-door-touch {
+    left:0!important;top:0!important;width:200px;height:44px;
+    transform-origin:0 0!important;
+    font:700 24px/1 Editorial,Georgia,serif!important;letter-spacing:0!important;
+    color:#ffe5a7!important;text-shadow:0 1px 2px #200905,0 1px 5px #200905!important;
+    -webkit-text-size-adjust:none;text-size-adjust:none;
+  }
+  #book .phone-inscription svg {display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  /* 768 x 1344, clockwise from the top left of the cover:
+     (452.16,288.91) (659.19,252.37) (659.54,867.08) (452.67,842.85). */
+  #book #bnd-old-frame .bnd-old-touch {
+    transform:matrix3d(.68023958283,-.29493981483,0,-.00047429689,
+      .00159452017,.94516389654,0,.00000160287,0,0,1,0,456.16568855,287.74633732,0,1)!important;
+  }
+  /* 1280 x 720 poster: (637.3,164.2) (762,143.7) (763.7,485.1) (638.8,472.1).
+     Apply camera motion only while the matching movie is visible. */
+  #book #bnd-approved-door .bnd-door-touch {
+    --cover-camera:translate(0);
+    transform:var(--cover-camera) matrix3d(.23948377615,-.16593052993,0,-.00047054073,
+      .00245685286,.56846276238,0,-.00000049102,0,0,1,0,639.71400849,163.5908304,0,1)!important;
+  }
+  #book #bnd-approved-door #bnd-desktop-ambient[data-ready] ~ .bnd-door-touch {
+    --cover-camera:var(--film-camera,translate(0));
+  }
+  /* Skip is visible during the opening film. Keyboard users can still skip
+     from the first frame and pause motion without adding a permanent control. */
+  #book[data-view="entrance"][data-phase="intro"] #entrance-controls #skip-intro:not(:focus-visible),
+  #book[data-view="entrance"][data-phase="intro"] > button#scene-motion:not(:focus-visible){
+    clip-path:inset(50%)!important;pointer-events:none!important;
+    min-height:0!important;min-width:0!important;width:1px!important;height:1px!important;
+    padding:0!important;border:0!important;white-space:nowrap!important;overflow:hidden!important;
+  }
+  #book[data-view="entrance"][data-phase="intro"] > button#scene-motion:focus-visible {
+    left:calc(var(--edge-left) + 52px)!important;
+  }
+  #book #library-index .book-filters label[for="book-genre"]{display:none!important}
+  #book #library-index .book-filters label[for="book-lang"]{grid-column:1/-1}
+  #book:is([data-view="entrance"],[data-garden-home]) button#scene-motion:not([hidden]){left:var(--edge-left)!important;right:auto!important}
+  #book #world-controls #world-return{--mark:var(--door-mark)}
+  #book #literary-universe[aria-hidden="false"] a.literary-back{--mark:var(--book-mark);max-width:calc(100% - var(--edge-left) - var(--edge-right) - 54px)!important}
+  #book #library-world[aria-hidden="false"] .library-controls :is(#library-sound,#library-home),
+  #book #library-world[aria-hidden="false"] button#library-motion,
+  #book[data-view="entrance"] #entrance-controls #entrance-music:not([hidden]),
+  #book[data-garden-home] #world-controls #world-sound:not([hidden]),
+  #book:is([data-view="entrance"],[data-garden-home]) button#scene-motion:not([hidden]),
+  #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound[aria-pressed]:not([hidden]){
+    width:44px!important;height:44px!important;padding:0!important;gap:0!important;
+    font-size:0!important;line-height:0!important;overflow:hidden!important;
+  }
+  #book[data-view="entrance"] #entrance-controls #entrance-music:not([hidden]),
+  #book[data-garden-home] #world-controls #world-sound:not([hidden]),
+  #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound:not([hidden]){left:var(--edge-left)!important;right:auto!important;--mark:var(--speaker)}
+  #book[data-view="entrance"] #entrance-controls #entrance-music[aria-pressed="true"],
+  #book[data-garden-home] #world-controls #world-sound[aria-pressed="true"],
+  #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound[aria-pressed="true"]:not([hidden]){--mark:var(--waves)}
+  #book[data-garden-home]:has(> #scene-motion:not([hidden])) #world-controls #world-sound:not([hidden]){
+    left:calc(var(--edge-left) + 50px)!important;
+  }
+  #book #library-world[aria-hidden="false"] button#library-motion,
+  #book:is([data-view="entrance"],[data-garden-home]) button#scene-motion:not([hidden]){
+    --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='4' rx='1' width='4' height='16'/%3E%3Crect x='14' y='4' rx='1' width='4' height='16'/%3E%3C/svg%3E")
+  }
+  #book #library-world[aria-hidden="false"] button#library-motion[aria-label^="Play"],
+  #book[data-background-paused]:is([data-view="entrance"],[data-garden-home]) button#scene-motion:not([hidden]){
+    --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4L20 12 7 20Z'/%3E%3C/svg%3E")
+  }
+  #book #library-world[aria-hidden="false"] :is(#library-motion,#library-home,#library-sound)::before,
+  #book #entrance-controls #entrance-music::before,
+  #book #world-controls :is(#world-return,#world-sound)::before,
+  #book:is([data-view="entrance"],[data-garden-home]) #scene-motion::before,
+  #book #literary-universe[aria-hidden="false"] .literary-back::before,
+  #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound::before {
+    content:""!important;display:block!important;position:static!important;
+    width:20px!important;height:20px!important;flex:0 0 20px;opacity:1!important;
+    transform:none!important;background:currentColor!important;
+    -webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;
+  }
+  #book #entrance-controls :is(#skip-intro,#return-library,#entrance-music)::after,
+  #book #world-controls :is(#world-return,#world-sound)::after,
+  #book #literary-universe[aria-hidden="false"] .literary-back::after,
+  #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound::after{display:none!important}
+  #book #library-world[aria-hidden="false"] :is(button,a):focus-visible,
+  #book :is(#entrance-controls :is(#skip-intro,#return-library,#entrance-music),#world-controls button,#scene-motion,#literary-universe .literary-back):focus-visible,
+  #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound:focus-visible{
+    outline:2px solid #ffefbd!important;outline-offset:3px!important;
+  }
+  body:has(#library-world[aria-hidden="false"]) #bnd-audience-choice{
+    top:calc(var(--safe-top) + 54px);bottom:auto;max-height:calc(50svh - 70px);
+  }
+  /* Reserve the first row for controls while the existing consent notice is present. */
+  body:has(>#book:is([data-view="entrance"],[data-garden-home]),#library-world[aria-hidden="false"],#literary-universe[aria-hidden="false"]) #bnd-audience-choice{
+    background:#201c16f7;color:#fff7e6;border-color:#efcf9670;border-radius:14px;
+  }
+  body:has(>#book:is([data-view="entrance"],[data-garden-home])) #bnd-audience-choice{
+    top:calc(var(--safe-top) + 54px);max-height:calc(100svh - var(--safe-top) - var(--safe-bottom) - 120px);
+  }
+  body:has(>#book[data-garden-home]) #bnd-audience-choice{
+    max-height:calc(40svh - var(--safe-top) - 56px);
+  }
+  body:has(#literary-universe[aria-hidden="false"]) #bnd-audience-choice{
+    bottom:var(--safe-bottom);max-height:32svh;
+  }
+  /* Centre the original spread as a whole so the picture and both tap areas stay registered. */
+  #book #literary-universe[aria-hidden="false"] {
+    --spread-reserve:0px;
+    background-position:center bottom!important;background-size:100% auto!important;
+    background-repeat:repeat-y!important;
+  }
+  #book #literary-universe[aria-hidden="false"]::before{
+    content:"";position:absolute;inset:0 0 auto;height:27%;pointer-events:none;
+    background:url('/literary/spread.webp') center top/100% auto no-repeat;
+  }
+  #book #literary-universe[aria-hidden="false"] .literary-scene{
+    bottom:auto!important;top:calc(50% - var(--spread-reserve) / 2)!important;
+    transform:translate(-50%,-51.5%)!important;
+    mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent);
+    -webkit-mask-image:linear-gradient(transparent,#000 6%,#000 85%,transparent);
+  }
+  @media (orientation:portrait) {
+    body:has(#bnd-audience-choice) #book #literary-universe[aria-hidden="false"]{
+      --spread-reserve:calc(min(32svh,13rem) + var(--edge-bottom) - 48px);
+    }
+  }
+  @media (orientation:landscape) {
+    #book #literary-universe[aria-hidden="false"]{
+      background-position:bottom!important;background-size:100% 420%!important;
+    }
+    #book #literary-universe[aria-hidden="false"]::before{display:none}
+    #book #literary-universe[aria-hidden="false"] .literary-scene{
+      width:min(100%,calc((100svh - 42px) * 1.13))!important;
+    }
+    #book #literary-universe[aria-hidden="false"] .literary-scene{
+      mask-image:linear-gradient(90deg,transparent,#000 1%,#000 99%,transparent);
+      -webkit-mask-image:linear-gradient(90deg,transparent,#000 1%,#000 99%,transparent);
+    }
+    body:has(>#book[data-garden-home]) #bnd-audience-choice{max-height:calc(100svh - 86px)}
+    body:has(#literary-universe[aria-hidden="false"]) #bnd-audience-choice {
+      max-height:calc(100svh - 82px);max-width:38vw;
+    }
+    body:has(#bnd-audience-choice) #book #literary-universe[aria-hidden="false"] .literary-scene {
+      left:70%!important;top:calc(50% + 28px)!important;
+      width:min(57vw,calc((100svh - 80px) * 1.13))!important;
+    }
+  }
+  @media (forced-colors:active){
+    #book :is(#entrance-controls, #world-controls,#literary-universe) :is(button,a),
+    #book #scene-motion, #book:has(> #literary-universe[aria-hidden="false"]) > button.chapter-sound{
+      border-color:ButtonText!important;color:ButtonText!important;background:ButtonFace!important;
+    }
+    #book :is(#entrance-controls, #world-controls,#literary-universe) :is(button,a)::before,
+    #book #scene-motion::before,#book > button.chapter-sound::before{forced-color-adjust:none}
+  }
+}
+
+/* The atlas owns the viewport on phones, just like the open book it came from. */
+@media (max-width:600px), (max-width:999px) and (max-height:500px) and (orientation:landscape) {
+  html:has(body.v6-responsive > #book:is([data-view="atlas"],[data-view="cinema"])) {
+    overflow:hidden!important;scrollbar-gutter:auto!important;scroll-padding-top:0;
+  }
+  body.v6-responsive:has(> #book:is([data-view="atlas"],[data-view="cinema"])) {
+    grid-template-rows:100svh!important;grid-template-rows:100dvh!important;
+    place-items:stretch!important;min-height:0!important;overflow:hidden!important;
+  }
+  body.v6-responsive:has(> #book:is([data-view="atlas"],[data-view="cinema"])) >
+    :is(.bnd-primary-header,.site-directory,.site-overview,.v6-desktop-backdrop) {
+    display:none!important;
+  }
+  body.v6-responsive > #book:is([data-view="atlas"],[data-view="cinema"]) {
+    width:100%!important;height:100svh!important;height:100dvh!important;
+    min-height:0!important;max-height:none!important;margin:0!important;
+    --atlas-right:max(5px,env(safe-area-inset-right));
+    --atlas-top:max(4px,env(safe-area-inset-top));
+  }
+  #book #latitude-91 .latitude-cinema__screen {
+    background:radial-gradient(ellipse,#16333f,#0b1524 72%);
+  }
+  #book #latitude-91 .latitude-cinema__video {background:transparent}
+  #book #latitude-91 .latitude-cinema__header,
+  #book #latitude-91 .latitude-cinema__footer {
+    padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right));
+  }
+  #book #latitude-91 .latitude-cinema__header {padding-block:var(--atlas-top) 4px}
+  #book #latitude-91 .latitude-cinema__footer {padding-block:4px max(4px,env(safe-area-inset-bottom))}
+  #book #latitude-91 :is(.sheet__back,#latitude-explore-link,.bnd-caption-controls button)::after {
+    display:none!important;
+  }
+  #book #latitude-atlas .latitude-atlas-header {
+    display:grid;grid-template-columns:44px minmax(0,1fr) auto;
+    gap:2px;align-items:center;background:#0a1424;
+    padding:var(--atlas-top) calc(var(--atlas-right) + 48px) 4px max(3px,env(safe-area-inset-left));
+    border-bottom:1px solid #dcb97366;
+  }
+  #book #latitude-atlas-title {
+    grid-area:1/2;justify-self:start;white-space:normal;
+    font-size:clamp(1rem,5vw,1.35rem);letter-spacing:.025em;line-height:1.04;
+    color:#f6dfa9;
+  }
+  #book #latitude-atlas .latitude-atlas-actions {
+    display:flex;grid-area:1/3;align-items:center;gap:clamp(1px,1vw,8px);
+    justify-content:flex-end;white-space:normal;
+  }
+  #book #latitude-atlas .latitude-atlas-header :is(a,button),
+  #book[data-view="atlas"] > button.chapter-sound:not([hidden]) {
+    display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;
+    padding:0 3px!important;gap:3px;box-sizing:border-box;
+    min-height:44px!important;min-width:44px!important;
+    background:none!important;box-shadow:none!important;border:none!important;
+    color:#f6dda6!important;text-shadow:none!important;font:0/0 Georgia,serif!important;
+  }
+  #book #latitude-atlas .latitude-atlas-header :is(a,button)::after,
+  #book[data-view="atlas"] > button.chapter-sound::after {display:none!important}
+  #book #latitude-atlas .sheet__back::before {
+    content:"";width:11px;height:11px;border:solid currentColor;
+    border-width:0 0 1.8px 1.8px;transform:rotate(45deg);
+  }
+  #book #latitude-atlas .atlas-short[hidden] {
+    display:block!important;font:400 .875rem/1.1 Georgia,serif;letter-spacing:0;
+  }
+  #book #latitude-atlas .latitude-play-icon {
+    display:block;width:0;height:0;margin:1px 0 2px 2px;flex:none;
+    border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor;
+  }
+  #book[data-view="atlas"] > button.chapter-sound:not([hidden]) {
+    position:absolute!important;inset:var(--atlas-top) var(--atlas-right) auto auto!important;
+    width:44px!important;height:44px!important;transform:none!important;--mark:var(--speaker);
+  }
+  #book[data-view="atlas"] > button.chapter-sound[aria-pressed="true"] {--mark:var(--waves)!important}
+  #book #latitude-atlas-intro::before,
+  #book[data-view="atlas"] > button.chapter-sound::before {
+    content:""!important;display:block;width:21px;height:21px;background:currentColor;
+    -webkit-mask:var(--mark) center/contain no-repeat;mask:var(--mark) center/contain no-repeat;
+  }
+  #book #latitude-atlas-intro::before {--mark:var(--book-mark);width:18px;height:17px}
+  #book #latitude-atlas .latitude-atlas-header :is(a,button):focus-visible,
+  #book[data-view="atlas"] > button.chapter-sound:focus-visible {
+    outline:2px solid #ffeea7!important;outline-offset:-2px!important;
+  }
+
+  /* Calm. Keep the existing waterfall, its single player and the native shelf
+     scroller. The visible page uses the same stock as the reader spreads. */
+  #bnd-mood-dialog[data-theme="calm"] {
+    --mood-paper:#f8eed9;--mood-ink:#283c30;--mood-accent:#31543d;
+    --mood-muted:#56533e;--mood-line:#9a784e59;
+    width:100vw;height:100dvh;border:0;border-radius:0;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-nav {
+    padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));
+    gap:8px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-nav :is(.bnd-mood-back,.bnd-mood-close,#bnd-mood-sound) {
+    position:relative;z-index:2;background:#101b15c4;border-color:#ffe8b884;color:#fff4da;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-nav .bnd-mood-back {
+    padding-inline:13px;border-radius:24px;font:400 .94rem/1.1 Georgia,serif;
+  }
+  /* The unlabelled part of the landscape is the animation control. Its
+     accessible name, button behaviour, focus ring and reduced-motion state stay native. */
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-nav > .bnd-calm-motion:not([hidden]) {
+    position:absolute;inset:0;z-index:1;width:100%;height:100%;
+    background:none;border:0;border-radius:0;box-shadow:none;padding:0;
+    color:transparent;font-size:0;text-shadow:none;touch-action:manipulation;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-nav > .bnd-calm-motion:focus-visible {
+    outline:2px solid #fff4d2;outline-offset:-4px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-calm-motion:focus-visible::after {
+    content:attr(aria-label);position:absolute;left:50%;top:calc(50% - 7px);
+    transform:translate(-50%,-50%);white-space:nowrap;color:#fff8e6;
+    background:#101b15e8;border-radius:22px;padding:8px 14px;font:400 14px/1.18 Georgia,serif;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-copy p {text-wrap:balance}
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-shelf {
+    background:
+      linear-gradient(90deg,#78522417,transparent 4%,transparent 96%,#7852240d),
+      linear-gradient(#fff0cc38,#fff4d54d),url("/published/paper.webp") center/103% 103% no-repeat var(--mood-paper);
+    border-top:1px solid #d5b879;
+    box-shadow:inset 0 2px 6px #79562112;
+    padding:18px max(16px,env(safe-area-inset-right)) max(26px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    scroll-padding-block:12px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-shelf-heading {
+    display:block;margin:0 auto 8px;padding:0;border:0;text-align:center;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-shelf-heading h3 {
+    font:600 .78rem/1.35 Georgia,serif;letter-spacing:.13em;text-transform:uppercase;
+    color:#796030;text-wrap:balance;display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  /* Two little sprigs frame the label, leaving the page unruled. */
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-shelf-heading h3::before,
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-shelf-heading h3::after {
+    content:"";flex:0 0 23px;height:16px;
+    background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 16' fill='none' stroke='%23957542' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 13Q12 11 6 6M10 9Q4 8 1 2Q9 3 10 9ZM16 11Q12 7 13 1Q18 6 16 11ZM18 12Q12 17 6 13Q12 10 18 12Z'/%3E%3C/svg%3E");
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-shelf-heading h3::after {transform:scaleX(-1)}
+  #bnd-mood-dialog[data-theme="calm"] #bnd-mood-recommendation:not([hidden]) {
+    margin:0 auto 25px;gap:8px;padding:0;border:0;background:none;text-align:center;
+  }
+  #bnd-mood-dialog[data-theme="calm"] #bnd-mood-recommendation cite {
+    color:var(--mood-ink);opacity:1;font:700 clamp(1.13rem,5.55vw,1.45rem)/1.23 Editorial,Georgia,serif;
+    letter-spacing:-.018em;text-wrap:balance;overflow-wrap:anywhere;
+  }
+  #bnd-mood-dialog[data-theme="calm"] #bnd-mood-recommendation blockquote {
+    padding-inline:4px;text-wrap:balance;font-size:clamp(1rem,4.4vw,1.15rem);line-height:1.42;
+    color:#454836;min-height:2.84em;display:grid;align-content:center;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-quote-actions {
+    justify-content:center;gap:4px 12px;margin-top:5px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] #bnd-mood-recommendation .bnd-mood-quote-open {
+    color:#fff6dd;background:#2c4737;border:1px solid #284132;border-radius:24px;
+    font:600 .94rem/1.2 Georgia,serif;text-decoration:none;padding:9px 16px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] #bnd-mood-recommendation button {
+    border:0;padding:6px 4px;color:var(--mood-accent);font-size:.94rem;
+    text-decoration:underline;text-underline-offset:4px;text-decoration-color:#62715d;
+  }
+  #bnd-mood-dialog[data-theme="calm"] #bnd-mood-recommendation :is(button,a):focus-visible {
+    outline:2px solid var(--mood-ink);outline-offset:3px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] #bnd-mood-results {
+    align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-book {
+    border:0;padding-bottom:0;gap:6px;text-wrap:balance;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-book img {margin-bottom:5px;width:min(100%,148px)}
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-book[aria-current="true"] img {
+    outline:2px solid #a47731;outline-offset:3px;
+  }
+  #bnd-mood-dialog[data-theme="calm"] .bnd-mood-book .bnd-mood-read {margin-top:auto}
+  @media (orientation:landscape) and (min-width:540px) and (max-height:500px) {
+    #bnd-mood-dialog[data-theme="calm"] .bnd-mood-experience {
+      grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+    }
+    #bnd-mood-dialog[data-theme="calm"] .bnd-mood-shelf {
+      border-top:none;border-left:1px solid #d5b879;padding-left:16px;
+    }
+    #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-nav {
+      padding-right:8px;padding-left:max(8px,env(safe-area-inset-left));gap:5px;
+    }
+    #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-nav .bnd-mood-back {
+      padding-inline:6px;font-size:.875rem;
+    }
+    #bnd-mood-dialog[data-theme="calm"] .bnd-mood-scene-copy {padding:16px 14px 18px max(16px,env(safe-area-inset-left))}
+  }
+}

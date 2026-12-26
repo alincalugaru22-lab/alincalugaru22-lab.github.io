@@ -148,6 +148,30 @@ window.addEventListener('pageshow',syncMotion);
 window.addEventListener('pagehide',()=>portalVideos.forEach(v=>v.pause()));
 
 function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=1').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
+// The compact Calm layout and its existing reading links share one selection.
+// A breakpoint change must not replace the trigger or reset the reader's focus.
+const phoneStyle=document.querySelector('link[href*="/assets/phone-scenes.css"]');
+const phoneView=phoneStyle && matchMedia(phoneStyle.media);
+const shelfTitle=document.getElementById('bnd-mood-shelf-title');
+const defaultTitle=shelfTitle.textContent;
+function presentCalmPick(){
+ if(active!=='calm'||!recommendation||recommendation.hidden||!quoteList.length)return;
+ const [[slug,name],quote]=quoteList[quoteIndex%quoteList.length];
+ const compact=phoneView?.matches;
+ const read=recommendation.querySelector('.bnd-mood-quote-open');
+ const line=recommendation.querySelector('blockquote'),source=recommendation.querySelector('cite');
+ // End the short excerpt at the author's own pause, keeping the full source intact.
+ line.textContent=compact&&slug==='the-last-step-the-first-trace'?quote.replace(/:.+$/,'…'):quote;
+ if(compact)line.before(source);else source.before(line);
+ shelfTitle.textContent=compact?'Featured for this mood':defaultTitle;
+ const covers=results.querySelectorAll('.bnd-mood-book');
+ for(const cover of covers){
+  if(compact&&cover.href===read.href)cover.setAttribute('aria-current','true');
+  else cover.removeAttribute('aria-current');
+ }
+ status.textContent=covers.length+(covers.length===1?' title':' titles')+(compact?'. Featured: '+name:'');
+}
+phoneView?.addEventListener('change',presentCalmPick);
 function showQuote(){
  if(!recommendation||!quoteList.length)return;
  const [book,quote]=quoteList[quoteIndex%quoteList.length];const [slug,name]=book;
@@ -157,6 +181,7 @@ function showQuote(){
  const read=document.createElement('a');read.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';read.textContent='Read 15 free pages';read.className='bnd-mood-quote-open bnd-read-choice';read.setAttribute('aria-label','Read 15 free pages of '+name);
  const another=document.createElement('button');another.type='button';another.textContent='Another story';another.hidden=quoteList.length<2;another.onclick=()=>{quoteIndex=(quoteIndex+1)%quoteList.length;showQuote();recommendation.querySelector('button')?.focus({preventScroll:true})};
  actions.append(read,another);recommendation.replaceChildren(line,source,actions);recommendation.hidden=false;
+ presentCalmPick();
 }
 async function loadQuote(books,id){
  const ticket=++quoteTicket;if(!recommendation)return;recommendation.hidden=true;
@@ -225,6 +250,7 @@ function select(choice){
 function showChooser(restore=true){
  origin=null;
  active=null;if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
+ shelfTitle.textContent=defaultTitle;
  experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){recommendation.hidden=true;recommendation.replaceChildren()}
  syncPortals();if(restore)(lastChoice||title).focus({preventScroll:true});
 }

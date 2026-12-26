@@ -64,8 +64,14 @@ def test_sample(p,slug,start,w,h):
  return {'pages':15,'purchase':True,'back':True}
 def test_about_isolation(p,w,h):
  navigate(p,'/')
- entry='.studio-door' if p.locator('.studio-door').is_visible() else '#skip-intro'
- p.locator(entry).click();expect(p.locator('#book')).to_have_attribute('data-phase','world')
+ if w<=600:
+  # On phones the visible entrance is the door. Skip is keyboard-only.
+  entry=p.locator('#portal')
+  expect(entry).to_have_accessible_name('Enter the garden')
+  entry.tap()
+ else:
+  p.locator('.studio-door' if p.locator('.studio-door').is_visible() else '#skip-intro').click()
+ expect(p.locator('#book')).to_have_attribute('data-phase','world')
  expect(p.locator('#book')).to_have_attribute('data-garden-finished','')
  link=p.locator('#world-choices .step--about a');expect(link).to_be_visible(timeout=20000)
  p.wait_for_function("() => {let i=document.querySelector('#petals-poster');return i?.complete&&i.naturalWidth>0}",timeout=20000)

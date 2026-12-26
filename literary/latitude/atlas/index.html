@@ -9,7 +9,7 @@
 <title>LATITUDE 91° — The Awakening of Worlds</title>
 <link rel="preload" href="/assets/fonts/ad6a5c3f7d77.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/sky-fade.webp" fetchpriority="low">
-<link rel="stylesheet" href="style.css?v=20261225-world-activation">
+<link rel="stylesheet" href="style.css?v=atlas3-names">
 <link rel="stylesheet" href="../../../ui/actions.css?v=62">
 <link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
 <body class="embedded">
@@ -44,8 +44,14 @@
   <div class="world-heading"><div><p class="eyebrow" id="world-number">VOLUMES II–VIII</p><h2 id="world-title">Noderra</h2></div><span id="world-count">7 of 7 published</span></div>
   <p id="world-geography" class="world-geography">Seven distinct continents, cut off by violently storming oceans. From arid Zirat to icy Kryvan and the highlands of Herythan.</p>
   <div class="orbital">
+   <div id="ring-scene">
    <img id="ring-poster" src="assets/initial-ring.webp" width="640" height="292" alt="" aria-hidden="true" loading="lazy" decoding="async">
    <canvas id="ring" width="640" height="292" aria-label="Selected world's rotating landscape. Drag to rotate or choose a continent."></canvas>
+    <svg class="disc-light" viewBox="0 0 640 292" preserveAspectRatio="none" aria-hidden="true">
+     <path id="sector-selected"></path>
+     <path id="sector-hover"></path>
+    </svg>
+   </div>
    <button id="prev" type="button" class="orbit-btn previous" aria-label="Previous continent">‹</button>
    <button id="next" type="button" class="orbit-btn next" aria-label="Next continent">›</button>
   </div>
@@ -65,7 +71,7 @@
 </main>
 <footer><span>ALIN ALEX CALUGARU</span><span>“Books never die.”</span></footer>
 
-<script defer src="relief.js?v=20261224-atlas6"></script><script defer src="app.js?v=20261226-atlas-return"></script>
+<script defer src="relief.js?v=20261224-atlas6"></script><script defer src="app.js?v=atlas3-names"></script>
 <script defer src="collection.js?v=20261222-editorial"></script></body>
 </html>
 
