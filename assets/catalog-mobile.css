@@ -1,0 +1,92 @@
+/* Do not move or duplicate controls when switching between layouts. */
+#library-index :is(.book-filters fieldset, .bnd-shelf-tools, .bnd-catalog-status,
+                    .bnd-catalog-toggle, .bnd-catalog-reset)[hidden] {
+  display: none !important;
+}
+#library-index form.book-filters.bnd-catalog-compact {
+  container: catalog-options / inline-size;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+#library-index .bnd-catalog-compact > label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#library-index .bnd-catalog-compact input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+}
+#library-index .bnd-catalog-compact fieldset,
+#library-index .bnd-catalog-status {
+  grid-column: 1 / -1;
+}
+#library-index :is(.bnd-catalog-toggle, .bnd-catalog-reset) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: .5rem .75rem;
+  border-radius: 4px;
+  border: 1px solid #9a8057;
+  background: #f7efe0;
+  color: #503919;
+  font: 600 .9375rem/1.3 system-ui, sans-serif;
+  cursor: pointer;
+}
+#library-index .bnd-catalog-toggle::after {
+  content: "";
+  margin: -.2em 0 0 .65em;
+  width: .44em;
+  height: .44em;
+  border-right: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(45deg);
+}
+#library-index .bnd-catalog-toggle[aria-expanded="true"]::after {
+  margin-top: .2em;
+  transform: rotate(225deg);
+}
+#library-index .bnd-catalog-status {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: #563d19;
+  font: 500 .875rem/1.4 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+#library-index .bnd-catalog-reset {
+  flex: none;
+  max-width: 60%;
+  margin-left: auto;
+  font-size: inherit;
+  background: transparent;
+  border: none;
+  padding-inline: .25rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+#library-index :is(.bnd-catalog-toggle, .bnd-catalog-reset):focus-visible {
+  outline: 2px solid #75501d;
+  outline-offset: 3px;
+}
+/* Stack by available space in text units, including enlarged user fonts. */
+@container catalog-options (max-width: 17rem) {
+  #library-index .bnd-catalog-compact > :is(label, .bnd-catalog-toggle) {
+    grid-column: 1 / -1;
+  }
+  #library-index .bnd-catalog-compact fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #library-index .bnd-catalog-status {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #library-index .bnd-catalog-reset {
+    margin-left: 0;
+    max-width: 100%;
+  }
+}

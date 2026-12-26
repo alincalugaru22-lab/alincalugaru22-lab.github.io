@@ -63,11 +63,11 @@ body{margin:0;min-block-size:100svh;display:grid;grid-template-columns:minmax(0,
 .title,.invitation,.quote{position:absolute;margin:0;text-align:center}
 /* Each spine inscription is aligned to its own raised-band compartment. */
 .spine{position:absolute;inset:0;text-shadow:0 .14cqw .25cqw var(--shadow)}
-.spine h1{margin:0;font:700 2.83cqw/1 Editorial,Georgia,serif;letter-spacing:.055em;text-transform:uppercase}
-.spine h1 span,.spine .byline{position:absolute;left:55.16%;white-space:nowrap;transform:translate(-50%,-50%) rotate(90deg) scaleX(.87)}
-.spine h1 span:nth-child(1){top:28.2%}
-.spine h1 span:nth-child(2){top:35.05%}
-.spine h1 span:nth-child(3){top:43.15%}
+.spine div{margin:0;font:700 2.83cqw/1 Editorial,Georgia,serif;letter-spacing:.055em;text-transform:uppercase}
+.spine div span,.spine .byline{position:absolute;left:55.16%;white-space:nowrap;transform:translate(-50%,-50%) rotate(90deg) scaleX(.87)}
+.spine div span:nth-child(1){top:28.2%}
+.spine div span:nth-child(2){top:35.05%}
+.spine div span:nth-child(3){top:43.15%}
 .spine .byline{top:57.25%;margin:0;color:var(--gold-muted);font:700 1.8cqw/1 Georgia,serif;letter-spacing:.19em;text-transform:uppercase;transform:translate(-50%,-50%) rotate(90deg) scaleX(.88)}
 .title span,.invitation span,.quote span{display:block}
 .title{inset-inline-start:59.2%;inset-block-start:57.35%;width:25.1%;transform:skewY(7deg);font-size:3.88cqw;font-weight:700;line-height:1.04;letter-spacing:.055em;text-transform:uppercase}
@@ -75,7 +75,7 @@ body{margin:0;min-block-size:100svh;display:grid;grid-template-columns:minmax(0,
 .handle-glow{position:absolute;inset-inline-start:82.1%;inset-block-start:44.75%;width:8%;height:2.9%;pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse at 63% 50%,#ffd48677 0%,#efb45f3d 32%,#e0ad5b00 72%);mix-blend-mode:screen;opacity:.38;animation:handle-glow 3.8s ease-in-out infinite}
 @keyframes handle-glow{0%,100%{opacity:.29}50%{opacity:.82}}
 /* Keep the scene itself click-through; its HTML inscriptions remain selectable. */
-.cover :is(.spine h1 span,.spine .byline,.title,.invitation,.quote){pointer-events:auto;-webkit-user-select:text;user-select:text;cursor:text}
+.cover :is(.spine div span,.spine .byline,.title,.invitation,.quote){pointer-events:auto;-webkit-user-select:text;user-select:text;cursor:text}
 .cover ::selection{background:#ead29e;color:#321b16}
 /* This editable text follows the perspective of the parchment. */
 .quote{inset-inline-start:42.6%;inset-block-start:78.75%;width:35%;color:var(--ink);font:italic 400 3.8cqw/1.15 Editorial,Georgia,serif;text-shadow:none;transform:translate(-50%,-50%) rotate(-10.5deg) skewX(30deg) scaleY(.78);opacity:.94}
@@ -104,7 +104,7 @@ body{margin:0;min-block-size:100svh;display:grid;grid-template-columns:minmax(0,
 .stage[data-phase="opening"] .opening-film{opacity:1}
 .stage:is([data-phase="reveal"],[data-phase="world"]) .world-scene{visibility:visible}
 .stage:is([data-phase="opening"],[data-phase="reveal"],[data-phase="world"]) .cover{opacity:0}
-.stage:is([data-phase="opening"],[data-phase="reveal"],[data-phase="world"]) .cover :is(.spine h1 span,.spine .byline,.title,.invitation,.quote){pointer-events:none}
+.stage:is([data-phase="opening"],[data-phase="reveal"],[data-phase="world"]) .cover :is(.spine div span,.spine .byline,.title,.invitation,.quote){pointer-events:none}
 .stage:is([data-phase="opening"],[data-phase="reveal"],[data-phase="world"]) .portal{visibility:hidden}
 /* The three titles are live links, not part of the accepted magnolia film. */
 .world-choices{position:absolute;inset:0;z-index:3;pointer-events:none;outline:none}
@@ -119,6 +119,7 @@ body{margin:0;min-block-size:100svh;display:grid;grid-template-columns:minmax(0,
 .notice{position:absolute;z-index:5;inset:auto 10% 12%;margin:0;padding:.65rem .85rem;text-align:center;background:#20150ef4;color:#fff4db;font:400 .9rem/1.35 system-ui,sans-serif}
 .notice a{color:inherit;text-underline-offset:.2em}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body:has(#individual-reader[open] #sr-sheet h1) #book>h1.sr-only{display:none}
 @media (prefers-reduced-motion:reduce){.cover,.opening-film,.stage[data-phase="world"] .whiteout{transition:none}.handle-glow{animation:none}}
 </style>
 
@@ -231,7 +232,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 </script>
-<link rel="stylesheet" href="/assets/v6.css?v=illustrated-fit-20261225"><link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="msvalidate.01" content="192E770DCC87291A71B58000E20EBAB5"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/book-trailer.css?v=reader-film-26d"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/caption-controls.css?v=20261224"><link rel="alternate" type="application/rss+xml" title="Alin Alex Călugăru — Book News" href="https://alinalexcalugaru.com/feed.xml"><style id="bnd-primary-navigation-css">
+<link rel="stylesheet" href="/assets/v6.css?v=aw27r1"><link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="msvalidate.01" content="192E770DCC87291A71B58000E20EBAB5"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/book-trailer.css?v=reader-film-26d"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/published/trailers/caption-controls.css?v=20261224"><link rel="alternate" type="application/rss+xml" title="Alin Alex Călugăru — Book News" href="https://alinalexcalugaru.com/feed.xml"><style id="bnd-primary-navigation-css">
 /* Stage 1: a persistent, editorial navigation header. The stage and media keep their original dimensions. */
 html { scroll-padding-top:var(--bnd-header-height,64px); }
 body.v6-responsive {
@@ -342,7 +343,7 @@ body.v6-responsive > #book[data-view="reading"]:has(#library-index[aria-hidden="
 #library-index #books-results .catalog-actions a{justify-content:center;text-align:center;padding:8px 6px;line-height:1.2;min-height:44px}
 #library-index .catalog-actions a.bnd-read-choice{background:#183343;color:#fff;border:1px solid #183343;font-weight:600}
 #library-index .catalog-actions a.bnd-watch-choice{background:transparent;color:#183343;border:1px solid #a68c55}
-#library-index #books-results .catalog-actions a.catalog-buy{grid-column:1/-1;background:transparent!important;color:#533d1c!important;border:0!important;text-decoration:underline;min-height:36px}
+#library-index #books-results .catalog-actions a.catalog-buy{grid-column:1/-1;background:transparent!important;color:#533d1c!important;border:0!important;text-decoration:underline;min-height:44px}
 #library-index .catalog-actions:not(:has(.bnd-watch-choice)) .bnd-read-choice{grid-column:1/-1}
 #library-index .catalog-actions a:focus-visible{outline:2px solid #75501d;outline-offset:3px}
 </style>
@@ -592,8 +593,9 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/ui/series-access.css?v=1"><link rel="stylesheet" href="/assets/approved-entrance-garden.css?v=mobile-26c">
 <link rel="stylesheet" href="/library-preview/magnolia-v7.css?v=immersive14"><link rel="stylesheet" href="/library-preview/immersive-sections.css?v=audit-20261225"><link rel="alternate" type="application/rss+xml" title="Books Never Die — New books" href="/feed.xml">
 <link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/refinement-v17.css?v=final-finish-20261224">
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/story-by-mood.css?v=mobile-26c"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/reader-comfort.css?v=mobile-26c">
-<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/site-audience.css?v=1"><script defer src="/assets/site-audience.js?v=2"></script><link rel="stylesheet" media="(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)" href="/assets/studio-demo.css?v=moods-live-v23-20261225">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/story-by-mood.css?v=aw27r1"><link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/reader-comfort.css?v=mobile-26c">
+<link rel="stylesheet" media="print" onload="this.media='all';this.onload=null" href="/assets/site-audience.css?v=aw27r1"><script defer src="/assets/site-audience.js?v=aw27r1"></script><link rel="stylesheet" media="(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)" href="/assets/studio-demo.css?v=moods-live-v23-20261225">
+
 <style>
 @media (max-height: 599px) and (orientation: landscape) {
  body.v6-responsive > #book[data-view="cinema"] {
@@ -666,6 +668,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   </nav>
 </header>
 <main id="book" class="stage" aria-label="The Awakening" data-view="entrance" data-phase="intro">
+  <h1 class="sr-only" translate="no" style="margin:0">Alin Alex Călugăru</h1>
 <script id="bnd-first-frame-geometry">
 (function(){var b=document.getElementById("book");if(!b)return;var w=b.clientWidth||document.documentElement.clientWidth,h=b.clientHeight||window.innerHeight;if(!w||!h)return;var z=h/1344,c=Math.min(w/2,w-16-297*z),l=c-384*z,t=h/2-672*z;var v={"--old-scale":z,"--old-center":c+"px","--old-width":768*z+"px","--old-mood-x":l+540*z+"px","--old-mood-y":t+195*z+"px","--old-mood-size":Math.max(11,Math.min(18,22*z))+"px"};if(w/h>.8){var q=Math.max(w/1280,h/720);v["--desktop-cover"]=q;v["--desktop-mood-x"]=(w/2+56*q)+"px";v["--desktop-mood-y"]=Math.max(27,h/2-258*q)+"px"}Object.keys(v).forEach(function(k){b.style.setProperty(k,v[k])})})();
 </script>
@@ -701,11 +704,11 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
   <div class="cover">
     <div class="handle-glow" aria-hidden="true"></div>
     <div class="spine">
-      <h1 aria-label="Alin Alex Călugăru"><span>ALIN</span> <span>ALEX</span> <span>CALUGARU</span></h1>
+      <div aria-hidden="true" translate="no"><span>ALIN</span> <span>ALEX</span> <span>CALUGARU</span></div>
       <p class="byline">Author</p>
     </div>
     <p class="title" title="The author’s personal literary motto"><span>Books</span> <span>Never Die</span></p>
-    <p class="invitation">Touch to open</p>
+    <p class="invitation" aria-hidden="true">Touch to open</p>
   </div>
   <blockquote class="papyrus-note"><p>Words outlive<br>the hand that<br>writes them.</p></blockquote>
   <button id="portal" class="portal" type="button" aria-label="Touch to open the book door" hidden></button>
@@ -814,7 +817,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     </header>
     <div class="latitude-atlas-frame-wrap">
       <div id="latitude-atlas-loading" class="latitude-atlas-loading" aria-live="polite">Opening the atlas…</div>
-      <iframe id="latitude-atlas-frame" title="LATITUDE 91° — The Awakening of Worlds: interactive atlas" data-src="./literary/latitude/atlas/index.html?v=20261225-world-activation" loading="lazy" referrerpolicy="same-origin" tabindex="0"></iframe>
+      <iframe id="latitude-atlas-frame" title="LATITUDE 91° — The Awakening of Worlds: interactive atlas" data-src="./literary/latitude/atlas/index.html?v=aw27r1" loading="lazy" referrerpolicy="same-origin" tabindex="0"></iframe>
     </div>
   </section>
   <section id="coming-soon" class="chapter" inert aria-hidden="true" aria-labelledby="coming-soon-title">
@@ -832,7 +835,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
       <a class="sheet__back" id="published-index" href="#library-index"><span>All <span data-bnd-catalog-total>38</span> titles</span></a>
     </header>
     <div class="published-space">
-      <div class="published-scene" id="published-scene" aria-label="Illustrated book of published titles">
+      <div class="published-scene" id="published-scene" role="group" aria-label="Illustrated book of published titles">
         <div class="published-surround" aria-hidden="true"></div>
         <img class="published-plate published-closed" data-src="./published/garden-closed-v51.webp" width="720" height="1280" alt="" loading="lazy" decoding="sync">
         <img class="published-plate published-open" data-src="./published/garden-open-v51.webp" width="720" height="1280" alt="" loading="lazy" decoding="sync">
@@ -1041,7 +1044,7 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
 
 
 
-<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=flight-26d" defer></script><script src="/library-preview/magnolia-v7.js?v=rotation-26a" defer></script><script src="/assets/core.js?v=mobile-26c" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=reader-film-26d" defer></script><script src="/assets/experience.js?v=reader-film-26d" defer></script>
+<script src="/assets/cinema-geometry.js?v=studio-open-v22" defer></script><script src="/assets/approved-entrance-garden.js?v=flight-26d" defer></script><script src="/library-preview/magnolia-v7.js?v=rotation-26a" defer></script><script src="/assets/core.js?v=mobile-26c" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=reader-film-26d" defer></script><script src="/assets/experience.js?v=aw27r1" defer></script>
 <script src="/contact/contact.js?v=direct-20261224" defer></script><script src="/assets/refinement-v17.js?v=final-finish-20261224" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
@@ -1124,8 +1127,30 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
     </section>
   </div>
 </dialog>
-<script src="/assets/story-by-mood.js?v=mobile-26c" defer></script>
-<script src="/assets/studio-demo.js?v=awakening-26a" defer></script>
+<script src="/assets/story-by-mood.js?v=aw27r1" defer></script>
+<script src="/assets/studio-demo.js?v=aw27r1" defer></script>
+<script>
+(() => {
+ const section=document.getElementById('library-index');
+ if(!section)return;
+ // Keep filtering independent from the door. Warm the compact layout on the
+ // way to the catalogue, and support direct links and browser history.
+ let started=false;
+ const watch=new MutationObserver(loadFilters);
+ function loadFilters(){
+  if(!['#library','#library-world','#library-index'].includes(location.hash)&&section.inert)return;
+  if(started)return;started=true;
+  watch.disconnect();window.removeEventListener('hashchange',loadFilters);
+  const css=document.createElement('link'),js=document.createElement('script');
+  css.rel='stylesheet';css.href='/assets/catalog-mobile.css?v=aw27';
+  js.src='/assets/catalog-mobile.js?v=aw27';js.async=false;
+  document.head.append(css,js);
+ }
+ window.addEventListener('hashchange',loadFilters);
+ watch.observe(section,{attributes:true,attributeFilter:['inert']});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadFilters,{once:true});else loadFilters();
+})();
+</script>
 </body>
 </html>
 

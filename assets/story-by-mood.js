@@ -31,7 +31,8 @@ const cinematicSources={
 };
 const calmClips=[calmIntro,calmAmbient];
 const activeCalmVideo=()=>calmPhase==='intro'?calmIntro:calmAmbient;
-const calmBlocked=()=>document.hidden||calmReduced.matches||!!navigator.connection?.saveData;
+const reader=document.getElementById('individual-reader');
+const calmBlocked=()=>document.hidden||calmReduced.matches||!!navigator.connection?.saveData||reader?.open;
 const entrance=document.getElementById('book'),entranceFilm=document.getElementById('film');
 let resumeEntrance=false;
 function holdEntrance(){
@@ -153,7 +154,7 @@ function showQuote(){
  const line=document.createElement('blockquote');line.textContent=quote;line.lang=slug==='le-code-de-letincelle'?'fr':'en';
  const source=document.createElement('cite');source.textContent=name;
  const actions=document.createElement('div');actions.className='bnd-mood-quote-actions';
- const read=document.createElement('a');read.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';read.textContent='Read 15 free pages';read.className='bnd-mood-quote-open';read.setAttribute('aria-label','Read 15 free pages of '+name);
+ const read=document.createElement('a');read.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';read.textContent='Read 15 free pages';read.className='bnd-mood-quote-open bnd-read-choice';read.setAttribute('aria-label','Read 15 free pages of '+name);
  const another=document.createElement('button');another.type='button';another.textContent='Another story';another.hidden=quoteList.length<2;another.onclick=()=>{quoteIndex=(quoteIndex+1)%quoteList.length;showQuote();recommendation.querySelector('button')?.focus({preventScroll:true})};
  actions.append(read,another);recommendation.replaceChildren(line,source,actions);recommendation.hidden=false;
 }
@@ -176,7 +177,7 @@ function belongs(id,genre){
 }
 function createLink(book){
  const [slug,name,genre]=book,a=document.createElement('a');
- a.className='bnd-mood-book';a.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';
+ a.className='bnd-mood-book bnd-read-choice';a.href='/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library';
  const cover=document.createElement('img');
  const path='/published/covers/'+slug;
  cover.loading='lazy';cover.decoding='async';
@@ -188,6 +189,7 @@ function createLink(book){
  const read=document.createElement('span');read.className='bnd-mood-read';read.textContent='Read free preview';
  const bookFace=document.createElement('span');bookFace.className='bnd-mood-book-face';bookFace.append(cover);a.append(bookFace,heading,detail,read);return a;
 }
+let quotesReady;
 function render(id){
  const mood=moods[id],bySlug=new Map(catalog.map(b=>[b[0],b]));
  const primary=mood.picks.map(slug=>bySlug.get(slug)).filter(Boolean);
@@ -199,7 +201,7 @@ function render(id){
   const h=document.createElement('h4');h.className='bnd-mood-section';h.textContent='Ideas & inventions';frag.append(h);
   for(const b of technology)frag.append(createLink(b));
  }
- results.replaceChildren(frag);status.textContent=books.length+' '+(books.length===1?'title':'titles');loadQuote(fiction,id);
+ results.replaceChildren(frag);status.textContent=books.length+' '+(books.length===1?'title':'titles');quotesReady=loadQuote(fiction,id);
 }
 function refresh(){
  if(refreshPromise)return refreshPromise;
@@ -221,6 +223,7 @@ function select(choice){
  syncCalm();shelf.scrollTop=0;feeling.focus({preventScroll:true});
 }
 function showChooser(restore=true){
+ origin=null;
  active=null;if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
  experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){recommendation.hidden=true;recommendation.replaceChildren()}
  syncPortals();if(restore)(lastChoice||title).focus({preventScroll:true});
@@ -239,6 +242,54 @@ trigger.addEventListener('click',event=>{
  refresh();
 });
 choices.forEach(choice=>choice.addEventListener('click',()=>select(choice)));
+// Open the reader on top of this modal. Keep real deep links for new tabs,
+// copying and fallback. The reader alone owns the browser history stack.
+let origin=history.state?.bndReader?history.state.bndMoodOrigin:null;
+dialog.addEventListener('click',event=>{
+ const link=event.target.closest('a.bnd-read-choice');
+ if(!link||!active||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||!window.openPhysicalReader)return;
+ event.preventDefault();
+ if(reader?.open||window.BNDReaderOpening)return;
+ const slug=new URL(link.href).searchParams.get('read');
+ origin={theme:active,quote:quoteList[quoteIndex]?.[0][0],viaQuote:recommendation?.contains(link),href:link.getAttribute('href'),
+         top:shelf.scrollTop,outer:experience.scrollTop,width:shelf.clientWidth};
+ link.focus({preventScroll:true});
+ window.openPhysicalReader(slug,link);
+});
+window.addEventListener('reader-open',()=>{
+ if(!origin||!dialog.open)return;
+ // Attach a serializable snapshot to this reader visit, never to a shared URL.
+ // The reader carries it forward if the user switches volumes.
+ if(history.state?.bndReader&&!history.state.bndMoodOrigin)history.replaceState({...history.state,bndMoodOrigin:origin},'');
+ syncCalm();
+});
+window.addEventListener('popstate',async()=>{
+ if(history.state?.bndReader){origin=history.state.bndMoodOrigin||null;return}
+ const saved=origin;origin=null;
+ if(!saved||!Object.hasOwn(moods,saved.theme)||reader?.open||entrance.dataset.phase!=='intro')return;
+ // Usually the same modal is still mounted. A reload or a Forward visit
+ // after closing the modal can require reconstructing the recommendation.
+ if(!dialog.open){
+  const shortcut=document.querySelector('.studio-target[data-mood="'+saved.theme+'"]');
+  if(shortcut?.getClientRects().length)shortcut.click();
+  if(!dialog.open)trigger.click();
+ }
+ if(!dialog.open)return;
+ if(active!==saved.theme)select(choices.find(c=>c.dataset.mood===saved.theme));
+ syncCalm();
+ // A fresh catalogue may rebuild the links and replace the quote on reload.
+ await refreshPromise;
+ await quotesReady;
+ if(!dialog.open||reader?.open||active!==saved.theme||origin)return;
+ const index=quoteList.findIndex(([book])=>book[0]===saved.quote);
+ if(index>=0&&index!==quoteIndex){quoteIndex=index;showQuote()}
+ const links=(saved.viaQuote?recommendation:results).querySelectorAll('a.bnd-read-choice');
+ const target=[...links].find(a=>a.getAttribute('href')===saved.href)||feeling;
+ // On desktop the whole scene scrolls. Narrow screens scroll just the shelf.
+ experience.scrollTop=saved.outer||0;shelf.scrollTop=saved.top;
+ target.focus({preventScroll:true});
+ if(shelf.clientWidth!==saved.width)target.scrollIntoView({block:'nearest'});
+});
 dialog.querySelector('.bnd-mood-back').addEventListener('click',()=>showChooser());
 dialog.querySelectorAll('.bnd-mood-close').forEach(button=>button.addEventListener('click',()=>dialog.close()));
 dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close()}});

@@ -4,7 +4,11 @@
 (() => {
   'use strict';
   const site = 'alinalexcalugaru.com';
-  if (location.hostname !== site && location.hostname !== 'www.' + site) return;
+  const production = location.hostname === site || location.hostname === 'www.' + site;
+  // Explicit local QA only. The preview has no access to live consent or tracking.
+  const preview = !production && /^(?:localhost|127\.0\.0\.1|[\w.-]+\.chatgpt\.site)$/.test(location.hostname)
+    && new URLSearchParams(location.search).get('preview') === 'audience';
+  if (!production && !preview) return;
   const KEY = 'bnd-audience-consent-v1', MAX_AGE = 180 * 86400000;
   const privacy = /^\/privacy\/?$/.test(location.pathname);
   const excluded = p => /^\/(?:contact(?:\/|$)|privacy(?:\/|$)|books\/(?:moki(?:-|\/)|mufilo(?:\/|$))|series\/moki(?:-|\/)|reading\/rabbit-books-for-kids(?:\/|$))/.test(p);
@@ -13,7 +17,7 @@
   const pending = [], MAX_PENDING = 8, MAX_DELAY = 30000;
   function choice() {
     try {
-      const raw = localStorage.getItem(KEY);
+      const raw = (preview ? sessionStorage : localStorage).getItem(KEY);
       if (!raw) return memory;
       const x = JSON.parse(raw);
       return (x.value === 'yes' || x.value === 'no') && Date.now() >= x.time && Date.now() - x.time < MAX_AGE ? x.value : null;
@@ -21,7 +25,7 @@
   }
   const childBook = () => /^(?:moki(?:-|$)|mufilo$)/.test(rawBook());
   const eligible = () => !excluded(location.pathname) && !childBook() && location.hash !== '#contact';
-  const enabled = () => choice() === 'yes' && !signal() && eligible();
+  const enabled = () => production && choice() === 'yes' && !signal() && eligible();
   const bookSlugs = new Set(["atherion", "atlas", "christmas-uninvited", "elyndar", "engaged-by-typo", "eradyn", "fuck-earth", "h2l1-happiness-formula", "herythan", "how-to-break-up-in-public", "karveth", "kryvan", "latitude-91-inside-or-outside", "le-code-de-letincelle", "love-sir", "my-angel-my-problem", "my-genius-partner-is-terror", "nodia", "overpark", "pact-with-ailo", "pact-with-ailo-2", "return-to-the-first-age", "thareon", "the-13th-10-03", "the-death-filter", "the-last-step-the-first-trace", "the-spark-code", "the-universe-that-died-twice", "utcn", "vareth", "veritasis", "zidarun-duat", "zirat"]);
   const cleanSlug = x => bookSlugs.has(x) ? x : "";
   function rawBook() {return new URLSearchParams(location.search).get('read') || history.state?.bndReader || location.pathname.match(/^\/books\/([^/]+)/)?.[1] || ''; }
@@ -87,10 +91,17 @@
     script.onerror = () => {loaded=false;discard();script.remove();};
     document.head.appendChild(script);
   }
+  let resize;
+  function dismiss() {
+    resize?.disconnect();
+    resize = null;
+    panel?.remove();
+    panel = null;
+  }
   function select(value) {
     memory = value;
-    try { localStorage.setItem(KEY,JSON.stringify({value,time:Date.now()})); } catch {}
-    panel?.remove(); panel=null;
+    try { (preview ? sessionStorage : localStorage).setItem(KEY,JSON.stringify({value,time:Date.now()})); } catch {}
+    dismiss();
     updateSettings();
     if (value==='yes') start(); else {started=false;discard();}
   }
@@ -127,7 +138,17 @@
     const controls=document.createElement('div');controls.className='bnd-audience-buttons';
     controls.append(btn(yes,'yes'),btn(no,'no'));
     const a=document.createElement('a');a.href='/privacy/#audience-statistics';a.textContent=link;controls.append(a);
-    panel.append(heading,p,controls);document.body.appendChild(panel);
+    const text=document.createElement('div');text.className='bnd-audience-copy';text.append(heading,p);
+    panel.append(text,controls);document.body.appendChild(panel);
+    // At large text sizes, keep the full disclosure reachable above both choices.
+    if (window.ResizeObserver) {
+      resize = new ResizeObserver(() => {
+        if (text.scrollHeight > text.clientHeight) text.tabIndex = 0;
+        else text.removeAttribute('tabindex');
+      });
+      resize.observe(text);
+      resize.observe(p);
+    } else text.tabIndex = 0;
   }
   function updateSettings() {
     const node=document.getElementById('bnd-audience-status');
@@ -139,7 +160,7 @@
   window.addEventListener('reader-open',()=> {
     const b=currentBook();
     lastBook=b;
-    if (!enabled()) {discard();panel?.remove();panel=null;return;}
+    if (!enabled()) {discard();dismiss();return;}
     if (b) send('preview_open',{book:b});
   });
   window.addEventListener('reader-close',()=>{lastBook='';if (enabled()) start();else show();});
@@ -157,7 +178,7 @@
     else if(/(^|\.)fnac\.com$/.test(host))retailer='Fnac';
     if(retailer) {const book=currentBook()||lastBook;send('retailer_click',book?{retailer,book}:{retailer});}
   },true);
-  window.addEventListener('hashchange',()=> {if(!eligible()) {discard();panel?.remove();panel=null;} else if(choice()==='yes')start();else show();});
+  window.addEventListener('hashchange',()=> {if(!eligible()) {discard();dismiss();} else if(choice()==='yes')start();else show();});
   window.addEventListener('pagehide',discard);
   updateSettings();
   if (enabled()) start(); else show();

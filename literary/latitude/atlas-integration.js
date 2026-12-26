@@ -3,7 +3,7 @@
  const section=document.getElementById('latitude-atlas'), frame=document.getElementById('latitude-atlas-frame'), loading=document.getElementById('latitude-atlas-loading'), intro=document.getElementById('latitude-atlas-intro'), cta=document.getElementById('latitude-explore-link'), trailer=document.getElementById('latitude-trailer');
  if(!section||!frame||!loading||!intro)return;
  const books=new Set(['nodia','vareth','eradyn','zirat','latitude-91-inside-or-outside','kryvan','thareon','herythan','karveth','atherion','elyndar']);
- const route='#latitude-atlas';let loaded=false,requested=false,readerBusy=false,readerFromAtlas=false,childTrigger=false;
+ const route='#latitude-atlas';let loaded=false,requested=false,readerBusy=false,childTrigger=false;
  const active=()=>location.hash===route&&!section.inert;
  const send=(type,extra={})=>{if(loaded)frame.contentWindow?.postMessage({type,...extra},location.origin)};
  const sync=()=>{
@@ -18,8 +18,8 @@
  async function open(slug,trigger,fromChild=false){
   if(!active()||!books.has(slug)||readerBusy||document.querySelector('#individual-reader[open]'))return;
   if(typeof window.openPhysicalReader!=='function')return;
-  readerBusy=true;readerFromAtlas=true;childTrigger=fromChild;sync();
-  try{await window.openPhysicalReader(slug,trigger)}finally{readerBusy=false;if(!document.querySelector('#individual-reader[open]')){readerFromAtlas=false;childTrigger=false;sync()}}
+  readerBusy=true;childTrigger=fromChild;sync();
+  try{await window.openPhysicalReader(slug,trigger)}finally{readerBusy=false;if(!document.querySelector('#individual-reader[open]')){childTrigger=false;sync()}}
  }
  intro.addEventListener('click',()=>open('latitude-91-inside-or-outside',intro));
  window.addEventListener('message',event=>{
@@ -28,7 +28,13 @@
   else if(d.type==='v6:latitude:back'&&!document.querySelector('#individual-reader[open]'))window.v6Navigate?.('#literary-universe');
  });
  window.addEventListener('reader-open',()=>{if(active())sync()});
- window.addEventListener('reader-close',()=>{if(!readerFromAtlas)return;readerBusy=false;readerFromAtlas=false;sync();if(childTrigger)send('v6:latitude:reader-closed');childTrigger=false});
+ // Forward and volume changes reopen the reader without another atlas click.
+ // Resume the frame on every return and retain the original opener.
+ window.addEventListener('reader-close',()=>{
+  if(!active())return;
+  readerBusy=false;sync();
+  if(childTrigger)send('v6:latitude:reader-closed');
+ });
  window.addEventListener('pagehide',()=>send('v6:latitude:active',{active:false}));
  sync();
 })();

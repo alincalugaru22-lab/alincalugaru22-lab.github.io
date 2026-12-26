@@ -9,7 +9,7 @@
 .opening-film,.cover{transition:none}
 .stage:is([data-phase="opening"],[data-phase="reveal"],[data-phase="world"]) .cover{visibility:hidden}
 .stage[data-phase="world"] .whiteout{transition:opacity 850ms cubic-bezier(.18,.62,.27,1)}
-.spine h1{font-size:2.99cqw;letter-spacing:.045em}
+.spine div{font-size:2.99cqw;letter-spacing:.045em}
 .spine .byline{font-size:1.93cqw;letter-spacing:.16em}
 .title{letter-spacing:.045em;line-height:1.06}
 .stage .invitation{font-size:3.26cqw;letter-spacing:.073em}
@@ -88,4 +88,4 @@
    Keep the real HTML author name and title for semantic accessibility, without
    rendering a duplicate overlay at the ambient/opening transition. */
 .cover .spine,.cover .title{clip-path:inset(100%);pointer-events:none!important}
-.cover .spine h1 span,.cover .spine .byline{pointer-events:none!important}
+.cover .spine div span,.cover .spine .byline{pointer-events:none!important}

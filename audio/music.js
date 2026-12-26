@@ -12,14 +12,37 @@
   button.id = 'entrance-music';
   button.type = 'button';
   stage.append(button);
+  const desktopDoorControls=matchMedia('(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5)');
+  const arrangeEntranceMusic=()=>{document.querySelector('#entrance-controls')?.append(button);};
+  arrangeEntranceMusic();
+  desktopDoorControls.addEventListener('change',arrangeEntranceMusic);
   let enabled = false, userMuted = window.BNDSoundPreference?.enabled === false, activated = false, frame = 0, ticket = 0;
   const entrance = () => ['intro', 'loading', 'opening'].includes(stage.dataset.phase) && !document.getElementById('individual-reader')?.open && !document.getElementById('bnd-book-trailer')?.open;
-  function label() {
-    // The label describes the action: Music on starts, Music off stops.
-    button.textContent = enabled ? 'Music off' : 'Music on';
-    button.setAttribute('aria-pressed', String(enabled));
-    button.setAttribute('aria-label', enabled ? 'Mute music' : 'Enable music');
+  // The dialog is modal, so move a single accessible toggle to the active header.
+  const moods = document.getElementById('bnd-mood-dialog');
+  const moodSound = document.createElement('button');
+  moodSound.type = 'button';
+  moodSound.id = 'bnd-mood-sound';
+  moodSound.innerHTML = '<svg aria-hidden="true" focusable="false" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M15.5 8a6 6 0 010 8M18 5a10 10 0 010 14"/><path class="silent" d="M16 10l5 5m0-5-5 5"/></svg>';
+  function placeControl() {
+    const header = moods.dataset.screen === 'choose' ? '.bnd-mood-heading' : '.bnd-mood-scene-nav';
+    moods.querySelector(header+' .bnd-mood-close')?.before(moodSound);
   }
+  if(moods) {
+    placeControl();
+    new MutationObserver(placeControl).observe(moods,{attributes:true,attributeFilter:['data-screen']});
+  }
+  function label() {
+    const on = enabled && entrance() && !music.paused && !music.muted && !music.error;
+    const action = on ? 'Music off' : 'Music on';
+    if(button.textContent!==action)button.textContent=action;
+    button.setAttribute('aria-pressed',String(on));
+    moodSound.setAttribute('aria-pressed',String(on));
+    moodSound.setAttribute('aria-label',window.BNDSoundPreference.name);
+    moodSound.title = window.V6I18n?.t(on?'Sound off':'Sound on') || action;
+  }
+  for(const name of ['playing','pause','error','ended']) music.addEventListener(name,label);
+  window.addEventListener('v6:language-ready',label);
   function stop(fadeOut = false) {
     ++ticket;
     cancelAnimationFrame(frame);
@@ -49,11 +72,10 @@
     }
     label();
   }
-  button.onclick = event => {
+  button.onclick = moodSound.onclick = event => {
     event.stopPropagation();
     activated = true;
-    if (enabled) { window.BNDSoundPreference.set(false); }
-    else { window.BNDSoundPreference.set(true); }
+    window.BNDSoundPreference.set(!(enabled && !music.paused));
   };
   window.addEventListener('v6:audio-preference',event=>{
     userMuted=!event.detail.enabled;
@@ -63,7 +85,7 @@
   function first(event) {
     if (!event.isTrusted) return;
     activated = true;
-    if (enabled || userMuted || !entrance() || event.target.closest('#entrance-music')) return;
+    if (enabled || userMuted || !entrance() || window.BNDSoundPreference.isControl(event.target)) return;
     play();
   }
   document.addEventListener('pointerdown', first, true);
@@ -74,7 +96,7 @@
     if (!entrance()) stop(true);
     else if (!document.hidden && !userMuted) play();
   }).observe(stage, {attributes:true, attributeFilter:['data-phase']});
-  for (const event of ['reader-open','bnd:book-trailer-open']) window.addEventListener(event,()=>stop(true));
+  for (const event of ['reader-open','bnd:book-trailer-open']) window.addEventListener(event,()=>stop());
   for (const event of ['reader-close','bnd:book-trailer-close']) window.addEventListener(event,()=>{if(entrance())play()});
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();

@@ -8,7 +8,7 @@ fetch('./locales/interface.json').then(r=>{if(!r.ok)throw Error('Translations un
  dictionary=data[lang]||{};document.documentElement.dataset.interfaceLanguage=lang;
  // Values remain stable when their visible labels change.
  document.querySelectorAll('option:not([value])').forEach(el=>el.value=el.textContent);
- const exclude='script,style,noscript,textarea,#ir-accessible,#ir-title,#published-book-title-link,#books-results a,.spine h1,.signature,.brand,.about-quote';
+ const exclude='script,style,noscript,textarea,#ir-accessible,#ir-title,#published-book-title-link,#books-results a,.spine div,.signature,.brand,.about-quote';
  function textNode(node){if(node.parentElement?.closest(exclude))return;const raw=node.textContent,trim=raw.trim(),translated=t(trim);if(translated!==trim){node.textContent=raw.replace(trim,translated);if(node.parentElement?.childElementCount===0)node.parentElement.lang=lang}}
  function apply(root){
   if(root.nodeType===3){textNode(root);return}if(root.nodeType!==1||root.closest(exclude))return;

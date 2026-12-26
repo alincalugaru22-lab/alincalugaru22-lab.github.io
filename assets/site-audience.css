@@ -1,12 +1,113 @@
-#bnd-audience-choice{position:fixed;z-index:10000;left:max(.65rem,env(safe-area-inset-left));bottom:max(.65rem,env(safe-area-inset-bottom));width:min(23rem,calc(100vw - 1.3rem));box-sizing:border-box;padding:.7rem .8rem;border:1px solid #9a7a4e;border-radius:8px;color:#f8f3e8;background:#182635;box-shadow:0 6px 24px #0005;font:400 .9rem/1.35 Georgia,serif;text-align:left;}
-#bnd-audience-choice strong{font-size:.96rem;}#bnd-audience-choice p{margin:.35rem 0 .45rem;}
-#bnd-audience-choice .bnd-audience-buttons{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;}
+#bnd-audience-choice{
+  --safe-left:max(10px,env(safe-area-inset-left));
+  --safe-right:max(10px,env(safe-area-inset-right));
+  --safe-top:max(10px,env(safe-area-inset-top));
+  --safe-bottom:max(10px,env(safe-area-inset-bottom));
+  position:fixed;z-index:10000;left:var(--safe-left);bottom:var(--safe-bottom);
+  width:min(23rem,100vw - var(--safe-left) - var(--safe-right));
+  max-height:calc(100svh - var(--safe-top) - var(--safe-bottom));
+  container-type:inline-size;display:flex;flex-direction:column;gap:7px;overflow:auto;overscroll-behavior:contain;
+  box-sizing:border-box;padding:10px 12px;border:1px solid #9a7a4e;border-radius:8px;
+  color:#f8f3e8;background:#182635;box-shadow:0 6px 24px #0005;
+  font:400 .9rem/1.35 Georgia,serif;text-align:left;overflow-wrap:anywhere;
+}
+#bnd-audience-choice strong{font-size:.96rem;}
+#bnd-audience-choice p{margin:5px 0 0;}
+#bnd-audience-choice .bnd-audience-copy{
+  min-height:1.75em;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+}
+#bnd-audience-choice .bnd-audience-buttons{
+  flex:none;display:grid;grid-template-columns:1fr 1fr minmax(44px,max-content);gap:7px;
+}
 #bnd-audience-choice button,.bnd-audience-settings button{min-height:44px;min-width:44px;border:1px solid #c5ae80;background:#f8f3e8;color:#182635;border-radius:4px;padding:.3rem .65rem;font:600 .9rem/1.15 Georgia,serif;cursor:pointer;}
-#bnd-audience-choice button{flex:1 1 4.5rem;}
-#bnd-audience-choice a{display:inline-flex;min-height:44px;align-items:center;color:#f8f3e8;text-decoration:underline;padding:.2rem;}
-#bnd-audience-choice a:focus-visible,#bnd-audience-choice button:focus-visible,.bnd-audience-settings button:focus-visible{outline:2px solid #dfb55c;outline-offset:3px;}
+#bnd-audience-choice button{max-width:100%;padding:5px 4px;box-sizing:border-box;overflow-wrap:anywhere;}
+#bnd-audience-choice a{display:inline-flex;min-height:44px;min-width:44px;max-width:100%;align-items:center;justify-content:center;color:#f8f3e8;text-decoration:underline;padding:3px;box-sizing:border-box;margin-inline:auto;text-align:center;}
+@container (max-width:19em){
+  #bnd-audience-choice .bnd-audience-buttons{grid-template-columns:1fr 1fr;}
+  #bnd-audience-choice a{grid-column:1/-1;}
+}
+@container (max-width:165px){
+  #bnd-audience-choice .bnd-audience-buttons{grid-template-columns:1fr;}
+  #bnd-audience-choice button{min-height:max(44px,2.8em);}
+}
+@supports not (container-type:inline-size){
+  #bnd-audience-choice .bnd-audience-buttons{grid-template-columns:1fr;}
+}
+#bnd-audience-choice :focus-visible,.bnd-audience-settings button:focus-visible{outline:2px solid #dfb55c;outline-offset:3px;}
 .bnd-audience-settings{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.75rem 0;}
 html:has(#individual-reader[open]) #bnd-audience-choice{display:none!important;}
-@media(max-width:500px){#bnd-audience-choice{font-size:.82rem;padding:.5rem .65rem;}#bnd-audience-choice strong{font-size:.88rem;}}
-/* Keep the existing cinematic entrance and scene buttons free on narrow screens. */
-@media(max-width:700px){body:has(#book) #bnd-audience-choice{bottom:calc(max(.65rem,env(safe-area-inset-bottom)) + 70px);}}
+@media(max-width:600px),(max-height:480px){
+  #bnd-audience-choice{font-size:.84rem;padding:8px;}
+  #bnd-audience-choice strong{font-size:.9rem;}
+  #bnd-audience-choice button{font-size:.84rem;}
+}
+
+/* Use the free space beside the door or above the petals. The image and its
+   hit regions keep the same framing before and after the reader's decision. */
+@media(max-width:700px){
+  body:has(>#book) #bnd-audience-choice{
+    bottom:calc(var(--safe-bottom) + 70px);
+    max-height:calc(100svh - var(--safe-top) - var(--safe-bottom) - 70px);
+  }
+}
+body:has(>#book:is([data-view="entrance"],[data-garden-home])) #bnd-audience-choice{
+  top:var(--safe-top);bottom:auto;
+  max-width:calc(40vw - var(--safe-left));
+  max-height:calc(100svh - var(--safe-top) - var(--safe-bottom) - max(72px,2.8rem));
+}
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+  body:has(>#book[data-view="entrance"]) #bnd-audience-choice{max-height:calc(55svh - var(--safe-top));}
+}
+@media(max-aspect-ratio:4/5){
+  body:has(>#book[data-view="entrance"]) #bnd-audience-choice{
+    max-width:calc(47vw - var(--safe-left));
+    max-height:calc(70svh - var(--safe-top));
+  }
+  body:has(>#book[data-garden-home]) #bnd-audience-choice{
+    top:calc(var(--safe-top) + var(--motion-room,0px));
+    max-width:none;
+    max-height:calc(39svh - var(--safe-top) - var(--motion-room,0px));
+  }
+}
+@media(max-width:480px) and (max-aspect-ratio:4/5) and (prefers-reduced-motion:no-preference){
+  body:has(>#book[data-garden-home]) #bnd-audience-choice{
+    --motion-room:max(56px,2.4rem + 14px);
+  }
+  #book[data-garden-home] #scene-motion{
+    top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  }
+  /* The temporary pause control also needs room for larger labels. */
+  #book[data-view="entrance"] #scene-motion{
+    padding-block:2px;line-height:1.15;
+    bottom:max(76px,calc(max(70px,2.45rem) + env(safe-area-inset-bottom)));
+  }
+}
+@media(max-aspect-ratio:4/5) and (max-height:790px){
+  #book[data-view="entrance"] #scene-motion{
+    right:max(8px,env(safe-area-inset-right));
+    max-width:calc(50vw - 7svh - max(14px,env(safe-area-inset-right)));
+    padding:2px 6px;overflow-wrap:anywhere;box-sizing:border-box;
+  }
+}
+/* Expand the outer petals away from About. The opposite inset keeps the
+   original inscription in place. Only expand when all three rows can fit. */
+@media(orientation:landscape) and (min-width:800px) and (min-height:300px) and (max-height:580px){
+  #book[data-garden-home] #world-choices .bnd-petal a{
+    min-height:calc(var(--touch-min,44px) + .05px)!important;
+  }
+  #book[data-garden-home] #world-choices .step--about a{
+    --lift:clamp(0px,var(--touch-min,44px) - 59px,2px);
+    position:relative!important;bottom:var(--lift);top:auto;
+    padding-top:calc(2 * var(--lift))!important;box-sizing:border-box;
+  }
+  #book[data-garden-home] #world-choices .step--contact a{
+    --lift:max(0px,var(--touch-min,44px) - 52px);
+    position:relative!important;bottom:var(--lift);top:auto;
+    padding-top:calc(2 * var(--lift))!important;box-sizing:border-box;
+  }
+  #book[data-garden-home] #world-choices .step--library a{
+    --drop:max(0px,var(--touch-min,44px) - 62px);
+    position:relative!important;top:var(--drop);bottom:auto;
+    padding-bottom:calc(2 * var(--drop))!important;box-sizing:border-box;
+  }
+}

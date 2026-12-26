@@ -462,3 +462,27 @@
  #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-scene-copy p{font-size:16px}
  #bnd-mood-dialog[data-theme="children"][data-live-calm="true"] .bnd-mood-book-face{width:min(100%,clamp(64px,10.5vh,80px))}
 }
+
+/* The music toggle shares the active row with animation and exit. */
+#bnd-mood-dialog #bnd-mood-sound{
+ display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;
+ background:#0d171be6;color:#ffedc8;border:1px solid #d5ba8499;border-radius:50%;
+ cursor:pointer;touch-action:manipulation;margin-left:auto
+}
+#bnd-mood-sound[aria-pressed=true] .silent,
+#bnd-mood-sound[aria-pressed=false] .waves{display:none}
+#bnd-mood-dialog #bnd-mood-sound:is(:hover,:focus-visible){color:#fff;border-color:currentColor}
+#bnd-mood-dialog[data-screen="choose"] #bnd-mood-sound{grid-row:1;grid-column:3;margin-right:54px}
+@media(max-width:780px){
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading{grid-template-columns:minmax(0,1fr) 44px 96px;gap:6px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading h2{font-size:clamp(18px,5.2vw,28px)}
+ #bnd-mood-dialog[data-screen="choose"] #bnd-mood-sound{margin-right:52px}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-portal-motion{position:relative;width:44px;min-width:44px;height:44px;padding:0;font-size:0}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-portal-motion::before{content:"";position:absolute;inset:0;margin:auto;width:13px;height:16px;border-inline:4px solid currentColor}
+ #bnd-mood-dialog[data-screen="choose"] .bnd-portal-motion[data-paused]::before{width:0;height:0;border:8px solid transparent;border-left:13px solid currentColor;border-right:0}
+}
+@media(max-width:430px){
+ #bnd-mood-dialog .bnd-mood-scene-nav{padding-inline:8px;gap:5px}
+ #bnd-mood-dialog .bnd-mood-scene .bnd-mood-back,
+ #bnd-mood-dialog .bnd-mood-scene .bnd-calm-motion{font-size:14px;padding-inline:6px;min-height:44px}
+}

@@ -15,11 +15,16 @@
   const trailer = document.getElementById('latitude-trailer');
   const trailerAudible = () => trailer && !trailer.paused && !trailer.ended && !trailer.muted && trailer.volume > 0;
   const wanted = () => activated && enabled && inGarden() && !document.hidden && !document.getElementById("bnd-book-trailer")?.open && !trailerAudible();
-  const audible = () => wanted() && !audio.paused;
+  const audible = () => wanted() && !audio.paused && !audio.muted && !audio.error;
   function label() {
+    const playing = audible();
+    // The reader is created before this audio element. Publish from the owner.
+    window.dispatchEvent(new Event('bnd:garden-playback'));
     for (const control of [button, document.getElementById('library-sound')]) {
       if (!control) continue;
-      control.textContent = audible() ? 'Sound off' : 'Sound on';
+      const action = playing ? 'Sound off' : 'Sound on';
+      const text = window.V6I18n?.t(action) || action;
+      if (control.textContent !== text) control.textContent = text;
       control.setAttribute('aria-pressed', String(audible()));
     }
   }
@@ -57,7 +62,9 @@
   function prime(event) {
     if (!event.isTrusted) return;
     activated = true;
-    if (!enabled) return;
+    // A sound control owns its click. Priming on the same down/key event
+    // would start a restored track and immediately switch it off again.
+    if (!enabled || window.BNDSoundPreference.isControl(event.target)) return;
     if (inGarden()) { if (!audible()) sync(); return; }
     if (primed || !event.isTrusted || !['intro', 'loading', 'opening'].includes(stage.dataset.phase)) return;
     primed = true;
@@ -87,6 +94,13 @@
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pagehide', () => { ++ticket; cancelAnimationFrame(frame); audio.pause(); });
   audio.addEventListener('pause', label);
-  audio.addEventListener('playing', label);
+  for (const type of ['playing','error','ended','emptied']) audio.addEventListener(type, label);
+  let wasMuted = audio.muted;
+  audio.addEventListener('volumechange', () => {
+    if (wasMuted === audio.muted) return;
+    wasMuted = audio.muted;
+    label();
+  });
+  window.addEventListener('v6:language-ready',label);
   label();
 })();
