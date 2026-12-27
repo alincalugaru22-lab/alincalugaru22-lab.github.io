@@ -9,7 +9,7 @@
   const format = wide ? 'desktop' : 'mobile';
   let path = '/library-preview/library-magnolia-v7-' + format;
   scene.dataset.format = format;
-  world.style.setProperty('--library-backdrop', 'url("' + path + '-start.webp")');
+  world.style.setProperty('--library-backdrop', 'url("' + path + '-start.webp?v=clearpond27d")');
   // Keep the accepted geometry from the source clips; for an unusually wide
   // or tall display allow natural scenery at the margins, not black bars.
   let sourceW = wide ? 832 : 480, sourceH = wide ? 480 : 832;
@@ -36,17 +36,23 @@
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches ||
     conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType || '') ||
     location.hash === '#library-world';
-  island.dataset.src = path + (still ? '-poster.webp' : '-start.webp');
+  // The wide, interactive shelf uses the empty bench underneath the covers.
+  const plateFor = settled => world.hasAttribute('data-shelf') ? '/library-preview/bench-pond-v11.webp' : path + (settled ? '-poster.webp' : '-start.webp');
+  // These two plates meet at consecutive frames of the very same waterfall.
+  const filmFor = kind => world.hasAttribute('data-shelf')
+    ? '/library-preview/' + (kind === 'intro' ? 'magnolia-pond-v11' : 'bench-pond-v11') + '.mp4'
+    : path + '-' + kind + '.mp4';
+  island.dataset.src = plateFor(still);
   const finalStill = () => {
-    if (island.hasAttribute('data-src')) island.dataset.src = path + '-poster.webp';
-    else island.src = path + '-poster.webp';
+    if (island.hasAttribute('data-src')) island.dataset.src = plateFor(true);
+    else island.src = plateFor(true);
   };
   island.width = wide ? 832 : 480;
   island.height = wide ? 480 : 832;
   for (const [id,kind] of [['library-film','intro'],['library-tail','ambient']]) {
     const video = scene.querySelector('#'+id);
-    video.dataset.poster = path + (kind === 'intro' ? '-start.webp' : '-poster.webp');
-    const file = path + '-' + kind + '.mp4';
+    video.dataset.poster = plateFor(kind !== 'intro');
+    const file = filmFor(kind);
     video.querySelector('source').dataset.src = file;
     video.querySelector('source').removeAttribute('src');
     video.preload = 'none';
@@ -54,15 +60,18 @@
   const intro = scene.querySelector('#library-film');
   intro.addEventListener('error', finalStill);
   // The cover positions and native source must change in the same frame.
-  media.addEventListener('change', () => {
+  let withShelf=world.hasAttribute('data-shelf');
+  function selectFormat() {
+    if(wide===media.matches && withShelf===world.hasAttribute('data-shelf')) return;
     wide=media.matches;
+    withShelf=world.hasAttribute('data-shelf');
     const variant=wide?'desktop':'mobile';
     path='/library-preview/library-magnolia-v7-'+variant;
     sourceW=wide?832:480;sourceH=wide?480:832;woodBelowBooks=wide?25:88;
     island.width=sourceW;island.height=sourceH;
     scene.dataset.format=variant;
     const visible=world.getAttribute('aria-hidden')==='false';
-    const plate=path+(visible||still?'-poster.webp':'-start.webp');
+    const plate=plateFor(visible||still);
     world.style.setProperty('--library-backdrop','url("'+plate+'")');
     if(island.hasAttribute('data-src'))island.dataset.src=plate;
     else island.src=plate;
@@ -71,11 +80,17 @@
       clip.pause();clip.preload='none';
       if(clip.hasAttribute('data-poster'))clip.dataset.poster=plate;
       else clip.poster=plate;
-      source.removeAttribute('src');source.dataset.src=path+'-'+kind+'.mp4';
-      clip.load();
+      // A load() on an empty <source> sends a false media error on resize.
+      // Keep dormant clips lazy and replace attached sources atomically.
+      const file=filmFor(kind);
+      if(source.hasAttribute('src')){
+        if(source.getAttribute('src')!==file){source.src=file;clip.load()}
+      }else source.dataset.src=file;
     }
     fitFrame();world.dispatchEvent(new Event('bnd:library-format'));
-  });
+  }
+  media.addEventListener('change',selectFormat);
+  new MutationObserver(selectFormat).observe(world,{attributes:true,attributeFilter:['data-shelf']});
   // If autoplay is unavailable, the real closed covers remain readable/clickable.
   let fallback;
   new MutationObserver(()=>{

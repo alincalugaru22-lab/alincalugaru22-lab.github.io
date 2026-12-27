@@ -95,16 +95,49 @@ function prepareAmbient(){
     ambient.src=f.url=URL.createObjectURL(media);
   }catch{f.fallback()}
 }
-function stopAmbient(){ambientEpoch++;ambient.pause();ambient.removeAttribute('data-nature-active');}
+let flightFrame=0,paintFallback=0;
+function cancelReveal(){
+  ambientEpoch++;
+  clearTimeout(paintFallback);
+  if(flightFrame)ambient.cancelVideoFrameCallback?.(flightFrame);
+  flightFrame=paintFallback=0;
+}
+function stopAmbient(){
+  cancelReveal();
+  ambient.removeAttribute('data-nature-active');
+  ambient.pause();
+}
 function syncAmbient(){
   if(!activeGarden||!settled||!stage.hasAttribute('data-garden-finished')||!canAnimate()){stopAmbient();return;}
+  if(stage.hasAttribute('data-garden-join')){
+    // Prebuffer behind the real garden still. Never paint a paused decoder.
+    prepareAmbient();return;
+  }
   if(!ambient.paused&&ambient.hasAttribute('data-nature-active'))return;
-  const epoch=++ambientEpoch;
+  cancelReveal();
+  const epoch=ambientEpoch;
   if(mode==='desktop'&&ambient.ended)ambient.currentTime=desktopReturn;
   prepareAmbient();
-  const reveal=()=>{if(epoch===ambientEpoch&&activeGarden&&canAnimate()&&!ambient.paused&&ambient.readyState>=2)ambient.setAttribute('data-nature-active','');};
-  ambient.play().then(()=>{if(epoch!==ambientEpoch)return;if(ambient.requestVideoFrameCallback)ambient.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal);setTimeout(reveal,200);}).catch(()=>{});
+  const reveal=()=>{
+    if(epoch!==ambientEpoch||ambient.paused||ambient.seeking||ambient.readyState<2||
+       !ambient.videoWidth||!activeGarden||!canAnimate()||stage.hasAttribute('data-garden-join'))return;
+    ambient.setAttribute('data-nature-active','');
+    cancelReveal();
+  };
+  // Arm before play so even the first decoded frame can be used. Some
+  // mobile browsers throttle video callbacks while a surface is hidden.
+  if(ambient.requestVideoFrameCallback)flightFrame=ambient.requestVideoFrameCallback(reveal);
+  ambient.play().then(()=>{
+    if(epoch!==ambientEpoch)return;
+    if(!flightFrame)requestAnimationFrame(reveal);
+    paintFallback=setTimeout(reveal,120);
+  }).catch(()=>{
+    if(epoch===ambientEpoch){cancelReveal();ambient.removeAttribute('data-nature-active')}
+  });
 }
+ambient.addEventListener('pause',()=>{
+  if(ambient.paused&&!ambient.ended)ambient.removeAttribute('data-nature-active');
+});
 ambient.hidden=false;ambient.muted=true;ambient.defaultMuted=true;
 ambient.addEventListener('ended',()=>{
   if(mode==='desktop'&&ambient.ended)syncAmbient();
@@ -118,6 +151,9 @@ reducedMotion.addEventListener('change',syncAmbient);
 window.addEventListener('pagehide',stopAmbient);
 function setPoster(src){if(poster.getAttribute('src')!==src)poster.src=src;}
 function preloadPosters(){
+  // Match the native surface to the HTML still even if playback is denied.
+  const still=finalPoster();
+  if(ambient.getAttribute('poster')!==still)ambient.poster=still;
   intro.poster=arrivalPoster();
   setPoster(settled?finalPoster():arrivalPoster());
 }
@@ -282,7 +318,7 @@ let doorGeometry,openingFrame=0;
  }
  function syncDesk(){
    if(!deskVideo)return;
-   const active=!matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)').matches&&!mobile.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
+   const active=!window.BNDCinemaGeometry.studioMedia.matches&&!mobile.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
    if(!active){if(deskActive){deskEpoch++;deskVideo.pause();cancelDeskFrame();deskVideo.removeAttribute('data-ready');}deskActive=false;deskFinished=false;return;}
    if(!deskActive){deskActive=true;deskFinished=false;deskEpoch++;deskVideo.removeAttribute('data-ready');if(deskVideo.currentTime)deskVideo.currentTime=0;}
    if(!canAnimate()||deskFinished){deskVideo.pause();cancelDeskFrame();return;}
@@ -382,7 +418,9 @@ motion?.addEventListener('click',()=>{
 reducedMotion.addEventListener('change',labelMotion);
 window.addEventListener('pageshow',e=>{if(e.persisted){syncAmbient();syncDesk()}});
 function home(){
-  const phase=stage.dataset.phase,active=phase==='world'&&stage.dataset.view==='scene'&&(!location.hash||location.hash==='#book');
+  // Match core's chapter dispatch even for stale links such as #garden.
+  const phase=stage.dataset.phase;
+  const active=phase==='world'&&stage.dataset.view==='scene'&&!document.getElementById(location.hash.slice(1))?.classList.contains('chapter');
   stage.toggleAttribute('data-garden-home',active);
   if(phase==='intro'&&(activeGarden||settled||flight)){
     showArrival();releaseFlight();if(frameRequest&&intro.cancelVideoFrameCallback)intro.cancelVideoFrameCallback(frameRequest);frameRequest=0;
@@ -406,7 +444,7 @@ opening.addEventListener('loadstart',preparePage);
 for(const event of ['playing','pause','seeked','timeupdate','ended','loadeddata'])opening.addEventListener(event,syncOpeningFrame);
 document.addEventListener('visibilitychange',syncOpeningFrame);
 window.addEventListener('pagehide',stopOpeningFrame);
-selectMedia();new MutationObserver(home).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
+selectMedia();new MutationObserver(home).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view','data-garden-join']});
 new ResizeObserver(layout).observe(stage);window.addEventListener('hashchange',home);
 mobile.addEventListener('change',()=>{
   // Rotating the device never restarts the entrance: switch to the matching final artwork.

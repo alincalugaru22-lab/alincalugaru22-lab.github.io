@@ -52,12 +52,85 @@ allMoods.onclick=()=>{
 const bookmarkKey='bnd-reading-position-v1';
 let bookmarks={};try{const saved=JSON.parse(localStorage.getItem(bookmarkKey)||'{}');if(saved&&typeof saved==='object'&&!Array.isArray(saved))bookmarks=saved}catch{}
 const focusBtn=$('sr-focus'),themeBtn=$('sr-theme');let focused=false,textureJob=0;
-const themes=['paper','sepia','night'],themeNames={paper:'Paper',sepia:'Sepia',night:'Night'};
-let preferences={theme:'paper',zoom:false};
-try{const p=JSON.parse(localStorage.getItem('bnd-reader-prefs-v1')||'{}');if(themes.includes(p.theme))preferences.theme=p.theme;if(typeof p.zoom==='boolean')preferences.zoom=p.zoom}catch{}
-function savePreferences(){try{localStorage.setItem('bnd-reader-prefs-v1',JSON.stringify(preferences))}catch{}}
-function applyTheme(){root.dataset.readerTheme=preferences.theme;const label='Reading theme: '+themeNames[preferences.theme];themeBtn.title=label;themeBtn.setAttribute('aria-label',label)}
-themeBtn.onclick=()=>{if(busy)return;preferences.theme=themes[(themes.indexOf(preferences.theme)+1)%themes.length];applyTheme();savePreferences();cached=null;themeBtn.focus({preventScroll:true})};applyTheme();
+let preferences={zoom:false};
+try{const p=JSON.parse(localStorage.getItem('bnd-reader-prefs-v1')||'{}');if(typeof p.zoom==='boolean')preferences.zoom=p.zoom}catch{}
+function savePreferences(){
+ try{
+  const key='bnd-reader-prefs-v1',existing=JSON.parse(localStorage.getItem(key)||'{}');
+  localStorage.setItem(key,JSON.stringify({...existing,...preferences}));
+ }catch{}
+}
+// The reading palette belongs to this copy. Navigation still follows the actual entry point.
+const paletteKey='bnd-reading-paper-v1:', paletteChoices=new Map();
+const classic={paper:'Paper',sepia:'Sepia',night:'Night'};
+const palettes=[...Object.keys(moodMarks),...Object.keys(classic)];
+const paletteDialog=el('dialog');paletteDialog.id='sr-palette';
+paletteDialog.setAttribute('aria-labelledby','sr-palette-heading');
+root.append(paletteDialog);
+themeBtn.setAttribute('aria-haspopup','dialog');themeBtn.setAttribute('aria-controls',paletteDialog.id);
+function paletteLabel(id){
+ const mood=document.querySelector('.bnd-mood-choice[data-mood="'+id+'"] strong');
+ return mood?.textContent.trim()||paletteText(classic[id]||id);
+}
+function paletteText(value){
+ const fr={'Reading theme':'Thème de lecture',Automatic:'Automatique',Paper:'Papier',Sepia:'Sépia',Night:'Nuit',Close:'Fermer'};
+ return (window.V6I18n?.lang==='fr'&&fr[value])||t(value);
+}
+function automaticPalette(){
+ return root.dataset.moodOrigin||window.BNDReadingMood?.(selected.slug,selected.genre)||'paper';
+}
+function paletteChoice(){
+ const slug=selected.slug;
+ if(!paletteChoices.has(slug)){
+  let saved;try{saved=localStorage.getItem(paletteKey+slug)}catch{}
+  // A legacy global preference must not override each book’s own mood.
+  paletteChoices.set(slug,palettes.includes(saved)||saved==='auto'?saved:'auto');
+ }
+ return paletteChoices.get(slug);
+}
+function applyTheme(){
+ const choice=paletteChoice(),id=choice==='auto'?automaticPalette():choice;
+ if(Object.hasOwn(moodMarks,id))root.dataset.readingPalette=id;
+ else delete root.dataset.readingPalette;
+ root.dataset.readerTheme=id;
+ const label=paletteText('Reading theme')+': '+paletteLabel(id);
+ themeBtn.title=label;themeBtn.setAttribute('aria-label',label);
+ ++textureJob;cached=null;
+}
+function closePalette(){
+ if(paletteDialog.open)paletteDialog.close();
+ if(root.open&&reading)themeBtn.focus({preventScroll:true});
+}
+themeBtn.onclick=()=>{
+ if(busy||!reading||paletteDialog.open)return;
+ const title=el('h3',null,paletteText('Reading theme'));title.id='sr-palette-heading';
+ const close=el('button',null,'×');close.type='button';close.setAttribute('aria-label',paletteText('Close'));close.onclick=closePalette;
+ const head=el('div','sr-palette-heading');head.append(title,close);
+ const list=el('div','sr-palette-list'),chosen=paletteChoice();
+ for(const id of ['auto',...palettes]){
+   const auto=id==='auto',swatch=auto?automaticPalette():id;
+   const name=auto?paletteText('Automatic')+' · '+paletteLabel(swatch):paletteLabel(id);
+   const item=el('button',null,name);item.type='button';item.dataset.swatch=swatch;item.dataset.choice=id;
+   item.setAttribute('aria-pressed',String(id===chosen));
+   if(id===chosen)item.autofocus=true;
+   if(Object.hasOwn(classic,id))item.className='sr-classic';
+   item.onclick=()=>{
+    paletteChoices.set(selected.slug,id);
+    try{localStorage.setItem(paletteKey+selected.slug,id)}catch{}
+    applyTheme();closePalette();
+   };
+   list.append(item);
+ }
+ paletteDialog.replaceChildren(head,list);
+ paletteDialog.showModal();
+};
+paletteDialog.addEventListener('keydown',e=>e.stopPropagation());
+paletteDialog.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();closePalette()});
+paletteDialog.addEventListener('click',e=>{
+ if(e.target!==paletteDialog)return;
+ const b=paletteDialog.getBoundingClientRect();
+ if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closePalette();
+});
 const FREE_PAGE_LIMIT=15,ART_PAGE_LIMIT=5;
 function refreshBookmarks(){
  for(const link of document.querySelectorAll('.bnd-read-choice[data-reader-slug]')){
@@ -481,7 +554,21 @@ window.addEventListener('bnd:garden-playback',soundLabel);
   const rect=()=>{const r=book.getBoundingClientRect();return {W:r.width,H:r.height,w:r.width,h:r.height}};
   const density=()=>Math.min((navigator.deviceMemory||4)<=4?1.5:2,window.devicePixelRatio||1);
   function paintPaper(c,w,h){
-    c.fillStyle=preferences.theme==='night'?'#181c24':preferences.theme==='sepia'?'#eee0c2':'#f8efd9';c.fillRect(0,0,w,h);if(preferences.theme==='night')return;
+    const theme=root.dataset.readerTheme;
+    if(root.dataset.readingPalette){
+      // These two washes use the same positions and radii as the mood shelf.
+      const css=getComputedStyle(root);
+      c.fillStyle=css.getPropertyValue('--mp-paper').trim()||'#f8efd9';c.fillRect(0,0,w,h);
+      const glow=css.getPropertyValue('--mp-glow').trim();
+      if(glow)for(const [x,y,r] of [[1.1,1,.45],[-.15,.44,.54]]){
+        c.save();c.translate(x*w,y*h);
+        c.scale(Math.max(x,1-x)*w*Math.SQRT2,Math.max(y,1-y)*h*Math.SQRT2);
+        const g=c.createRadialGradient(0,0,0,0,0,r);
+        g.addColorStop(0,glow);g.addColorStop(1,glow+'00');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore();
+      }
+      return;
+    }
+    c.fillStyle=theme==='night'?'#181c24':theme==='sepia'?'#eee0c2':'#f8efd9';c.fillRect(0,0,w,h);if(theme!=='paper')return;
     c.save();c.translate(w*.60,h*.05);c.scale(w*.76,h*.80);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(255,248,234,.80)');g.addColorStop(1,'rgba(255,248,234,0)');c.fillStyle=g;c.fillRect(-2,-2,4,4);c.restore();
     const edge=c.createLinearGradient(0,0,w,0);edge.addColorStop(0,'rgba(179,149,89,.14)');edge.addColorStop(Math.min(.2,11/w),'transparent');edge.addColorStop(Math.max(.8,1-13/w),'transparent');edge.addColorStop(1,'rgba(179,149,89,.065)');c.fillStyle=edge;c.fillRect(0,0,w,h);
   }
@@ -649,9 +736,9 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  window.BNDAssets?.hydrate(root);page=0;busy=false;reading=false;started=false;
  modeLeaves={};modePositions={...restored?.bndReaderPositions};
  if(resume&&!modePositions.chapter)modePositions.chapter={page:saved.page,top:0};
- mode=restored?.bndReaderMode==='art'&&selected.illustrations?.length?'art':chapter?'chapter':'art';textParts();zoom=preferences.zoom;setFocus(false,false);font.setAttribute('aria-pressed',String(zoom));applyTheme();
+ mode=restored?.bndReaderMode==='art'&&selected.illustrations?.length?'art':chapter?'chapter':'art';textParts();zoom=preferences.zoom;setFocus(false,false);font.setAttribute('aria-pressed',String(zoom));
  root.style.setProperty('--font-size',zoom?'clamp(20px,2.9vmin,25px)':'clamp(17px,2.4vmin,22px)');root.dataset.readerMode='opening';$('ir-title').textContent=selected.title;$('sr-opening-title').textContent=selected.title;syncTrailerButton();
- sheet.lang=slug==='le-code-de-letincelle'?'fr':'en';setMoodOrigin(historyKind==='new'?trigger?.closest?.('#bnd-mood-dialog[open]')?.dataset.theme:readerState()?.bndMoodOrigin?.theme);$('sr-opening-back').textContent=t('Books');$('sr-skip').textContent=t('Skip opening');prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();
+ sheet.lang=slug==='le-code-de-letincelle'?'fr':'en';setMoodOrigin(historyKind==='new'?trigger?.closest?.('#bnd-mood-dialog[open]')?.dataset.theme:readerState()?.bndMoodOrigin?.theme);applyTheme();$('sr-opening-back').textContent=t('Books');$('sr-skip').textContent=t('Skip opening');prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();
  opening.hidden=false;reader.hidden=false;reader.inert=true;reader.setAttribute('aria-hidden','true');movie.classList.remove('sr-playing');film.pause();film.currentTime=0;film.playbackRate=1.28;
  readerHash=location.hash;root.showModal();enterHistory(slug,historyKind);paginate();if(restored&&Number.isSafeInteger(restored.bndReaderPage))page=Math.max(0,Math.min(restored.bndReaderPage,pages.length));else if(resume&&mode!=='art')page=Math.min(saved.page,Math.max(0,pages.length-1));draw(illustration);if(!direct&&coverReady){setupInk();renderTrack(0)}window.dispatchEvent(new Event('reader-open'));$('sr-opening-back').focus({preventScroll:true});
  if(direct||!coverReady||!chapter){enterReading();return}
@@ -681,7 +768,7 @@ function restoreOriginFocus(target,hash){
   if(document.activeElement===document.body||document.activeElement===document.documentElement)target.focus({preventScroll:true});
  },0);
 }
-function cleanUp(keepHistory=false,fromNavigation=false){++gen;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');film.pause();started=false;reading=false;window.dispatchEvent(new Event('reader-close'));if(!fromNavigation||!readerState())lastFocus?.focus?.({preventScroll:true});
+function cleanUp(keepHistory=false,fromNavigation=false){if(paletteDialog.open)paletteDialog.close();++gen;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');film.pause();started=false;reading=false;window.dispatchEvent(new Event('reader-close'));if(!fromNavigation||!readerState())lastFocus?.focus?.({preventScroll:true});
  if(!keepHistory&&!fromNavigation){
   const state=readerState(),depth=state?.bndReaderDepth;
   if(Number.isSafeInteger(depth)&&depth>0){historyClosing=true;history.go(-depth)}
@@ -720,7 +807,7 @@ function resizeReader(){
 }
 document.addEventListener('visibilitychange',()=>{if(!root.open||reading)return;if(document.hidden){clearTimeout(timer);timer=0;film.pause()}else if(started){armTimeout();film.play().catch(enterReading)}});
 reduced.addEventListener?.('change',()=>{if(root.open&&!reading&&reduced.matches)enterReading()});
-window.addEventListener('v6:language-ready',()=>{refreshBookmarks();if(!root.open||busy)return;syncTrailerButton();setMoodOrigin(root.dataset.moodOrigin);setFocus(focused,false);readCatalog().then(updateSeries).catch(()=>{});prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();draw()});
+window.addEventListener('v6:language-ready',()=>{refreshBookmarks();if(!root.open||busy)return;syncTrailerButton();setMoodOrigin(root.dataset.moodOrigin);applyTheme();setFocus(focused,false);readCatalog().then(updateSeries).catch(()=>{});prev.textContent=t('Previous');next.textContent=t('Next');soundLabel();draw()});
 function cancelOnNavigation(event){
  const target=readerState();
  if(event.type==='hashchange'&&target)return; // popstate owns managed reader entries

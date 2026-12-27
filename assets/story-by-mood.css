@@ -33,29 +33,30 @@
 @font-face{font-family:MoodText;src:url(fonts/mood-italic.woff2) format('woff2');font-style:italic;font-display:swap}
 @font-face{font-family:MoodLabel;src:url(fonts/mood-label.woff2) format('woff2');font-weight:700;font-display:swap}
 
-:is(#bnd-mood-dialog[data-theme="calm"],#individual-reader[data-mood-origin="calm"]){
+:is(#bnd-mood-dialog[data-theme="calm"],#individual-reader[data-reading-palette="calm"],#sr-palette [data-swatch="calm"]){
  --mp-paper:#f8f2e4;--mp-ink:#223a32;--mp-primary:#355749;--mp-glow:#dce9dd;--mp-accent:#7d632f;
 }
-:is(#bnd-mood-dialog[data-theme="mystery"],#individual-reader[data-mood-origin="mystery"]){
+:is(#bnd-mood-dialog[data-theme="mystery"],#individual-reader[data-reading-palette="mystery"],#sr-palette [data-swatch="mystery"]){
  --mp-paper:#142437;--mp-ink:#fff2da;--mp-primary:#eed5a5;--mp-glow:#33465d;--mp-accent:#f1cd8a;
 }
-:is(#bnd-mood-dialog[data-theme="adventure"],#individual-reader[data-mood-origin="adventure"]){
+:is(#bnd-mood-dialog[data-theme="adventure"],#individual-reader[data-reading-palette="adventure"],#sr-palette [data-swatch="adventure"]){
  --mp-paper:#f9efd8;--mp-ink:#352e1b;--mp-primary:#64451e;--mp-glow:#eddbb6;--mp-accent:#774c1d;
 }
-:is(#bnd-mood-dialog[data-theme="romance"],#individual-reader[data-mood-origin="romance"]){
+:is(#bnd-mood-dialog[data-theme="romance"],#individual-reader[data-reading-palette="romance"],#sr-palette [data-swatch="romance"]){
  --mp-paper:#fff4ed;--mp-ink:#43202a;--mp-primary:#78384a;--mp-glow:#f7dbd7;--mp-accent:#8d424e;
 }
-:is(#bnd-mood-dialog[data-theme="laughter"],#individual-reader[data-mood-origin="laughter"]){
+:is(#bnd-mood-dialog[data-theme="laughter"],#individual-reader[data-reading-palette="laughter"],#sr-palette [data-swatch="laughter"]){
  --mp-paper:#fff6df;--mp-ink:#27293d;--mp-primary:#923d25;--mp-glow:#ffe3ba;--mp-accent:#8b4324;
 }
-:is(#bnd-mood-dialog[data-theme="children"],#individual-reader[data-mood-origin="children"]){
+:is(#bnd-mood-dialog[data-theme="children"],#individual-reader[data-reading-palette="children"],#sr-palette [data-swatch="children"]){
  --mp-paper:#f9f6e8;--mp-ink:#343226;--mp-primary:#36574c;--mp-glow:#d7ecdf;--mp-accent:#745827;
 }
-#individual-reader[data-mood-origin]{--mp-detail:var(--mp-accent)}
-#individual-reader[data-mood-origin="mystery"]{--mp-detail:#344664}
+#individual-reader[data-reading-palette]{--mp-detail:var(--mp-accent)}
 #bnd-mood-dialog[data-theme]{
  --mood-paper:var(--mp-paper);--mood-ink:var(--mp-ink);--mood-accent:var(--mp-primary);
  --mood-muted:var(--mp-ink);--mood-line:color-mix(in srgb,var(--mp-primary) 35%,transparent);
+}
+:is(#bnd-mood-dialog[data-theme],#individual-reader[data-reading-palette]){
  --mp-wash:radial-gradient(ellipse at -15% 44%,var(--mp-glow),transparent 54%),
            radial-gradient(ellipse at 110% 100%,var(--mp-glow),transparent 45%),var(--mp-paper);
 }
@@ -699,12 +700,82 @@
   grid-template-rows:auto auto 1fr auto;column-gap:clamp(18px,2vw,34px);row-gap:6px;
   text-align:left;justify-items:start;max-width:650px;
   padding:clamp(16px,2.4vh,26px) clamp(20px,2vw,34px);
-  margin:6px 0 clamp(20px,3vh,36px);background:var(--mp-wash);
-  border-radius:3px;box-shadow:0 12px 40px #0003
+  margin:6px 0 clamp(20px,3vh,36px);
+  /* The film remains visible between the letters, even over bright water. */
+  color:var(--mood-ink);text-shadow:0 0 2px #000,0 1px 4px #000,0 2px 10px #000c
  }
  #bnd-mood-dialog[data-theme="calm"][data-live-calm] #bnd-mood-recommendation:not([hidden]){margin-inline:auto}
  #bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-featured{grid-column:1;grid-row:1/-1;align-self:center;margin:0}
- #bnd-mood-dialog[data-theme] #bnd-mood-recommendation blockquote{font-size:clamp(16px,1.28vw,19px);max-width:100%}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation h3{color:var(--mood-accent)}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation blockquote{font-size:clamp(16px,1.28vw,19px);max-width:100%;text-shadow:inherit}
  #bnd-mood-dialog[data-theme] #bnd-mood-recommendation cite{max-width:100%;font-size:clamp(25px,2.3vw,34px)}
  #bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-quote-actions{justify-content:start}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation .bnd-mood-quote-open{color:#243629;background:#f1dfbf}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation button{color:inherit;text-shadow:inherit}
+ #bnd-mood-dialog[data-theme] #bnd-mood-recommendation :is(a,button):focus-visible{
+  outline-color:var(--mood-ink);box-shadow:0 0 0 8px #08130fe6
+ }
+}
+
+/* Continuous pocket-size mood world: no paper under covers or between rows. */
+@media not all and (min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme][data-live-calm]{
+  background:#101a1a;--mood-ink:#fff8e9;--mood-muted:#fff2dc;
+  --mood-accent:#f5dbad;--mood-line:#eddbc44d;color:var(--mood-ink)
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-experience{
+  position:relative;isolation:isolate;background:transparent;color:var(--mood-ink)
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene{
+  background:transparent;isolation:auto
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene .bnd-calm-backdrop{
+  display:block;position:fixed;inset:0;width:100%;height:100%;
+  z-index:-1;pointer-events:none;background:#142018;grid-area:auto
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-calm-backdrop :is(img,video){
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-calm-backdrop::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#07101466 0%,#07101491 40%,#071014a3 100%)
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene img.bnd-mood-scene-art,
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene::after{display:none}
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-shelf{
+  background:transparent;box-shadow:none;color:var(--mood-ink)
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation:not([hidden]),
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-book{
+  background:none;border:0;box-shadow:none;color:var(--mood-ink);
+  text-shadow:0 0 2px #000,0 1px 3px #000,0 2px 8px #000d
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation h3,
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-book .bnd-mood-read{
+  color:var(--mood-accent);text-shadow:inherit
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation :is(cite,blockquote,button),
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-book :is(strong,small){
+  color:inherit;text-shadow:inherit
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation .bnd-mood-quote-open{
+  color:#182622;background:#f1dfbf;text-shadow:none
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-experience[data-scrolled] .bnd-mood-scene-nav{
+  background:transparent;box-shadow:none;pointer-events:none
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-experience[data-scrolled] .bnd-mood-scene-nav :is(.bnd-mood-back,.bnd-mood-close,#bnd-mood-sound){
+  background:#101b19de;border-color:#ffe8b884;color:#fff4da;text-shadow:0 1px 2px #000;pointer-events:auto
+ }
+ #bnd-mood-dialog[data-theme][data-live-calm] :is(button,a):focus-visible{
+  outline-color:#fff1cd
+ }
+}
+@media (orientation:portrait){
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] .bnd-calm-backdrop :is(img,video){object-position:28% center}
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-calm-backdrop :is(img,video){object-position:72% center}
+ #bnd-mood-dialog[data-theme="adventure"][data-live-calm] .bnd-calm-backdrop :is(img,video){object-position:58% center}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm] .bnd-calm-backdrop :is(img,video){object-position:83% center}
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm] .bnd-calm-backdrop :is(img,video){object-position:78% center}
+ #bnd-mood-dialog[data-theme="children"][data-live-calm] .bnd-calm-backdrop :is(img,video){object-position:18% center}
 }

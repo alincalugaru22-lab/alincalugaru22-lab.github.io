@@ -1,8 +1,8 @@
-@font-face{font-family:MagnoliaApproved;src:url('/garden/petal-calligraphy.otf') format('opentype');font-weight:400;font-display:swap}
+@font-face{font-family:MagnoliaApproved;src:url('/garden/petal-calligraphy.otf') format('opentype');unicode-range:U+0100-2001,U+2003-2012,U+2016,U+201F,U+2023-2025,U+2027-202F,U+2031,U+2034-2038,U+203B,U+203D,U+203F-2043,U+2045-10FFFF;font-weight:400;font-display:swap}
 /* Approved closed door and garden use one continuous frame. Other V6 views are unchanged. */
-body.v6-responsive:has(>#book[data-view="entrance"]),body.v6-responsive:has(>#book[data-phase="world"][data-view="scene"][data-garden-home]){grid-template-rows:100svh auto!important;place-items:start center}
-body.v6-responsive:has(>#book[data-view="entrance"])>:is(.bnd-primary-header,.site-directory,.v6-desktop-backdrop),body.v6-responsive:has(>#book[data-garden-home][data-view="scene"])>:is(.bnd-primary-header,.site-directory,.v6-desktop-backdrop){display:none!important}
-body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-phase="world"][data-view="scene"][data-garden-home]{width:100vw!important;max-width:none!important;height:100svh!important;min-height:0!important;max-height:none!important;margin:0!important;aspect-ratio:auto!important;border-radius:0!important;mask-image:none!important;-webkit-mask-image:none!important;box-shadow:none!important;overflow:hidden!important;background:#241511!important;--bnd-wide-garden:0!important}
+body.v6-responsive:has(>#book[data-view="entrance"]),body.v6-responsive:has(>#book[data-phase="world"][data-view="scene"][data-garden-home]){grid-template-rows:100svh auto!important;grid-template-rows:100dvh auto!important;place-items:start center}
+body.v6-responsive:has(>#book[data-view="entrance"])>:is(.bnd-primary-header,.site-directory,.site-overview,.v6-desktop-backdrop),body.v6-responsive:has(>#book[data-garden-home][data-view="scene"])>:is(.bnd-primary-header,.site-directory,.site-overview,.v6-desktop-backdrop){display:none!important}
+body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-phase="world"][data-view="scene"][data-garden-home]{width:100vw!important;max-width:none!important;height:100svh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;aspect-ratio:auto!important;border-radius:0!important;mask-image:none!important;-webkit-mask-image:none!important;box-shadow:none!important;overflow:hidden!important;overflow:clip!important;background:#241511!important;--bnd-wide-garden:0!important}
 #book[data-view="entrance"] :is(#film,#entrance-fallback,.papyrus-note){visibility:hidden!important}
 #book[data-view="entrance"] .cover{opacity:0!important;pointer-events:none!important}
 #book[data-view="entrance"] .cover *{pointer-events:none!important}
@@ -26,7 +26,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-pha
 #book[data-garden-home] #world-scene>img{opacity:1!important}
 #book[data-garden-home] #world-scene[data-ready][data-frame-ready] #world-film{opacity:1!important}
 #book[data-garden-home] #world-scene[data-ready][data-frame-ready] #world-tail[data-tail-active]{opacity:1!important}
-#book #world-choices{inset:0!important;overflow:hidden;pointer-events:none;z-index:3;opacity:1!important}
+#book #world-choices{inset:0!important;overflow:hidden;overflow:clip;pointer-events:none;z-index:3;opacity:1!important}
 #bnd-garden-text{position:absolute;left:50%;top:50%;width:var(--garden-base-w,1280px);height:var(--garden-base-h,720px);transform:translate(-50%,-50%) scale(var(--garden-sx,1),var(--garden-sy,1));transform-origin:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .26s ease}
 #book[data-petals-visible][data-garden-home] #bnd-garden-text{opacity:1;visibility:visible}
 #book #world-choices .bnd-petal{position:absolute!important;left:var(--x)!important;top:var(--y)!important;transform:translate(-50%,-50%) rotate(var(--angle))!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;color:#000!important;font:400 var(--size)/1 MagnoliaApproved,Georgia,serif!important;white-space:nowrap;margin:0!important;padding:0!important;text-decoration:none;text-shadow:none!important;background:none!important;border:0!important;letter-spacing:0!important;width:var(--tw)!important;height:var(--th)!important;animation:none!important;filter:none!important;pointer-events:none}
@@ -47,7 +47,6 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-pha
  #book #world-choices .step--about{--x:395.1px;--y:687.7px;--angle:-.25deg;--size:49px;--tw:270px;--th:91px}
  #book #world-choices .step--contact{--x:448px;--y:591.4px;--angle:.66deg;--size:42px;--tw:240px;--th:84px}
 }
-#book[data-garden-home] #world-controls{inset:auto 12px 10px auto!important;width:min(290px,calc(100% - 24px))!important;transform:none!important;opacity:.92!important;background:#211e19b8!important;border:0!important;border-radius:7px!important;z-index:6!important;box-shadow:none!important}
 #book[data-garden-home] #world-controls button{font:400 15px/1.2 Georgia,serif!important;color:#fff4dc!important;text-shadow:none!important;min-height:44px!important}
 @media(prefers-reduced-motion:reduce){#bnd-garden-text{transition:none}}
 /* Calibrated spine tracking: the original video is untouched, and the HTML follows its actual movement. */
@@ -87,7 +86,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 .bnd-spine-leather{mask-image:none}
 .bnd-spine-letter{font-weight:600;letter-spacing:.025em;transform:translate(-50%,-50%) rotate(90deg);text-shadow:0 .4px .3px #442818}
 #book[data-garden-home][data-petals-visible] #bnd-garden-text{transition:none!important;opacity:1!important;visibility:visible!important}
-@font-face{font-family:MagnoliaApproved;src:url('/garden/v6-calligraphy.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:MagnoliaApproved;src:url('/garden/v6-calligraphy.woff') format('woff'),url('/garden/petal-calligraphy.otf') format('opentype');unicode-range:U+0000-00FF,U+2002,U+2013-2015,U+2017-201E,U+2020-2022,U+2026,U+2030,U+2032-2033,U+2039-203A,U+203C,U+203E,U+2044;font-weight:400;font-display:swap}
 @font-face{font-family:BNDSpine;src:url('/entrance/v6-spine.woff') format('woff');font-weight:700;font-display:swap}
 #bnd-approved-door .bnd-door-desktop{display:block!important;top:var(--door-top,50%)}
 .bnd-door-room{width:100%;height:100%;object-fit:fill;display:block}
@@ -97,7 +96,6 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 #book[data-garden-home] #world-scene>:is(img,video),#bnd-garden-text{left:var(--garden-left,50%)!important;top:var(--garden-top,50%)!important}
 #book #world-choices .bnd-petal a{min-height:var(--touch-min,44px)!important}
 #book[data-garden-home][data-petals-visible] #bnd-garden-text{z-index:4!important}
-#book[data-garden-home] #world-controls{background:linear-gradient(180deg,#211e19ce,#181610d9)!important;border:1px solid #fff4d824!important;backdrop-filter:blur(8px);width:min(270px,calc(100% - 24px))!important;bottom:max(10px,env(safe-area-inset-bottom))!important}
 #book[data-view="entrance"] .entrance-controls{backdrop-filter:blur(8px);background:#201a16b3!important}
 /* The note must never share screen space with the desktop action strip. */
 @media(min-aspect-ratio:4/5) and (min-width:880px){
@@ -125,7 +123,6 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 }
 /* One entrance, one landing; only the natural environment continues moving. */
 #book #world-motion{display:none!important}
-#book[data-garden-home] #world-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;width:min(192px,calc(100% - 24px))!important}
 #book[data-garden-home][data-garden-finished] #world-film{display:none!important;opacity:0!important;visibility:hidden!important}
 #book[data-garden-home] #world-tail{display:block!important;visibility:visible!important;opacity:0!important;pointer-events:none;transition:opacity .45s linear!important}
 #book[data-garden-home][data-garden-finished] #world-tail[data-nature-active]{visibility:visible!important;opacity:1!important;z-index:2}
@@ -258,3 +255,93 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
   mask-composite:intersect
  }
 }
+
+/* Use a single HTML surface for the four inscriptions. The first moving
+   layer blends out independently, leaving the glyphs and hit regions intact. */
+#book[data-studio-take]:is([data-phase="opening"],[data-garden-join]) > video#opening-film {
+ display:block!important;position:absolute!important;visibility:visible!important;
+ z-index:2!important;pointer-events:none!important;inset:auto!important;
+ top:var(--take-y,50%)!important;left:var(--take-x,50%)!important;
+ width:var(--take-w,100%)!important;height:var(--take-h,100%)!important;
+ transform:translate(-50%,-50%)!important;object-fit:fill!important;
+ opacity:var(--take-opacity,1)!important;transition:none!important;
+ mask-image:none!important;filter:none!important
+}
+#book[data-studio-take][data-phase="opening"]::before {
+ content:"";position:absolute;inset:-32px;pointer-events:none;z-index:0;
+ background:url(/entrance/studio-gemini.webp) center/cover no-repeat;
+ filter:blur(20px) brightness(.70)
+}
+#book[data-studio-take][data-phase="opening"] .entrance-controls {
+ left:auto!important;right:max(12px,env(safe-area-inset-right))!important;
+ bottom:max(12px,env(safe-area-inset-bottom))!important;
+ width:auto!important;max-width:90vw!important;display:flex!important;
+ border-radius:6px;transform:none!important;transition:none!important
+}
+#book[data-studio-take][data-phase="opening"] .entrance-controls #return-library {display:none!important}
+/* Keep the actual garden still beneath the last shot. A paused video
+   surface may contain the phone player's start icon, even without controls. */
+#book[data-garden-home] #world-scene #world-tail:not([data-nature-active]),
+#book[data-garden-join] #world-scene #world-tail {
+ visibility:hidden!important;opacity:0!important;transition:none!important
+}
+#world-tail::-webkit-media-controls-start-playback-button{display:none!important}
+#book[data-garden-join][data-garden-home] #world-choices {z-index:4!important}
+@keyframes magnolia-ink {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference) {
+ #book[data-garden-join] #bnd-garden-text .bnd-petal {
+  animation:magnolia-ink 540ms ease-out both;
+ }
+ #book[data-garden-join] #bnd-garden-text .step--library {animation-delay:85ms}
+ #book[data-garden-join] #bnd-garden-text .step--about {animation-delay:170ms}
+ #book[data-garden-join] #bnd-garden-text .step--contact {animation-delay:255ms}
+ #book[data-garden-join] #bnd-garden-text .bnd-petal:focus-within {animation:none}
+}
+@media(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5) {
+ #book[data-view="entrance"]:is([data-phase="loading"],[data-phase="opening"]) #entrance-controls.entrance-controls{
+  display:flex!important;left:auto!important;right:14px!important;
+  bottom:14px!important;width:max-content!important;transform:none!important;
+  max-width:80vw!important;gap:4px!important
+ }
+ #book[data-view="entrance"]:is([data-phase="loading"],[data-phase="opening"]) #entrance-controls #return-library {display:none!important}
+ #book[data-view="entrance"]:is([data-phase="loading"],[data-phase="opening"]) #entrance-controls > button{
+  width:auto!important;min-height:44px!important;padding:8px 12px!important;white-space:nowrap!important
+ }
+}
+#book[data-phase="world"]:not([data-garden-home]) > :is(#world-choices,#world-controls){visibility:hidden!important;display:none!important}
+
+/* A single return target above the garden, clear of the moving petals and fullscreen. */
+#book{
+    --home-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M2.5 10 12 2.5 21.5 10M5 8v12.5h5v-7h4v7h5V8'/%3E%3C/svg%3E");
+}
+#book[data-phase="world"][data-view="scene"][data-garden-home] > #world-controls:not([hidden]){
+ position:absolute!important;inset:0!important;z-index:18!important;
+ display:block!important;width:auto!important;max-width:none!important;height:auto!important;
+ padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;
+ background:none!important;backdrop-filter:none!important;transform:none!important;
+ opacity:1!important;visibility:visible!important;pointer-events:none!important
+}
+#book[data-garden-home] #world-controls:not([hidden]) > :is(#world-return,#world-sound):not([hidden]){
+ position:absolute!important;inset:max(12px,env(safe-area-inset-top)) auto auto max(12px,env(safe-area-inset-left));
+ display:inline-flex!important;align-items:center;justify-content:center;gap:8px;
+ min-width:44px;min-height:44px;box-sizing:border-box;pointer-events:auto!important;
+ margin:0;padding:0 var(--garden-sound-pad,15px)!important;border:1px solid #fff1c886!important;border-radius:26px!important;
+ background:#161911e0!important;box-shadow:0 2px 8px #100c052b!important;color:#fff4dc!important;
+ font:400 16px/1.2 Georgia,serif;text-decoration:none;
+}
+#book[data-garden-home] #world-controls:not([hidden]) > #world-return:not([hidden]){
+ inset:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) auto auto!important;
+ min-width:106px!important;min-height:46px!important;opacity:1!important;
+ background:#141a13eb!important;border:1px solid #f6dda4d6!important;border-radius:26px!important;
+ color:#fff1ce!important;font:600 15px/1.18 Georgia,serif!important;letter-spacing:.065em!important;
+ text-transform:uppercase;gap:9px!important;padding:0 16px!important;text-shadow:none!important;
+ box-shadow:0 2px 10px #08090447!important;transition:background .16s ease;
+}
+#book[data-garden-home] #world-controls:not([hidden]) > #world-return:not([hidden])::before{
+ content:""!important;display:block!important;position:static!important;flex:0 0 19px!important;
+ width:19px!important;height:19px!important;transform:none!important;margin:0!important;
+ background:currentColor!important;opacity:1!important;
+ -webkit-mask:var(--home-mark) center/contain no-repeat!important;mask:var(--home-mark) center/contain no-repeat!important
+}
+#book[data-garden-home] #world-controls:not([hidden]) > #world-return:not([hidden]):hover{background:#32432e!important}
+#book[data-garden-home] #world-controls > button:focus-visible{outline:2px solid #fff6cf!important;outline-offset:3px}

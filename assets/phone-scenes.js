@@ -18,8 +18,6 @@
       label(document.getElementById('entrance-music'),music);
       label(document.getElementById('world-sound'),t('Garden music'));
       label(document.getElementById('library-sound'),t('Garden music'));
-      label(document.getElementById('library-home'),t('Door'));
-      label(document.getElementById('world-return'),t('Door'));
       if (book.querySelector('#literary-universe[aria-hidden=false], #library-index[aria-hidden=false], #latitude-atlas[aria-hidden=false]')) {
         label(book.querySelector('.chapter-sound'),t('Garden music'));
         return;

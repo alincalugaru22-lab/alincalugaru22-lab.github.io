@@ -222,6 +222,12 @@ function belongs(id,genre){
  if(id==='laughter')return /comedy|humor|humour|satire/.test(g);
  return false;
 }
+// Books appearing on several shelves use their matching genre on a direct visit.
+window.BNDReadingMood=(slug,genre='')=>{
+ const ids=Object.keys(moods),shelves=ids.filter(id=>moods[id].picks.includes(slug));
+ const candidates=shelves.length?shelves:ids;
+ return candidates.find(id=>belongs(id,genre||''))||shelves[0]||'calm';
+};
 function readingLink(slug){return '/?read='+encodeURIComponent(slug)+'&skiptrailer=1#library'}
 function bookImage(slug,featured=false){
  const cover=document.createElement('img');

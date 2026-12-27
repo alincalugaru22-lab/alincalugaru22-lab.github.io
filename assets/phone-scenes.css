@@ -1,6 +1,7 @@
 /* Reuse the scene controls, links and pressed state already owned by the player. */
-@media (max-width:600px), (max-width:999px) and (max-height:500px) and (orientation:landscape) {
+@media (max-width:600px), (max-width:999px) and (max-height:500px) and (orientation:landscape), (min-width:480px) and (max-height:599px) and (min-aspect-ratio:8/5) {
   #book {
+    --garden-sound-pad:0;
     --edge-top:max(10px,env(safe-area-inset-top));
     --edge-left:max(14px,env(safe-area-inset-left));
     --edge-right:max(14px,env(safe-area-inset-right));
@@ -10,7 +11,6 @@
     --speaker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3Z M16 10l5 5m0-5-5 5'/%3E%3C/svg%3E");
     --waves:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3Z M15.5 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E");
     --book-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 6.5Q7 3 2 5v14q5-2 10 1.5Q17 17 22 19V5q-5-2-10 1.5V20'/%3E%3C/svg%3E");
-    --door-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 20h4V4h10q1 0 1 1v15h2m-5 0h3M8 4l8-2v20l-8-2'/%3E%3Ccircle cx='13' cy='12' r='.5'/%3E%3C/svg%3E");
   }
   /* The bench keeps its native film geometry and all three book links. */
   #book #library-world[aria-hidden="false"] .library-controls{
@@ -23,7 +23,7 @@
     right:calc(var(--edge-right) + 50px)!important;
   }
   #book #library-world[aria-hidden="false"] .library-controls #library-home{
-    --mark:var(--door-mark);right:var(--edge-right)!important;left:auto!important;
+    --mark:var(--home-mark);right:var(--edge-right)!important;left:auto!important;
   }
   #book #library-world[aria-hidden="false"] .library-controls #library-sound{
     left:calc(var(--edge-left) + 50px)!important;right:auto!important;--mark:var(--speaker);
@@ -127,7 +127,7 @@
   #book #library-index .book-filters label[for="book-genre"]{display:none!important}
   #book #library-index .book-filters label[for="book-lang"]{grid-column:1/-1}
   #book:is([data-view="entrance"],[data-garden-home]) button#scene-motion:not([hidden]){left:var(--edge-left)!important;right:auto!important}
-  #book #world-controls #world-return{--mark:var(--door-mark)}
+  #book #world-controls #world-return{--mark:var(--home-mark)}
   #book #literary-universe[aria-hidden="false"] a.literary-back{--mark:var(--book-mark);max-width:calc(100% - var(--edge-left) - var(--edge-right) - 54px)!important}
   #book #library-world[aria-hidden="false"] .library-controls :is(#library-sound,#library-home),
   #book #library-world[aria-hidden="false"] button#library-motion,

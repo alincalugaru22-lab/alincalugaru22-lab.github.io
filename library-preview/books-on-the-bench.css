@@ -1,0 +1,283 @@
+/* Desktop only. Anchor the edge of the tabletop to the same horizon at all sizes. */
+#book #library-world[data-shelf] {
+  --empty-bench:url('/library-preview/bench-pond-v11.webp');
+  --library-backdrop:var(--empty-bench)!important;
+  --brass:#f5e1b4;
+  --ink:#191a12;
+  --shade:linear-gradient(180deg,#202517ed,#181c13de);
+}
+#book #library-world[data-shelf] .library-scene[data-layout] {
+  /* Keep the cascade in the gap between the centre and right volumes.
+     The table remains on the original 78% horizon. */
+  --view-w:max(107vw,173.334dvh);
+  width:var(--view-w)!important;
+  left:max(calc(100% - var(--view-w)*.5),calc(70% - var(--view-w)*.231))!important;
+  top:78%!important;
+  bottom:auto!important;
+  transform:translate(-50%,-78%)!important;
+  background:var(--empty-bench) center / 100% 100% no-repeat;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+  pointer-events:none;
+}
+#library-world[data-shelf] :is(#library-island,.book-navigation) {display:none!important}
+/* The actual covers rise over the recorded petals. Only the original menu
+   plates contain painted titles. They are never used on the desktop shelf. */
+#book #library-world[data-shelf] .library-scene #library-film[data-ready] {
+  opacity:1;
+  transition:none;
+}
+#book #library-world[data-shelf][data-bloom] .bench-book:not([inert]) {
+  --p:var(--settle,0);
+  --x:calc(var(--petal-x,0px) * (1 - var(--p)) + var(--i) * var(--stride) * var(--p));
+  --y:calc(var(--petal-y,0px) * (1 - var(--p)) + var(--lift) * var(--p));
+  opacity:var(--appear,0);
+  transform:translate3d(calc(-50% + var(--x)),var(--y),0) scale(calc(var(--scale) * (.87 + .13 * var(--p))));
+  transition:none;
+}
+#book #library-world[data-bloom] .bench-folio {opacity:var(--appear,0)}
+#book #library-world[data-bloom] :is(.bench-row,.bench-folio,.bench-book) {pointer-events:none}
+#library-world[data-shelf]::after {
+  content:"";
+  pointer-events:none;
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,#0d180a52,transparent 16%,transparent 76%,#160c0714 87%,#180e0c52),
+    radial-gradient(ellipse at 50% 49%,transparent 52%,#0f120827 96%);
+  z-index:1;
+}
+#library-world .bench[hidden] {display:none!important}
+#library-world .bench {
+  --height:min(55dvh,34vw);
+  --width:calc(var(--height) * .667);
+  --stride:min(32.5vw,calc(21vw + 20dvh));
+  --depth:calc(var(--width) * .245);
+  position:absolute;
+  z-index:2;
+  inset:0;
+  isolation:isolate;
+  outline:none;
+  color:var(--brass);
+  pointer-events:none;
+  font:500 17px/1.1 Georgia,serif;
+}
+.bench-row {
+  position:absolute;
+  inset:calc(89% - var(--height) - 5dvh) 0 8%;
+  touch-action:pan-y pinch-zoom;
+  user-select:none;
+  -webkit-user-select:none;
+  pointer-events:auto;
+}
+#library-world .bench button {
+  position:relative;
+  display:grid;
+  place-items:center;
+  appearance:none;
+  border:0;
+  padding:0;
+  margin:0;
+  border-radius:0;
+  background:none;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#library-world .bench .bench-book {
+  --scale:.89;
+  --lift:-2.7dvh;
+  --angle:18deg;
+  --spin:-1.6deg;
+  --size:calc(var(--height) * var(--ratio,.667));
+  position:absolute;
+  bottom:max(3dvh,calc(74px - 8dvh));
+  left:50%;
+  height:var(--height);
+  width:var(--size);
+  transform-origin:center bottom;
+  transform:translate3d(calc(-50% + var(--i) * var(--stride)),var(--lift),0) scale(var(--scale));
+  transition:transform .82s cubic-bezier(.32,.02,.16,1), opacity .55s ease, visibility 0s;
+}
+.bench-book[data-slot="-2"] {--i:-2}
+.bench-book[data-slot="-1"] {--i:-1}
+#library-world .bench .bench-book[data-slot="0"] {
+  --i:0; --lift:0px; --scale:1; --angle:13deg; --spin:-1deg;
+}
+#library-world .bench .bench-book[data-slot="1"] {--i:1;--angle:20deg;--spin:-1.6deg}
+.bench-book[data-slot="2"] {--i:2}
+#library-world .bench .bench-book[inert] {visibility:hidden;opacity:0;pointer-events:none;transition-delay:0s,0s,.55s}
+#library-world .bench-book::before {
+  content:"";
+  display:block;
+  position:absolute;
+  width:131%;height:13%;
+  left:-15%;bottom:-5%;
+  opacity:.88;
+  background:radial-gradient(closest-side,#0f0604d6,#1a0d06a8 42%,#15080350 75%,transparent);
+  transform:rotate(-3.3deg) skewX(15deg);
+  filter:blur(3px);
+}
+#library-world .bench-book::after {
+  content:"";
+  display:block;
+  position:absolute;
+  inset:auto -1% -2% -2%;
+  height:5%;
+  transform:rotate(-3deg);
+  background:linear-gradient(90deg,#100803b6,#1a0e0690 85%,transparent);
+  filter:blur(5px);
+}
+.bench-volume {
+  display:block;
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+  transform:perspective(calc(var(--width) * 5.2)) rotateZ(var(--spin)) rotateX(-6deg) rotateY(var(--angle));
+  transition:transform .78s cubic-bezier(.32,.02,.16,1);
+  pointer-events:none;
+}
+.bench-volume::before,.bench-volume::after,.bench-face,.bench-spine {
+  position:absolute;
+  inset:0;
+  display:block;
+  background:var(--binding,#322218);
+}
+.bench-volume::before {
+  content:"";
+  height:var(--depth);
+  transform-origin:center top;
+  transform:rotateX(90deg) translateY(-100%);
+  border-block:calc(var(--width) * .009) solid var(--binding,#352218);
+  background:linear-gradient(90deg,#664c30 0%,#bea477 2%,transparent 7%,#fff5cf3b 86%,#775b365e),
+    repeating-linear-gradient(#eddfbc 0 1px,#c9b894 1px 2px,#e6d3ac 2px 3px);
+}
+.bench-volume::after {
+  content:"";
+  transform:translateZ(calc(-1 * var(--depth)));
+  box-shadow:inset 0 0 0 1px #0005;
+}
+.bench-spine {
+  width:var(--depth);
+  display:grid;
+  place-items:center;
+  transform-origin:left center;
+  transform:rotateY(-90deg) translateX(-99%);
+  border-radius:7% 0 0 7%;
+  background:linear-gradient(90deg,#0009,#fff4d629 20%,#fff0c30a 34%,#0002 70%,#0007),var(--binding,#302115);
+  color:#ebd5a5;
+  box-shadow:inset 0 0 0 1px #10070366;
+}
+.bench-spine::before {
+  content:"";
+  position:absolute;
+  inset:7% 4%;
+  border-block:4px double #ddc281aa;
+}
+.bench-spine span {
+  writing-mode:vertical-rl;
+  max-height:72%;
+  text-overflow:ellipsis;
+  overflow:hidden;
+  white-space:nowrap;
+  transform:rotate(180deg);
+  font:500 calc(var(--height) * .033)/1.1 Georgia,serif;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+.bench-face {
+  overflow:hidden;
+  border-radius:1% 1.4% 1.4% 1%;
+  box-shadow:0 1px 1px #120e09ab;
+}
+.bench-face img,.bench-face span {position:absolute;inset:0;width:100%;height:100%}
+.bench-face span {display:grid;place-items:center;padding:11%;font-size:calc(var(--height)*.063);line-height:1.24;color:#ffefcb}
+.bench-face img {display:block;opacity:0;transition:opacity .2s linear}
+.bound .bench-face img {opacity:1}
+.bench-face::after {
+  content:"";position:absolute;inset:0;
+  box-shadow:inset 0 0 0 1px #532e1357,inset 0 1px 1px #fff3da88,inset 0 -2px 1px #190e0a55;
+  background:linear-gradient(90deg,#0006,#ffffec42 .9%,#fff0 .99%,#00000022 2%,#0003 2.8%,#fff2 3.5%,transparent 5%,transparent 99%,#11090526),
+    linear-gradient(123deg,#fff1ce16,transparent 45%,#3b1a0310);
+}
+#library-world .bench-book:is(:hover,:focus-visible) .bench-volume {
+  transform:perspective(calc(var(--width)*5.2)) rotateZ(-.35deg) rotateX(-5deg) rotateY(6deg);
+  transition-duration:.42s;
+}
+#library-world .bench-book:focus-visible {outline:none!important}
+#library-world .bench-book:focus-visible .bench-face {outline:3px solid #fff3b5;outline-offset:3px;box-shadow:0 0 0 8px #1f1b11c9}
+.bench-announce {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.bench-folio {
+  pointer-events:auto;
+  position:absolute;
+  bottom:max(10px,1.9dvh);
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  padding:1px 6px;
+  color:var(--brass);
+  background:var(--shade);
+  border:1px solid #f1d5a150;
+  border-radius:32px;
+  box-shadow:0 3px 9px #28150835;
+}
+#library-world .bench-folio button {width:58px;height:44px;border-radius:26px}
+#library-world .bench-folio button:is(:hover,:focus-visible) {color:white;background:#f1ddac16}
+#library-world .bench-folio button:focus-visible {outline:2px solid #ffebbc;outline-offset:-3px}
+#library-world .bench-folio button.bench-auto {width:44px}
+.bench-folio svg {width:34px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.bench-auto svg {width:18px;stroke-width:2.1}
+.bench-auto[data-playing="true"] .bench-play,.bench-auto[data-playing="false"] .bench-stop {display:none}
+.bench-play {fill:currentColor;stroke-width:1}
+.bench-count {display:flex;gap:12px;align-items:center;font-size:17px;font-variant-numeric:tabular-nums;padding:0 12px}
+.bench-count b {font-weight:500;color:#fff4d3}
+.bench-count i {width:1px;height:16px;background:currentColor;transform:rotate(22deg);opacity:.65}
+/* Keep the scene controls away from the table and from the cover outlines. */
+#book #library-world[data-shelf][aria-hidden="false"] .library-controls {
+  position:absolute!important;
+  display:flex!important;
+  align-items:center!important;
+  inset:max(20px,3dvh) max(22px,2.25vw) auto!important;
+  transform:none!important;
+  width:auto!important;
+  gap:10px!important;
+  padding:0!important;
+  background:none!important;
+  box-shadow:none!important;
+  pointer-events:none;
+}
+#book #library-world[data-shelf] .library-controls::before,
+#book #library-world[data-shelf] .library-controls :is(a,button)::after {display:none!important}
+#book #library-world[data-shelf][aria-hidden="false"] .library-controls :is(a,button) {
+  display:inline-flex!important;gap:11px;align-items:center;justify-content:center;
+  width:auto!important;min-height:46px!important;max-width:none!important;
+  color:#ffedc5!important;background:var(--shade)!important;
+  border:1px solid #edcd934f!important;border-radius:26px!important;
+  font:500 clamp(16px,1.25vw,19px)/1.15 Georgia,serif!important;letter-spacing:0!important;
+  padding:0 19px!important;pointer-events:auto;
+  text-decoration:none!important;box-shadow:0 2px 8px #0e180e36;
+}
+#book #library-world[data-shelf] .library-controls a {margin-right:auto!important}
+#book #library-world[data-shelf] .library-controls a::before {content:"";width:9px;height:9px;transform:rotate(45deg);border:solid currentColor;border-width:0 0 1.5px 1.5px}
+#book #library-world[data-shelf][aria-hidden="false"] .library-controls :is(a,button):hover {background:#15180f!important}
+@media (prefers-reduced-motion:reduce) {
+  #library-world[data-shelf] .bench * {transition:none!important}
+}
+
+/* The desktop shelf is a single, self-contained film. Never allow the
+   previous garden waterfall layer to bleed through on navigation. */
+#book:has(> #library-world[data-shelf][aria-hidden="false"]) > #world-scene{
+  display:none!important;
+  visibility:hidden!important;
+}
+#book #library-world[data-shelf] .library-scene > :is(#library-film,#library-tail){
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  transform:none!important;
+  object-fit:fill!important;
+  clip-path:none!important;
+  mask-image:none!important;
+  -webkit-mask-image:none!important;
+  mix-blend-mode:normal!important;
+}

@@ -2,8 +2,9 @@
 'use strict';
 const stage=document.getElementById('book'), plane=document.getElementById('bnd-studio-plane'),video=document.getElementById('bnd-studio-video'),nav=document.getElementById('bnd-studio-nav');
 if(!stage||!plane||!video||!nav)return;
-const desktop=matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let inViewport=true;
+const studio=plane.parentElement;
+const desktop=window.BNDCinemaGeometry.studioMedia,reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let inViewport=true,departed=false;
 let epoch=0,lastActive=false,dialogOrigin=null,studioOrigin=null;
 const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover,.studio-adventure-cover,.studio-romance-cover,.studio-laughter-cover,.studio-children-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
 // Show all six posters immediately. Leave the first decode to the studio.
@@ -26,15 +27,65 @@ function scheduleCovers(){
 }
 function layout(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
- const contain=Math.min(w/1280,h/720),cover=Math.max(w/1280,h/720);
- // Fill ordinary desktop windows. Limit cropping on unusually wide/tall screens to preserve all books.
- const safe=Math.min(cover,w/1050,h/645);
- plane.style.setProperty('--studio-scale',Math.max(contain,safe));
+ const {scale,y}=window.BNDCinemaGeometry.studio(w,h);
+ plane.style.setProperty('--studio-scale',scale);
+ plane.style.top=y+'px';
 }
+const expand=document.getElementById('studio-fullscreen'),root=document.documentElement;
+if(expand&&document.fullscreenEnabled&&root.requestFullscreen){
+ const notice=document.getElementById('studio-fullscreen-notice');
+ let owner=false,noticeTimer;
+ function clearNotice(){clearTimeout(noticeTimer);notice.textContent=''}
+ function refresh(){
+  const full=document.fullscreenElement===root;
+  expand.setAttribute('aria-label',full?'Exit full screen':'Full screen');
+  expand.hidden=!!document.fullscreenElement&&!full;
+  if(!full)owner=false;
+ }
+ function exitIfNeeded(){
+  clearNotice();
+  const scene=stage.dataset.view==='entrance'||stage.hasAttribute('data-garden-home');
+  if(owner&&(!desktop.matches||!scene)&&document.fullscreenElement===root)
+   document.exitFullscreen().catch(refresh);
+ }
+ expand.addEventListener('click',async()=>{
+  try{
+   if(document.fullscreenElement===root)await document.exitFullscreen();
+   else{
+    await root.requestFullscreen({navigationUI:'hide'});
+    owner=true;
+    exitIfNeeded();
+   }
+  }catch{
+   refresh();clearNotice();
+   if(!document.fullscreenElement){
+    notice.textContent='Full screen is unavailable in this browser.';
+    noticeTimer=setTimeout(clearNotice,3500);
+   }
+  }
+ });
+ desktop.addEventListener('change',exitIfNeeded);
+ document.addEventListener('fullscreenchange',refresh);
+ new MutationObserver(exitIfNeeded).observe(stage,{attributes:true,attributeFilter:['data-view','data-garden-home']});
+ refresh();
+}
+// The portal enters "opening" only after a frame is available. Preserve the
+// last rendered studio (including the six current video frames) until the
+// blend ends. A skip, rotation or chapter change releases it immediately.
+studio.addEventListener('animationend',event=>{
+ if(event.target!==studio||event.animationName!=='studio-departure')return;
+ departed=true;
+ sync();
+});
 function sync(){
- const active=desktop.matches&&stage.dataset.view==='entrance'&&['intro','loading'].includes(stage.dataset.phase);
+ const phase=stage.dataset.phase;
+ if(phase!=='opening')departed=false;
+ const entrance=desktop.matches&&stage.dataset.view==='entrance';
+ const blending=entrance&&phase==='opening'&&stage.hasAttribute('data-studio-take')&&!departed&&!reduced.matches;
+ studio.toggleAttribute('data-dissolve',blending);
+ const active=entrance&&(phase==='intro'||phase==='loading'||blending);
  if(active){const poster=plane.querySelector('img');if(!poster.getAttribute('src'))poster.src=poster.dataset.studioSrc;}
- const shouldPlay=active&&!stage.hasAttribute('data-background-paused')&&inViewport&&!reduced.matches&&!document.hidden&&!navigator.connection?.saveData&&!moodDialog?.open;
+ const shouldPlay=active&&!blending&&!stage.hasAttribute('data-background-paused')&&inViewport&&!reduced.matches&&!document.hidden&&!navigator.connection?.saveData&&!moodDialog?.open;
  if(shouldPlay)scheduleCovers();else resetQueue();
  let index=0;
  for(const {video:coverVideo,poster} of moodCovers){
@@ -45,9 +96,11 @@ function sync(){
   else{coverVideo.pause();if(!active||reduced.matches)coverVideo.removeAttribute('data-ready');}
  }
  nav.inert=!(active&&stage.dataset.phase==='intro');
+ if(nav.inert)nav.setAttribute('aria-hidden','true');
+ else nav.removeAttribute('aria-hidden');
  // Back → Forward opens a studio shortcut without a second click.
  if(!active&&lastActive&&!studioOrigin&&history.state?.bndStudioRoute===location.hash){
-  studioOrigin=[...stage.querySelectorAll('#bnd-studio-nav [data-route],#studio-site-nav [data-route]')]
+  studioOrigin=[...nav.querySelectorAll('[data-route]')]
     .find(el=>el.dataset.route===location.hash);
  }
  // On desktop the shared portal is hidden. Wait until its visible counterpart
@@ -88,7 +141,6 @@ nav.addEventListener('click',event=>{
  if(target.dataset.mood){dialogOrigin=target;const trigger=document.getElementById('bnd-mood-inscription'),dialog=document.getElementById('bnd-mood-dialog');trigger.click();if(dialog.open)dialog.querySelector('[data-mood="'+target.dataset.mood+'"]')?.click();return;}
  if(target.dataset.route){studioOrigin=target;stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:target.dataset.route}));}
 });
-document.getElementById('studio-site-nav').addEventListener('click',e=>{const a=e.target.closest('[data-route]');if(!a)return;e.preventDefault();studioOrigin=a;stage.dispatchEvent(new CustomEvent('bnd:studio-route',{detail:a.dataset.route}));});
 document.getElementById('bnd-mood-dialog')?.addEventListener('close',()=>{if(dialogOrigin&&desktop.matches&&stage.dataset.phase==='intro')dialogOrigin.focus({preventScroll:true});dialogOrigin=null;});
 if(moodDialog)new MutationObserver(sync).observe(moodDialog,{attributes:true,attributeFilter:['open']});
 if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
