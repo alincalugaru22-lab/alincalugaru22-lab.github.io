@@ -61,9 +61,9 @@ function savePreferences(){
  }catch{}
 }
 // The reading palette belongs to this copy. Navigation still follows the actual entry point.
-const paletteKey='bnd-reading-paper-v1:', paletteChoices=new Map();
+const paletteKey='bnd-reading-scene-v2:', paletteChoices=new Map();
 const classic={paper:'Paper',sepia:'Sepia',night:'Night'};
-const palettes=[...Object.keys(moodMarks),...Object.keys(classic)];
+const palettes=Object.keys(moodMarks);
 const paletteDialog=el('dialog');paletteDialog.id='sr-palette';
 paletteDialog.setAttribute('aria-labelledby','sr-palette-heading');
 root.append(paletteDialog);
@@ -77,7 +77,7 @@ function paletteText(value){
  return (window.V6I18n?.lang==='fr'&&fr[value])||t(value);
 }
 function automaticPalette(){
- return root.dataset.moodOrigin||window.BNDReadingMood?.(selected.slug,selected.genre)||'paper';
+ return root.dataset.moodOrigin||window.BNDReadingMood?.(selected.slug,selected.genre)||'calm';
 }
 function paletteChoice(){
  const slug=selected.slug;
@@ -135,7 +135,7 @@ paletteDialog.addEventListener('click',e=>{
 
 // About-style, live reading for short landscape screens. The selected mood
 // is the only ambient decoder mounted while the reader is active.
-const landscapeReading=matchMedia('(orientation:landscape) and (max-width:1100px) and (max-height:599px)');
+
 const readerScenes={
  calm:['calm-waterfall-v5','calm-waterfall-v5-poster'],
  mystery:['mystery-ambient-v2-clean','mystery-v2-clean-poster'],
@@ -165,7 +165,7 @@ function releaseLiveVideo(){
  if(liveVideo.hasAttribute('src')){liveVideo.removeAttribute('src');liveVideo.load()}
 }
 function syncLiveReading(){
- const id=root.dataset.readingPalette,scene=landscapeReading.matches&&readerScenes[id];
+ const id=root.dataset.readingPalette,scene=readerScenes[id];
  const active=!!scene;
  root.toggleAttribute('data-live-reading',active);
  liveBackdrop.hidden=!active;liveControl.hidden=!active;
@@ -185,7 +185,7 @@ liveVideo.addEventListener('playing',()=>{if(root.open&&reading&&liveVideo.ready
 liveVideo.addEventListener('pause',liveLabel);
 liveVideo.addEventListener('error',()=>{liveBackdrop.removeAttribute('data-frame');liveLabel()});
 liveControl.onclick=()=>{livePaused=!liveVideo.paused;syncLiveReading()};
-landscapeReading.addEventListener('change',()=>{if(root.open){syncLiveReading();cached=null}});
+
 reduced.addEventListener('change',()=>{if(reduced.matches){livePaused=true;syncLiveReading()}});
 document.addEventListener('visibilitychange',()=>{if(root.open)syncLiveReading()});
 window.addEventListener('bnd:book-trailer-open',()=>{liveSuspended=true;if(root.open)syncLiveReading()});
@@ -210,7 +210,7 @@ function paintLiveLeaf(c,w,h){
   try{c.drawImage(frame,dx+(r.width-dw)*.5,dy+(r.height-dh)*.54,dw,dh)}catch{}
  }
  const shade=c.createLinearGradient(dx,0,dx+r.width,0);
- for(const [x,a] of [[0,.77],[.55,.72],[.76,.66],[1,.24]])shade.addColorStop(x,'rgba(7,15,12,'+a+')');
+ for(const [x,a] of [[0,.72],[.55,.70],[.76,.66],[1,.61]])shade.addColorStop(x,'rgba(7,15,12,'+a+')');
  c.fillStyle=shade;c.fillRect(0,0,w,h);
 }
 

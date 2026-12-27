@@ -222,8 +222,8 @@
 #individual-reader .sr-live-backdrop :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 54%;display:block}
 #individual-reader .sr-live-backdrop video{opacity:0}
 #individual-reader .sr-live-backdrop[data-frame] video{opacity:1}
-#individual-reader .sr-live-backdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,15,12,.77),rgba(7,15,12,.72) 55%,rgba(7,15,12,.66) 76%,rgba(7,15,12,.24))}
-@media (orientation:landscape) and (max-width:1100px) and (max-height:599px){
+#individual-reader .sr-live-backdrop::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,15,12,.72),rgba(7,15,12,.70) 55%,rgba(7,15,12,.66) 76%,rgba(7,15,12,.61))}
+@media screen{
  #individual-reader[data-v6-single][data-live-reading]{
   --paper:#111d19;--ink:#fffaf0;--paper-edge:#111d19;
   --sr-accent:#fffaf0;--sr-detail:#f4d396;--sr-ribbon:#091410a8;--sr-toolbar:#091410a8;
@@ -251,7 +251,7 @@
   padding:clamp(7px,2.4vh,16px) max(18px,4vw,env(safe-area-inset-right)) clamp(7px,2.4vh,16px) max(18px,4vw,env(safe-area-inset-left))
  }
  #individual-reader[data-v6-single][data-live-reading] #sr-reader .sr-copy{
-  align-self:flex-start;width:min(78%,75ch);max-width:75ch;
+  align-self:flex-start;width:min(94%,75ch);max-width:75ch;
   font:400 var(--font-size)/1.57 Georgia,serif;letter-spacing:.005em;
   scrollbar-color:#f4d39691 transparent;
  }
@@ -275,7 +275,7 @@
    grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"back title all" "tools tools tools";gap:0 4px
   }
   #individual-reader[data-v6-single][data-live-reading][data-mood-origin] #sr-reader .sr-tools{justify-self:stretch;justify-content:center}
-  #individual-reader[data-v6-single][data-live-reading] #sr-reader .sr-copy{width:min(88%,75ch)}
+  #individual-reader[data-v6-single][data-live-reading] #sr-reader .sr-copy{width:min(100%,75ch)}
  }
  /* Focus mode intentionally hides the toolbar except its exit control. */
  #individual-reader[data-live-reading][data-reading-focus] #sr-live-motion{display:none!important}
@@ -284,3 +284,7 @@
  #individual-reader .sr-live-backdrop{display:none!important}
  #individual-reader[data-live-reading] #sr-reader :is(.sr-copy,.sr-sheet){forced-color-adjust:auto}
 }
+
+/* Keep the scene behind every reading leaf, including on narrow screens. */
+#individual-reader[data-live-reading] #sr-reader{isolation:isolate}
+#individual-reader[data-live-reading] #sr-sheet::before,#individual-reader[data-live-reading] #sr-sheet::after{background:none!important;box-shadow:none!important}

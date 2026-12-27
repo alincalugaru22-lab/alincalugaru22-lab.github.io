@@ -79,7 +79,7 @@ const weather={};
 function loadWeather(){[1,3,4,6].filter(i=>worlds[i].items.some(b=>b.published)).forEach(i=>{if(!weather[i]){weather[i]=new Image();loadImage(weather[i],'assets/weather-'+i+'.webp')}})}
 function coverThumb(book){return book.cover.replace(/\.webp$/,'-256.webp')}
 const markerLayer=by('continent-markers');
-const singleRimLabel=matchMedia('(orientation:landscape) and (max-width:1100px) and (max-height:599px)');
+
 // Expanded hitboxes can touch when the worlds are foreshortened. Prefer the
 // cover actually under the pointer, otherwise the nearest centre. Keyboard
 // activation always addresses its explicitly focused book.
@@ -381,12 +381,12 @@ function positionNames(){
  // use a second shallow typographic lane on the rim, never shift sideways
  // to the wrong continent or put text back on the ground.
  const widths=points.map(p=>p.name.offsetWidth);
- for(const p of points){p.close=!singleRimLabel.matches&&p.front&&points.some(q=>q!==p&&q.front&&Math.abs(p.x-q.x)<(widths[p.j]+widths[q.j])/2+2);p.name.classList.toggle('rim-compact',p.close)}
+ for(const p of points){p.close=false;p.name.classList.toggle('rim-compact',p.close)}
  points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx)||Number(b.front)-Number(a.front)||Math.abs(b.v)-Math.abs(a.v));
  for(const item of points){
   // Only continents on the visible front rim are labelled. The rear remains
   // clear and the arrow/drag controls can rotate every continent into view.
-  const shown=item.front&&(!singleRimLabel.matches||item.j===s.idx);
+  const shown=item.front&&item.j===s.idx;
   item.name.classList.toggle('is-rear',!shown);
   item.name.tabIndex=shown?0:-1;
   if(!shown)continue;
@@ -591,7 +591,7 @@ function selectWorld(i,reveal=false){
 function pick(idx,direction=0){
  startEngine();const s=state[current];idx=normal(idx);let target=Math.PI/2-bearing(current,idx);target+=Math.round((s.target-target)/TAU)*TAU;
  if(direction>0&&target-s.target>=-.001)target-=TAU;if(direction<0&&target-s.target<=.001)target+=TAU;
- s.idx=idx;s.target=target;render();requestDraw();
+ s.idx=idx;s.target=target;if(reduced.matches)s.turn=target;render();requestDraw();
 }
 function step(n){pick(state[current].idx+n,n)}
 function render(){
@@ -752,7 +752,7 @@ if(poster.complete&&!poster.naturalWidth)poster.dataset.failed='true';
 if(ringPoster.complete&&!ringPoster.naturalWidth)ringPoster.dataset.failed='true';
 selectWorld(1);
 resizeAtlas();
-singleRimLabel.addEventListener('change',()=>{updateConeMarkers();positionNames();requestDraw()});
+
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{resizeAtlas();updateConeMarkers();requestDraw()}).observe(viewport);
 else window.addEventListener('resize',resizeAtlas,{passive:true});
 if(typeof IntersectionObserver==='function'){

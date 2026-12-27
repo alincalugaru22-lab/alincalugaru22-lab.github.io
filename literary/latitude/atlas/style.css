@@ -466,3 +466,8 @@ body.living-vortex::after{z-index:-1;background:linear-gradient(90deg,#030a1b66 
  #ring-scene #pieces .continent-name[aria-pressed=false]{visibility:hidden!important;pointer-events:none!important}
  #ring-scene #pieces .continent-name[aria-pressed=true]{font-size:clamp(12px,3.2cqw,15px);line-height:1.1}
 }
+
+/* One selected continent per rim on every viewport; retain all published covers. */
+.cone-marker:not(.is-facing) .cone-name{visibility:hidden!important}
+#ring-scene #pieces .continent-name[aria-pressed=false]{visibility:hidden!important;pointer-events:none!important}
+#ring-scene #pieces .continent-name[aria-pressed=true]{font-size:clamp(12px,3.2cqw,15px);line-height:1.1}
