@@ -34,10 +34,11 @@
   }
   function label() {
     const on = enabled && entrance() && !music.paused && !music.muted && !music.error;
-    const action = on ? 'Music off' : 'Music on';
+    const action = window.V6I18n?.t(on ? 'Sound off' : 'Sound on') || (on ? 'Sound off' : 'Sound on');
     const caption = iconOnly.matches ? '' : action;
     if(button.textContent!==caption)button.textContent=caption;
-    if(iconOnly.matches)button.title = window.BNDSoundPreference.name;
+    button.setAttribute('aria-label',window.BNDSoundPreference.name);
+    if(iconOnly.matches)button.title = action;
     else button.removeAttribute('title');
     button.setAttribute('aria-pressed',String(on));
     moodSound.setAttribute('aria-pressed',String(on));

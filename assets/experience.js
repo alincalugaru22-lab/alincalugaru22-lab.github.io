@@ -905,7 +905,7 @@ document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.s
    return !!target.closest?.('#sr-sound,#library-sound,#world-sound,#entrance-music,#bnd-mood-sound,.chapter-sound,.ir-sound,#sr-trailer,#bnd-book-trailer');
   },
   get name() {
-   const names={en:'Music',ro:'Muzică',fr:'Musique',de:'Musik',es:'Música',it:'Musica',pt:'Música',nl:'Muziek',pl:'Muzyka',sv:'Musik',da:'Musik',no:'Musikk',fi:'Musiikki',ja:'音楽',zh:'音乐'};
+   const names={en:'Sound',ro:'Sunet',fr:'Son',de:'Ton',es:'Sonido',it:'Audio',pt:'Som',nl:'Geluid',pl:'Dźwięk',sv:'Ljud',da:'Lyd',no:'Lyd',fi:'Ääni',ja:'サウンド',zh:'声音'};
    return names[document.documentElement.lang.split('-')[0]]||names.en;
   },
   get enabled(){return enabled;},
@@ -1059,10 +1059,11 @@ document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.s
   }
   function label() {
     const on = enabled && entrance() && !music.paused && !music.muted && !music.error;
-    const action = on ? 'Music off' : 'Music on';
+    const action = window.V6I18n?.t(on ? 'Sound off' : 'Sound on') || (on ? 'Sound off' : 'Sound on');
     const caption = iconOnly.matches ? '' : action;
     if(button.textContent!==caption)button.textContent=caption;
-    if(iconOnly.matches)button.title = window.BNDSoundPreference.name;
+    button.setAttribute('aria-label',window.BNDSoundPreference.name);
+    if(iconOnly.matches)button.title = action;
     else button.removeAttribute('title');
     button.setAttribute('aria-pressed',String(on));
     moodSound.setAttribute('aria-pressed',String(on));

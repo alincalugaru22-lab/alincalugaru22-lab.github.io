@@ -43,7 +43,7 @@ function sync(){
  const now=active();
  if(now){visibleBefore=true;startDesk();if(job&&!job.finishing&&allowed()&&film.hasAttribute('data-ready'))film.play().catch(()=>{});}
  else if(visibleBefore){
-  visibleBefore=false;releaseVideo(desk);
+  visibleBefore=false;cancelIntent();releaseVideo(desk);
   if(!job?.finishing)resetTransition();
   else releaseVideo(film);
  }
@@ -58,15 +58,26 @@ function prepare(which){
   const link=document.createElement('link');link.rel='prefetch';link.href=sources.moki.route;link.dataset.mokiPrefetch='';document.head.append(link);const bg=document.createElement('link');bg.rel='prefetch';bg.href=dir+'moki-woodland-motion-v5.mp4';document.head.append(bg);
  }
 }
+const canPredict=()=>active()&&allowed()&&!job&&!/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'');
+let intentTimer=0;
+function cancelIntent(){clearTimeout(intentTimer);intentTimer=0;}
+function predict(which){
+ cancelIntent();if(!canPredict()||!sources[which])return;
+ intentTimer=setTimeout(()=>{intentTimer=0;if(!canPredict())return;const clip=sources[which].clip;if(film.getAttribute('src')!==clip){film.preload='metadata';film.src=clip;}},180);
+}
+choices.addEventListener('pointerover',e=>{const a=e.target.closest('a[data-universe]');if(a&&!a.contains(e.relatedTarget))predict(a.dataset.universe);});
+choices.addEventListener('focusin',e=>{const a=e.target.closest('a[data-universe]');if(a)predict(a.dataset.universe);});
+choices.addEventListener('pointerleave',cancelIntent,{passive:true});
+
 function select(which){
  if(!active()||job||!sources[which])return;
- const ticket=++serial, spec=sources[which];
+ cancelIntent();const ticket=++serial, spec=sources[which];
  job={which,ticket,finishing:false,rect:null};section.setAttribute('data-playing','');
  choices.inert=true;skip.hidden=false;skip.disabled=false;
  prepare(which);
  // The destination frame is a still taken from the supplied video, not synthesized.
  const last=new Image();last.src=spec.end;job.last=last;
- film.removeAttribute('data-ready');film.dataset.variant=which;film.src=spec.clip;film.currentTime=0;
+ film.removeAttribute('data-ready');film.dataset.variant=which;film.preload='auto';if(film.getAttribute('src')!==spec.clip||film.error){film.src=spec.clip;}else if(film.readyState>=1&&film.currentTime>0)film.currentTime=0;
  armFallback(ticket);
  film.play().catch(()=>{if(job?.ticket===ticket&&!job.finishing)finish(true)});
 }
@@ -150,7 +161,7 @@ new ResizeObserver(layout).observe(section);
 new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['aria-hidden','inert']});
 window.addEventListener('hashchange',()=>{if(location.hash!=='#latitude-atlas'&&job?.which==='latitude'&&job.finishing){removeHandoff();resetTransition()}else if(handoff&&location.hash!=='#latitude-atlas')removeHandoff();sync()});
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){stopTimer();desk.pause();film.pause();}
+ if(document.hidden){cancelIntent();stopTimer();desk.pause();if(!job)releaseVideo(film);else film.pause();}
  else if(job&&!job.finishing&&active()&&allowed()){armFallback(job.ticket);film.play().catch(()=>finish(true))}
  sync();
 });

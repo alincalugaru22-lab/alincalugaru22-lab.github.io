@@ -75,5 +75,9 @@ body.v6-responsive > #book[data-view="atlas"]{width:100%!important;height:100svh
 #book #latitude-atlas-title{grid-column:2;grid-row:1;justify-self:center;text-align:center;white-space:nowrap}
 #book #latitude-atlas .sheet__back{grid-column:1;grid-row:1}
 body:has(#book[data-view="atlas"]) #bnd-audience-choice{display:none!important}
-@media(min-width:601px){#book[data-view="atlas"]>button.chapter-sound:not([hidden]){position:absolute!important;top:10px!important;right:16px!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:10}}
+@media(min-width:601px){#book[data-view="atlas"]>button.chapter-sound:not([hidden]){position:absolute!important;top:max(10px,env(safe-area-inset-top))!important;right:max(16px,env(safe-area-inset-right))!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:10}}
 @media(max-width:600px),(max-width:999px) and (max-height:500px) and (orientation:landscape){#book #latitude-atlas .latitude-atlas-header{grid-template-columns:1fr auto 1fr!important;padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right))!important}#book #latitude-atlas-title{justify-self:center!important;white-space:nowrap!important}#book #latitude-atlas .sheet__back::before{display:block}}
+
+/* Keep the trailer dialog inside the physical display on notched phones. */
+#terra-trailer-dialog{--safe-dialog-x:calc(max(8px,env(safe-area-inset-left)) + max(8px,env(safe-area-inset-right)));--safe-dialog-y:calc(max(8px,env(safe-area-inset-top)) + max(8px,env(safe-area-inset-bottom)));max-width:calc(100vw - var(--safe-dialog-x));max-height:calc(100vh - var(--safe-dialog-y));max-height:calc(100dvh - var(--safe-dialog-y))}
+@media (orientation:landscape) and (max-height:599px){#terra-trailer-film{max-height:calc(100dvh - var(--safe-dialog-y) - 74px)}}
