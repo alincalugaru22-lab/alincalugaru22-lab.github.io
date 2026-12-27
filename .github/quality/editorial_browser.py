@@ -81,10 +81,24 @@ def test_about_isolation(p,w,h):
  link.click();expect(p.locator('#about')).to_have_attribute('aria-hidden','false');expect(p.locator('.bnd-quiet-home')).to_be_visible()
  d=layers();check(d['sceneOpacity']=='0' and d['sceneVisibility']=='hidden' and d['choicesOpacity']=='0' and d['choicesVisibility']=='hidden','garden layers remain visible under About: '+str(d));check(d['background']=='rgb(15, 27, 42)','editorial home band not opaque navy: '+str(d));check(d['homeHeight']>=44 and d['homeBottom']<=d['top']+1 and d['scrollHeight']>d['clientHeight'],'biography or Home layout changed: '+str(d))
  p.screenshot(path=str(OUT/f'about-isolated-{w}x{h}.png'),timeout=15000)
- p.locator('.bnd-quiet-home').click();expect(p.locator('#about')).to_have_attribute('aria-hidden','true');expect(p.locator('#book')).to_have_attribute('data-view','scene');expect(link).to_be_visible(timeout=20000)
+ # HOME is deliberately the entrance, never the garden. Re-enter through the
+ # same real control, then retain the original isolation and second-entry checks.
+ p.locator('.bnd-quiet-home').click();expect(p.locator('#about')).to_have_attribute('aria-hidden','true')
+ expect(p.locator('#book')).to_have_attribute('data-view','entrance')
+ expect(p.locator('#book')).to_have_attribute('data-phase','intro')
+ expect(p.locator('#about')).to_be_hidden()
+ if w<=600:
+  entry=p.locator('#portal');expect(entry).to_have_accessible_name('Enter the garden');entry.tap()
+ else:
+  p.locator('.studio-door' if p.locator('.studio-door').is_visible() else '#skip-intro').click()
+ expect(p.locator('#book')).to_have_attribute('data-phase','world',timeout=20000)
+ expect(p.locator('#book')).to_have_attribute('data-garden-finished','',timeout=20000)
+ expect(link).to_be_visible(timeout=20000)
+ expect(p.locator('#world-return')).to_be_visible()
+ expect(p.locator('#library-world')).to_be_hidden()
  after=layers();check(after['sceneOpacity']=='1' and after['sceneVisibility']=='visible' and after['poster']>0,'garden not restored: '+str(after))
  link.click();expect(p.locator('#about')).to_have_attribute('aria-hidden','false');check(layers()['sceneOpacity']=='0','garden visible on second About entry')
- return {'about':'opaque', 'gardenRestored':True,'secondEntry':True,'homeHeight':d['homeHeight']}
+ return {'about':'opaque', 'homeToEntrance':True,'gardenRestored':True,'secondEntry':True,'homeHeight':d['homeHeight']}
 rows=[]
 def run(browser,w,h,name,fn):
  c=context(browser,w,h);p=c.new_page();row={'name':name,'viewport':f'{w}x{h}','status':'FAIL'};errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
