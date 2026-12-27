@@ -24,7 +24,8 @@ function scheduleCovers(){
  if(coverTimer||coverBudget>=maxCovers())return;
  if(coverBudget||video.readyState>=2||video.error){
   clearTimeout(firstTimer);firstTimer=0;
-  coverTimer=setTimeout(releasePair,coverBudget?160:120);
+  const connection=navigator.connection, slow=connection&&(connection.saveData||/^(2g|slow-2g|3g)$/.test(connection.effectiveType)||connection.downlink<2);
+  coverTimer=setTimeout(releasePair,slow?(coverBudget?700:400):(coverBudget?160:120));
  }else if(!firstTimer)firstTimer=setTimeout(releasePair,1800);
 }
 function layout(){

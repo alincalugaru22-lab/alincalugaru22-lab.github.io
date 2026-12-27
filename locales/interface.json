@@ -70,7 +70,8 @@
     "Entire series": "Entire series",
     "Volume": "Volume",
     "Christmas special": "Christmas special",
-    "Rotate for desktop view": "Rotate for desktop view"
+    "Rotate for desktop view": "Rotate for desktop view",
+    "eBook on Google Play": "eBook on Google Play"
   },
   "ro": {
     "Library": "Bibliotecă",
@@ -143,7 +144,8 @@
     "Entire series": "Întreaga serie",
     "Volume": "Volumul",
     "Christmas special": "Ediție de Crăciun",
-    "Rotate for desktop view": "Rotește pentru modul desktop"
+    "Rotate for desktop view": "Rotește pentru modul desktop",
+    "eBook on Google Play": "Carte electronică pe Google Play"
   },
   "fr": {
     "Library": "Bibliothèque",
@@ -216,7 +218,8 @@
     "Entire series": "Toute la série",
     "Volume": "Tome",
     "Christmas special": "Spécial Noël",
-    "Rotate for desktop view": "Tournez pour la vue ordinateur"
+    "Rotate for desktop view": "Tournez pour la vue ordinateur",
+    "eBook on Google Play": "eBook sur Google Play"
   },
   "de": {
     "Library": "Bibliothek",
@@ -289,7 +292,8 @@
     "Entire series": "Ganze Reihe",
     "Volume": "Band",
     "Christmas special": "Weihnachtsspecial",
-    "Rotate for desktop view": "Drehen für die Desktop-Ansicht"
+    "Rotate for desktop view": "Drehen für die Desktop-Ansicht",
+    "eBook on Google Play": "E-Book bei Google Play"
   },
   "es": {
     "Library": "Biblioteca",
@@ -362,7 +366,8 @@
     "Entire series": "Toda la serie",
     "Volume": "Volumen",
     "Christmas special": "Especial de Navidad",
-    "Rotate for desktop view": "Gira para la vista de escritorio"
+    "Rotate for desktop view": "Gira para la vista de escritorio",
+    "eBook on Google Play": "eBook en Google Play"
   },
   "it": {
     "Library": "Biblioteca",
@@ -435,7 +440,8 @@
     "Entire series": "Tutta la serie",
     "Volume": "Volume",
     "Christmas special": "Speciale di Natale",
-    "Rotate for desktop view": "Ruota per la vista desktop"
+    "Rotate for desktop view": "Ruota per la vista desktop",
+    "eBook on Google Play": "eBook su Google Play"
   },
   "pt": {
     "Library": "Biblioteca",
@@ -508,7 +514,8 @@
     "Entire series": "Série completa",
     "Volume": "Volume",
     "Christmas special": "Especial de Natal",
-    "Rotate for desktop view": "Rode para a vista de computador"
+    "Rotate for desktop view": "Rode para a vista de computador",
+    "eBook on Google Play": "eBook no Google Play"
   },
   "nl": {
     "Library": "Bibliotheek",
@@ -581,7 +588,8 @@
     "Entire series": "Hele serie",
     "Volume": "Deel",
     "Christmas special": "Kerstspecial",
-    "Rotate for desktop view": "Draai voor de desktopweergave"
+    "Rotate for desktop view": "Draai voor de desktopweergave",
+    "eBook on Google Play": "e-book op Google Play"
   },
   "pl": {
     "Library": "Biblioteka",
@@ -654,7 +662,8 @@
     "Entire series": "Cała seria",
     "Volume": "Tom",
     "Christmas special": "Wydanie świąteczne",
-    "Rotate for desktop view": "Obróć, aby włączyć widok komputerowy"
+    "Rotate for desktop view": "Obróć, aby włączyć widok komputerowy",
+    "eBook on Google Play": "E-book w Google Play"
   },
   "sv": {
     "Library": "Bibliotek",
@@ -727,7 +736,8 @@
     "Entire series": "Hela serien",
     "Volume": "Volym",
     "Christmas special": "Julspecial",
-    "Rotate for desktop view": "Vrid för datorvyn"
+    "Rotate for desktop view": "Vrid för datorvyn",
+    "eBook on Google Play": "E-bok på Google Play"
   },
   "da": {
     "Library": "Bibliotek",
@@ -800,7 +810,8 @@
     "Entire series": "Hele serien",
     "Volume": "Bind",
     "Christmas special": "Julespecial",
-    "Rotate for desktop view": "Drej for desktopvisning"
+    "Rotate for desktop view": "Drej for desktopvisning",
+    "eBook on Google Play": "E-bog på Google Play"
   },
   "no": {
     "Library": "Bibliotek",
@@ -873,7 +884,8 @@
     "Entire series": "Hele serien",
     "Volume": "Bind",
     "Christmas special": "Julespesial",
-    "Rotate for desktop view": "Roter for skrivebordsvisning"
+    "Rotate for desktop view": "Roter for skrivebordsvisning",
+    "eBook on Google Play": "E-bok på Google Play"
   },
   "fi": {
     "Library": "Kirjasto",
@@ -946,7 +958,8 @@
     "Entire series": "Koko sarja",
     "Volume": "Osa",
     "Christmas special": "Jouluerikoisnumero",
-    "Rotate for desktop view": "Käännä työpöytänäkymään"
+    "Rotate for desktop view": "Käännä työpöytänäkymään",
+    "eBook on Google Play": "E-kirja Google Playssa"
   },
   "ja": {
     "Library": "ライブラリー",
@@ -1019,7 +1032,8 @@
     "Entire series": "シリーズ全体",
     "Volume": "第",
     "Christmas special": "クリスマス特別編",
-    "Rotate for desktop view": "横向きでデスクトップ表示"
+    "Rotate for desktop view": "横向きでデスクトップ表示",
+    "eBook on Google Play": "Google Play の電子書籍"
   },
   "zh": {
     "Library": "书库",
@@ -1092,6 +1106,7 @@
     "Entire series": "完整系列",
     "Volume": "卷",
     "Christmas special": "圣诞特别篇",
-    "Rotate for desktop view": "旋转手机查看桌面版"
+    "Rotate for desktop view": "旋转手机查看桌面版",
+    "eBook on Google Play": "Google Play 电子书"
   }
 }

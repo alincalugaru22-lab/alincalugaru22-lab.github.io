@@ -412,3 +412,20 @@ body.living-vortex::after{z-index:-1;background:linear-gradient(90deg,#030a1b66 
  .embedded .reader #ring-scene {margin-block:0}
  .embedded .reader .orbital .orbit-btn {top:50%}
 }
+
+/* A single independently scrollable world rail; never wrap or squeeze names. */
+@media(max-width:999px){
+ .embedded .worlds{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:8px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#d6bf8c66 transparent;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+ .embedded .worlds button{width:auto;min-width:max-content;flex:0 0 auto;min-height:44px;white-space:nowrap;padding-inline:9px;font-size:12px;scroll-snap-align:start}
+}
+@media(min-width:540px) and (max-width:999px) and (max-height:599px) and (orientation:landscape){
+ .embedded .atlas{position:sticky;top:3px;max-height:none;align-self:start;justify-content:flex-start;min-width:0}
+ .embedded .atlas-intro-controls{padding:0 0 2px;gap:6px;min-height:44px}
+ .embedded .volume-i-cover img{height:42px}
+ .embedded .atlas-viewport{flex:none;width:min(100%,max(106px,calc((100dvh - 146px) * .7064)));height:auto;max-width:410px;aspect-ratio:1054/1492;margin:0 auto 44px;overflow:visible;mask-image:none}
+ .embedded .atlas-tools{top:100%;bottom:auto;left:0;right:0;justify-content:center;min-height:44px;padding:0}
+ .embedded .atlas-tools .explore-world{min-height:44px}
+ .embedded .atlas-tools .drag-hint{display:none}
+}
+
+#ring-scene #pieces .continent-name.is-rear{visibility:hidden;pointer-events:none}

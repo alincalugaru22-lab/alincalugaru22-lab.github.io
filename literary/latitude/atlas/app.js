@@ -339,6 +339,11 @@ function positionNames(){
  for(const p of points){p.close=p.front&&points.some(q=>q!==p&&q.front&&Math.abs(p.x-q.x)<(widths[p.j]+widths[q.j])/2+2);p.name.classList.toggle('rim-compact',p.close)}
  points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx)||Number(b.front)-Number(a.front)||Math.abs(b.v)-Math.abs(a.v));
  for(const item of points){
+  // Only continents on the visible front rim are labelled. The rear remains
+  // clear and the arrow/drag controls can rotate every continent into view.
+  item.name.classList.toggle('is-rear',!item.front);
+  item.name.tabIndex=item.front?0:-1;
+  if(!item.front)continue;
   const w=item.name.offsetWidth,h=Math.min(13,Math.max(8,parseFloat(getComputedStyle(item.name).fontSize)*1.08));
   const band=depth/292*height;
   const neighbours=placed.filter(o=>Math.abs(item.x-o.x)<(w+o.w)/2+1);
@@ -561,6 +566,13 @@ function render(){
  by('canon-note').textContent=current===0?'Terra crowns the atlas and closes the main cycle (XLIV–L).':'';
  updateConeMarkers();
  [...by('worlds').querySelectorAll('button')].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===current)));
+ const worldRail=by('worlds'), activeWorld=worldRail.querySelector('button[aria-pressed="true"]');
+ if(activeWorld&&worldRail.scrollWidth>worldRail.clientWidth+1){
+  const railBounds=worldRail.getBoundingClientRect(),tabBounds=activeWorld.getBoundingClientRect();
+  if(tabBounds.left<railBounds.left+3||tabBounds.right>railBounds.right-3){
+   worldRail.scrollLeft+=tabBounds.left-railBounds.left-(railBounds.width-tabBounds.width)/2;
+  }
+ }
  const followFocus=pieces.contains(document.activeElement);
  hoverSector(-1);
  pieces.classList.toggle('terra',current===0);

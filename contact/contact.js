@@ -3,13 +3,12 @@
  if(!form||!status||form.dataset.directContactReady)return;
  form.dataset.directContactReady='true';
  const submit=form.querySelector('button[type="submit"]');
- const copy=document.querySelector('#aac-contact-copy'),gmail=document.querySelector('#aac-contact-gmail');
+ const copy=document.querySelector('#aac-contact-copy');
  const fields=['name','email','message'].map(name=>form.elements.namedItem(name));
  const endpoint='https://api.web3forms.com/submit';
  // Web3Forms explicitly designates this form identifier as public, not a secret API credential.
  const accessKey='ec84b6d6-4f79-4d41-b5f9-0fa7f46c18dc';
- const recipient='alincalugaru22@gmail.com';
- const subject='A letter to Alin Alex Calugaru';
+ const subject='A letter to Alin Alex Călugăru';
  const messages={name:'Please enter your name.',email:'Please enter a valid email address.',message:'Please write at least 10 characters.'};
  let busy=false;
  submit.disabled=false;
@@ -27,7 +26,7 @@
  function lock(value){
   busy=value;submit.disabled=value;form.setAttribute('aria-busy',String(value));
   fields.forEach(field=>{field.readOnly=value});
-  for(const button of [copy,gmail])if(button)button.disabled=value;
+  if(copy)copy.disabled=value;
   submit.textContent=value?'Sending…':'Send letter';
  }
  form.addEventListener('input',clear);form.addEventListener('change',clear);
@@ -42,9 +41,9 @@
    if(response.ok&&result?.success===true){
     form.reset();status.textContent='Thank you. Your letter has been sent.';
    }else if(response.status===429){
-    status.textContent='The message service is busy. Please try later or use Gmail / Copy letter below. Your letter is still here.';
+    status.textContent='The message service is busy. Please try later or copy your letter below. Your letter is still here.';
    }else{
-    status.textContent='Your letter could not be sent. Please try again or use Gmail / Copy letter below. Your letter is still here.';
+    status.textContent='Your letter could not be sent. Please try again or copy your letter below. Your letter is still here.';
    }
   }catch{
    status.textContent='Delivery could not be confirmed. Your letter is still here. If you retry, a duplicate may be received.';
@@ -52,16 +51,7 @@
  });
  copy?.addEventListener('click',async()=>{
   const letter=prepare();if(!letter)return;
-  try{await navigator.clipboard.writeText('To: '+recipient+'\nSubject: '+letter.subject+'\n\n'+letter.body);status.textContent='Your letter has been copied. Paste it into your email app and send it to '+recipient+'.'}
-  catch{form.elements.message.focus();form.elements.message.select();status.textContent='Select and copy your message, then email '+recipient+'.'}
- });
- gmail?.addEventListener('click',()=>{
-  const letter=prepare();if(!letter)return;
-  const url='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(recipient)+'&su='+encodeURIComponent(letter.subject)+'&body='+encodeURIComponent(letter.body);
-  window.open(url,'_blank','noopener,noreferrer');status.textContent='Your letter is ready in Gmail. Send it there to complete delivery.';
- });
- document.querySelector('#aac-contact-copy-email')?.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(recipient);status.textContent='Email address copied: '+recipient}
-  catch{status.textContent='Email the author at '+recipient}
+  try{await navigator.clipboard.writeText('Subject: '+letter.subject+'\n\n'+letter.body);status.textContent='Your letter has been copied. Keep it safe and return to the contact form when you are ready.'}
+  catch{form.elements.message.focus();form.elements.message.select();status.textContent='Select and copy your message to keep it safe.'}
  });
 })();
