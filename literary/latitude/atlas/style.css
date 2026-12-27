@@ -453,3 +453,16 @@ body.living-vortex::after{z-index:-1;background:linear-gradient(90deg,#030a1b66 
 .cone-marker.selected .cone-cover img,.ring-cover.selected img{border-color:#fff1b7;box-shadow:0 0 7px #f3c979bb,0 2px 5px #000b}
 
 .cone-cover[data-map-marker],.ring-cover[data-map-marker]{pointer-events:none;opacity:1;cursor:default}
+
+/* Phone landscape: one centered name per disc, without disturbing covers,
+   arrows, actual geographic anchors or the other responsive layouts. */
+@media(orientation:landscape) and (max-width:1100px) and (max-height:599px){
+ .cone-marker:not(.is-facing) .cone-name{visibility:hidden}
+ /* The compact stack may be just 106px wide. Keep its tiny published-book
+    markers subordinate to the rim lettering, without reducing hitboxes. */
+ .cone-cover{--cover-art:clamp(10px,8cqw,24px)}
+ .cone-marker{transform:none;width:0;height:0}
+ .cone-name{position:absolute;left:0;top:0;transform:translate(-50%,-50%);z-index:6}
+ #ring-scene #pieces .continent-name[aria-pressed=false]{visibility:hidden!important;pointer-events:none!important}
+ #ring-scene #pieces .continent-name[aria-pressed=true]{font-size:clamp(12px,3.2cqw,15px);line-height:1.1}
+}

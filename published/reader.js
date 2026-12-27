@@ -93,6 +93,7 @@ function applyTheme(){
  if(Object.hasOwn(moodMarks,id))root.dataset.readingPalette=id;
  else delete root.dataset.readingPalette;
  root.dataset.readerTheme=id;
+ syncLiveReading();
  const label=paletteText('Reading theme')+': '+paletteLabel(id);
  themeBtn.title=label;themeBtn.setAttribute('aria-label',label);
  ++textureJob;cached=null;
@@ -131,6 +132,88 @@ paletteDialog.addEventListener('click',e=>{
  const b=paletteDialog.getBoundingClientRect();
  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closePalette();
 });
+
+// About-style, live reading for short landscape screens. The selected mood
+// is the only ambient decoder mounted while the reader is active.
+const landscapeReading=matchMedia('(orientation:landscape) and (max-width:1100px) and (max-height:599px)');
+const readerScenes={
+ calm:['calm-waterfall-v5','calm-waterfall-v5-poster'],
+ mystery:['mystery-ambient-v2-clean','mystery-v2-clean-poster'],
+ adventure:['adventure-ruins-v2-ambient','adventure-ruins-v2-poster'],
+ romance:['romance-bench-v1-ambient','romance-bench-v1-poster'],
+ laughter:['laughter-robot-v1-ambient','laughter-robot-v1-poster'],
+ children:['children-fireflies-v1-ambient','children-fireflies-v1-poster']
+};
+const liveBackdrop=document.createElement('div'),livePoster=new Image(),liveVideo=document.createElement('video');
+liveBackdrop.className='sr-live-backdrop';liveBackdrop.hidden=true;liveBackdrop.setAttribute('aria-hidden','true');
+livePoster.alt='';livePoster.decoding='async';
+liveVideo.muted=true;liveVideo.defaultMuted=true;liveVideo.playsInline=true;liveVideo.setAttribute('playsinline','');
+liveVideo.setAttribute('webkit-playsinline','');liveVideo.loop=true;liveVideo.preload='none';
+liveBackdrop.append(livePoster,liveVideo);reader.prepend(liveBackdrop);
+const liveControl=document.createElement('button');liveControl.id='sr-live-motion';liveControl.type='button';liveControl.hidden=true;
+root.querySelector('.sr-tools').prepend(liveControl);
+let liveMood=null,livePaused=reduced.matches||slow(),liveTicket=0,liveSuspended=false;
+function liveLabel(){
+ const paused=liveVideo.paused;
+ liveControl.innerHTML=paused?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 4v16l13-8z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7 5h4v14H7zM14 5h4v14h-4z"/></svg>';
+ const label=t(paused?'Play':'Pause')+' · '+paletteLabel(liveMood||'calm');
+ liveControl.title=label;liveControl.setAttribute('aria-label',label);
+ liveControl.setAttribute('aria-pressed',String(!paused));
+}
+function releaseLiveVideo(){
+ ++liveTicket;liveVideo.pause();liveBackdrop.removeAttribute('data-frame');
+ if(liveVideo.hasAttribute('src')){liveVideo.removeAttribute('src');liveVideo.load()}
+}
+function syncLiveReading(){
+ const id=root.dataset.readingPalette,scene=landscapeReading.matches&&readerScenes[id];
+ const active=!!scene;
+ root.toggleAttribute('data-live-reading',active);
+ liveBackdrop.hidden=!active;liveControl.hidden=!active;
+ if(!active){releaseLiveVideo();livePoster.removeAttribute('src');liveMood=null;return}
+ if(id!==liveMood){
+  releaseLiveVideo();liveMood=id;
+  livePoster.src='/assets/mood/'+scene[1]+'.webp';
+ }
+ const allowed=root.open&&reading&&!document.hidden&&!livePaused&&!liveSuspended;
+ if(!allowed){++liveTicket;liveVideo.pause();liveLabel();return}
+ if(!liveVideo.hasAttribute('src'))liveVideo.src='/assets/mood/'+scene[0]+'.mp4';
+ if(!liveVideo.paused){liveLabel();return}
+ const ticket=++liveTicket;
+ liveVideo.play().then(()=>{if(ticket===liveTicket&&root.open&&reading)liveLabel()}).catch(()=>{if(ticket===liveTicket)liveLabel()});
+}
+liveVideo.addEventListener('playing',()=>{if(root.open&&reading&&liveVideo.readyState>=2){liveBackdrop.dataset.frame='true';liveLabel()}});
+liveVideo.addEventListener('pause',liveLabel);
+liveVideo.addEventListener('error',()=>{liveBackdrop.removeAttribute('data-frame');liveLabel()});
+liveControl.onclick=()=>{livePaused=!liveVideo.paused;syncLiveReading()};
+landscapeReading.addEventListener('change',()=>{if(root.open){syncLiveReading();cached=null}});
+reduced.addEventListener('change',()=>{if(reduced.matches){livePaused=true;syncLiveReading()}});
+document.addEventListener('visibilitychange',()=>{if(root.open)syncLiveReading()});
+window.addEventListener('bnd:book-trailer-open',()=>{liveSuspended=true;if(root.open)syncLiveReading()});
+window.addEventListener('bnd:book-trailer-close',()=>{liveSuspended=false;if(root.open)syncLiveReading()});
+window.addEventListener('pagehide',()=>{++liveTicket;liveVideo.pause()});
+window.addEventListener('pageshow',()=>{if(root.open)syncLiveReading()});
+function stopLiveReading(){
+ releaseLiveVideo();liveMood=null;livePoster.removeAttribute('src');liveBackdrop.hidden=true;liveControl.hidden=true;
+ root.removeAttribute('data-live-reading');liveSuspended=false;
+}
+// Capture the current, shaded cinematic frame only for the moving leaf.
+// The one continuous live video remains behind the mesh, including during
+// the turn. No restart, new video, or cream-coloured flash at each page.
+function paintLiveLeaf(c,w,h){
+ const frame=liveBackdrop.hasAttribute('data-frame')&&liveVideo.readyState>=2?liveVideo:livePoster;
+ const fw=frame.videoWidth||frame.naturalWidth,fh=frame.videoHeight||frame.naturalHeight;
+ const r=reader.getBoundingClientRect(),b=book.getBoundingClientRect();
+ const dx=r.left-b.left,dy=r.top-b.top;
+ c.fillStyle='#111d19';c.fillRect(0,0,w,h);
+ if(fw&&fh&&r.width&&r.height){
+  const k=Math.max(r.width/fw,r.height/fh),dw=fw*k,dh=fh*k;
+  try{c.drawImage(frame,dx+(r.width-dw)*.5,dy+(r.height-dh)*.54,dw,dh)}catch{}
+ }
+ const shade=c.createLinearGradient(dx,0,dx+r.width,0);
+ for(const [x,a] of [[0,.77],[.55,.72],[.76,.66],[1,.24]])shade.addColorStop(x,'rgba(7,15,12,'+a+')');
+ c.fillStyle=shade;c.fillRect(0,0,w,h);
+}
+
 const FREE_PAGE_LIMIT=15,ART_PAGE_LIMIT=5;
 function refreshBookmarks(){
  for(const link of document.querySelectorAll('.bnd-read-choice[data-reader-slug]')){
@@ -554,6 +637,7 @@ window.addEventListener('bnd:garden-playback',soundLabel);
   const rect=()=>{const r=book.getBoundingClientRect();return {W:r.width,H:r.height,w:r.width,h:r.height}};
   const density=()=>Math.min((navigator.deviceMemory||4)<=4?1.5:2,window.devicePixelRatio||1);
   function paintPaper(c,w,h){
+    if(root.hasAttribute('data-live-reading')){paintLiveLeaf(c,w,h);return}
     const theme=root.dataset.readerTheme;
     if(root.dataset.readingPalette){
       // These two washes use the same positions and radii as the mood shelf.
@@ -640,7 +724,7 @@ window.addEventListener('bnd:garden-playback',soundLabel);
     if(busy||page+dir<0||page+dir>pages.length)return false;
     const r=rect();if(r.w<10||r.h<10)return false;
     // Capture the current page before replacing the underlying DOM.
-    const front=(sheet.querySelector("img")?texture():cached)||texture(),back=texture(true);
+    const front=(root.hasAttribute('data-live-reading')||sheet.querySelector("img")?texture():cached)||texture(),back=texture(true);
     motion={dir,grip,p:0,dy:0,automatic,r,front,back,top:scrollRegion()?.scrollTop};
     busy=true;curl.hidden=false;book.classList.add('sr-turning');drawCurl();
     retainFocus();sheet.inert=true;render(sheet,page+dir);controls();return true;
@@ -702,7 +786,7 @@ function setupInk(){
  for(const p of pieces.slice(4,9))leafR.append(el('p',null,p));
 }
 function renderTrack(time){if(!root.open||reading)return;if(started&&time>=OPEN_AT){enterReading();return}window.GardenBookTrack.render(movie,jacket,[leafL,leafR],time)}
-function enterReading(){if(!root.open||reading)return;reading=true;clearTimeout(timer);timer=0;film.pause();opening.hidden=true;reader.inert=false;reader.removeAttribute('aria-hidden');root.dataset.readerMode=mode;remember();book.focus({preventScroll:true})}
+function enterReading(){if(!root.open||reading)return;reading=true;clearTimeout(timer);timer=0;film.pause();opening.hidden=true;reader.inert=false;reader.removeAttribute('aria-hidden');root.dataset.readerMode=mode;syncLiveReading();remember();book.focus({preventScroll:true})}
 function armTimeout(){if(!timer&&root.open&&!reading&&!document.hidden)timer=setTimeout(enterReading,6500)}
 for(const ev of ['waiting','stalled'])film.addEventListener(ev,armTimeout);
 film.addEventListener('playing',()=>{if(!root.open||reading||document.hidden){film.pause();return}movie.classList.add('sr-playing');clearTimeout(timer);timer=0});
@@ -768,7 +852,7 @@ function restoreOriginFocus(target,hash){
   if(document.activeElement===document.body||document.activeElement===document.documentElement)target.focus({preventScroll:true});
  },0);
 }
-function cleanUp(keepHistory=false,fromNavigation=false){if(paletteDialog.open)paletteDialog.close();++gen;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');film.pause();started=false;reading=false;window.dispatchEvent(new Event('reader-close'));if(!fromNavigation||!readerState())lastFocus?.focus?.({preventScroll:true});
+function cleanUp(keepHistory=false,fromNavigation=false){if(paletteDialog.open)paletteDialog.close();++gen;clearTimeout(timer);timer=0;cancelAnimationFrame(raf);motion=null;gesture=null;busy=false;curl.hidden=true;sheet.inert=false;book.classList.remove('sr-turning');film.pause();started=false;reading=false;stopLiveReading();window.dispatchEvent(new Event('reader-close'));if(!fromNavigation||!readerState())lastFocus?.focus?.({preventScroll:true});
  if(!keepHistory&&!fromNavigation){
   const state=readerState(),depth=state?.bndReaderDepth;
   if(Number.isSafeInteger(depth)&&depth>0){historyClosing=true;history.go(-depth)}

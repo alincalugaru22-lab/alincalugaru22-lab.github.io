@@ -79,6 +79,7 @@ const weather={};
 function loadWeather(){[1,3,4,6].filter(i=>worlds[i].items.some(b=>b.published)).forEach(i=>{if(!weather[i]){weather[i]=new Image();loadImage(weather[i],'assets/weather-'+i+'.webp')}})}
 function coverThumb(book){return book.cover.replace(/\.webp$/,'-256.webp')}
 const markerLayer=by('continent-markers');
+const singleRimLabel=matchMedia('(orientation:landscape) and (max-width:1100px) and (max-height:599px)');
 // Expanded hitboxes can touch when the worlds are foreshortened. Prefer the
 // cover actually under the pointer, otherwise the nearest centre. Keyboard
 // activation always addresses its explicitly focused book.
@@ -153,6 +154,7 @@ function updateConeMarkers(displayState=viewport?.classList.contains('relief-rea
    m.style.left=x/1054*100+'%';m.style.top=y/1492*100+'%';
    m.style.setProperty('--cover-dy',(coverY-y)*scale+'px');
    m.classList.toggle('selected',i===current&&j===s.idx);
+   m.classList.toggle('is-facing',j===s.idx);
    candidates.push({j,m,x:x*scale,y:y*scale,f,w:markerMetrics[i][j],selected:j===s.idx,published:group[j].book.published});
   });
   // Near the tangent the real curved edge is too narrow for overlapping names.
@@ -379,14 +381,15 @@ function positionNames(){
  // use a second shallow typographic lane on the rim, never shift sideways
  // to the wrong continent or put text back on the ground.
  const widths=points.map(p=>p.name.offsetWidth);
- for(const p of points){p.close=p.front&&points.some(q=>q!==p&&q.front&&Math.abs(p.x-q.x)<(widths[p.j]+widths[q.j])/2+2);p.name.classList.toggle('rim-compact',p.close)}
+ for(const p of points){p.close=!singleRimLabel.matches&&p.front&&points.some(q=>q!==p&&q.front&&Math.abs(p.x-q.x)<(widths[p.j]+widths[q.j])/2+2);p.name.classList.toggle('rim-compact',p.close)}
  points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx)||Number(b.front)-Number(a.front)||Math.abs(b.v)-Math.abs(a.v));
  for(const item of points){
   // Only continents on the visible front rim are labelled. The rear remains
   // clear and the arrow/drag controls can rotate every continent into view.
-  item.name.classList.toggle('is-rear',!item.front);
-  item.name.tabIndex=item.front?0:-1;
-  if(!item.front)continue;
+  const shown=item.front&&(!singleRimLabel.matches||item.j===s.idx);
+  item.name.classList.toggle('is-rear',!shown);
+  item.name.tabIndex=shown?0:-1;
+  if(!shown)continue;
   const w=item.name.offsetWidth,h=Math.min(13,Math.max(8,parseFloat(getComputedStyle(item.name).fontSize)*1.08));
   const band=depth/292*height;
   const neighbours=placed.filter(o=>Math.abs(item.x-o.x)<(w+o.w)/2+1);
@@ -748,6 +751,7 @@ if(poster.complete&&!poster.naturalWidth)poster.dataset.failed='true';
 if(ringPoster.complete&&!ringPoster.naturalWidth)ringPoster.dataset.failed='true';
 selectWorld(1);
 resizeAtlas();
+singleRimLabel.addEventListener('change',()=>{updateConeMarkers();positionNames();requestDraw()});
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{resizeAtlas();updateConeMarkers();requestDraw()}).observe(viewport);
 else window.addEventListener('resize',resizeAtlas,{passive:true});
 if(typeof IntersectionObserver==='function'){
