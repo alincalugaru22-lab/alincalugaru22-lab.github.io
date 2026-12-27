@@ -26,15 +26,25 @@ const worlds=[
 worlds[2].items[0]=publishedHardcover('Karveth','karveth',9,'B0HWFFTHRR');
 worlds[2].items[1]=publishedHardcover('Atherion','atherion',10,'B0HX4BHV63');
 worlds[2].items[2]=publishedHardcover('Elyndar','elyndar',11,'B0HX3LHQM2');
-// Exact land centres measured on the author's 768×768 Terra texture, in canon order.
-// Terra is irregular: Europe is close to the pole, Australia is near the rim.
-const terraAnchors=[[446,361],[462,523],[535,241],[208,341],[244,553],[685,444],[384,736]].map(([x,y])=>[(x-384)/384,(y-384)/384]);
-const terraBearing=terraAnchors.map(([x,y])=>(Math.atan2(y,x)+TAU)%TAU);
-const bearing=(world,j)=>world===0?terraBearing[j]:(j+.5)*STEP;
-const landAnchor=(world,j)=>world===0?terraAnchors[j]:[.68*Math.cos(bearing(world,j)),.68*Math.sin(bearing(world,j))];
-// Keep the precise first-paint poster pose, whose Terra texture was rendered at 6.03.
-const initialTurn=world=>Math.PI/2-(world===0?6.03:bearing(world,0));
-function facing(world,angle){let n=0,v=Infinity;for(let j=0;j<7;j++){const d=Math.abs(Math.atan2(Math.sin(angle-bearing(world,j)),Math.cos(angle-bearing(world,j))));if(d<v){v=d;n=j}}return n}
+// Land-mass centroids from each original 768×768 terrain: Terra's geographic
+// outlines were traced on the original map; the remaining 42 centroids are
+// area-weighted from the non-water footprint of each authored elevation map.
+// Each point also stores its measured terrain height for the 3D atlas.
+const geographicCentres=[
+ [[437,380,43],[456,513,27],[528,252,18],[215,326,27],[236,560,30],[685,443,19],[384,736,0]],
+ [[555,475,67],[423,553,95],[255,585,54],[130,413,39],[228,225,125],[427,225,120],[566,304,74]],
+ [[602,492,65],[452,595,139],[254,532,85],[126,404,71],[269,221,69],[446,138,91],[571,300,144]],
+ [[568,491,38],[438,602,48],[232,588,37],[159,400,35],[253,243,33],[447,165,30],[547,281,32]],
+ [[568,480,69],[439,596,104],[261,552,65],[149,378,43],[261,243,43],[417,181,65],[591,270,44]],
+ [[597,484,41],[439,612,36],[255,559,31],[129,378,34],[225,191,43],[442,143,40],[621,283,33]],
+ [[600,515,125],[435,614,109],[229,583,154],[165,385,136],[213,180,94],[459,173,115],[591,293,106]]
+].map(group=>group.map(([x,y,h])=>[(x-384)/384,(y-384)/384,h/255]));
+const landAnchor=(world,j)=>geographicCentres[world][j];
+const bearing=(world,j)=>{const [x,y]=landAnchor(world,j);return (Math.atan2(y,x)+TAU)%TAU};
+function projectLand(world,j,turn){const [x,y,h]=landAnchor(world,j),c=Math.cos(turn),s=Math.sin(turn);return {u:x*c-y*s,v:x*s+y*c,h}}
+// Preserve the original poster pose; subsequent selection centres the real landmass.
+const initialTurn=world=>Math.PI/2-(world===0?6.03:STEP/2);
+function facing(world,angle){if(world!==0)return Math.floor(((angle%TAU+TAU)%TAU)/STEP);let n=0,v=Infinity;for(let j=0;j<7;j++){const d=Math.abs(Math.atan2(Math.sin(angle-bearing(world,j)),Math.cos(angle-bearing(world,j))));if(d<v){v=d;n=j}}return n}
 const geography=[
  'The familiar continents beneath an immense Antarctic glacier rim. The last seven volumes remain undiscovered.',
  'Seven distinct continents, cut off by violently storming oceans. From arid Zirat to icy Kryvan and the highlands of Herythan.',
@@ -83,21 +93,24 @@ const coneMarkers=worlds.map((w,i)=>w.items.map((book,j)=>{
  markerLayer.append(m);return {m,name,book};
 }));
 let markerWidth=0,markerMetrics=[];
-function updateConeMarkers(){
+function updateConeMarkers(displayState=viewport?.classList.contains('relief-ready')&&relief?.presentedState?relief.presentedState:state){
  const width=markerLayer.clientWidth;if(!width)return;
  if(width!==markerWidth){
   markerWidth=width;const font=markerFontSize(width);markerLayer.style.setProperty('--marker-font',font+'px');
   markerContext.font='600 '+font+'px Georgia';markerMetrics=coneMarkers.map(group=>group.map(({book})=>markerContext.measureText(book.title).width+4));
  }
  for(let i=0;i<7;i++){
-  const q=layouts[i],s=state[i],group=coneMarkers[i],scale=width/1054,depth=(32+i*4.5)*Math.sqrt(1-(q.ry/q.rx)**2);
+  const q=layouts[i],s=displayState[i],group=coneMarkers[i],scale=width/1054,depth=(32+i*4.5)*Math.sqrt(1-(q.ry/q.rx)**2);
   const candidates=[];
   group.forEach(({m},j)=>{
-   const a=s.turn+bearing(i,j),f=Math.sin(a);
+   const {u,v,h}=projectLand(i,j,s.turn),f=Math.sin(s.turn+bearing(i,j));
    if(f<.12||(focused&&i!==current)){m.hidden=true;return}
-   // Centre each title on the visible vertical rock/glacier band.
-   const rr=coastR(a-s.turn,i)*.975,x=q.x+q.rx*rr*Math.cos(a),y=q.y+q.ry*rr*f+depth*.46;
+   // Project the continent's true centre vertically onto the front rim, not
+   // onto a guessed radial sector. Both cover and title share this exact X.
+   const x=q.x+q.rx*u,y=q.y+q.ry*Math.sqrt(Math.max(0,1-u*u))+depth*.49;
+   const coverY=q.y+q.ry*v-q.rx*.225*h*Math.sqrt(1-(q.ry/q.rx)**2);
    m.style.left=x/1054*100+'%';m.style.top=y/1492*100+'%';
+   m.style.setProperty('--cover-dy',(coverY-y)*scale+'px');
    m.classList.toggle('selected',i===current&&j===s.idx);
    candidates.push({j,m,x:x*scale,y:y*scale,f,w:markerMetrics[i][j],selected:j===s.idx,published:group[j].book.published});
   });
@@ -137,7 +150,7 @@ class AsyncGpuRelief{
    if(d.type==='gpu-software'){this.fail('CPU-emulated WebGL: using software detail worker');return}
    if(d.type==='gpu-error'){this.fail(d.message);return}
    if(d.type==='gpu-frame'){
-    this.pending=false;this.last?.close();this.last=d.bitmap;this.completedKey=this.inFlight.key;
+    this.pending=false;this.last?.close();this.last=d.bitmap;this.lastState=this.inFlight.state;this.completedKey=this.inFlight.key;
     if(visible()&&coneVisible){this.paint();if(!this.presented){this.presented=true;requestDraw()}}
     this.pump();
    }
@@ -146,7 +159,7 @@ class AsyncGpuRelief{
   this.worker.postMessage({type:'gpu-init',layouts,width:canvas.width,height:canvas.height});
  }
  fail(message){if(this.failed)return;this.failed=true;this.ready=false;this.worker.terminate();this.last?.close();this.last=null;console.warn('Atlas GPU fallback:',message);startFallback();requestDraw()}
- paint(){if(!this.last)return;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);this.ctx.drawImage(this.last,0,0,this.canvas.width,this.canvas.height)}
+ paint(){if(!this.last)return;this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);this.ctx.drawImage(this.last,0,0,this.canvas.width,this.canvas.height);this.presentedState=this.lastState;if(viewport.classList.contains('relief-ready')&&!illustrated)updateConeMarkers(this.presentedState)}
  resume(){this.paint();this.pump()}
  pump(){
   if(!this.ready||this.failed||this.pending||!this.latest||!visible()||!coneVisible||this.latest.key===this.completedKey)return;
@@ -257,6 +270,7 @@ let hoverIndex=-1,ignoreClick=false;
 // Terra's landmasses are not equally spaced. Bisect adjacent bearings just
 // like facing(), keeping the editorial volume order separate from geography.
 const sectors=worlds.map((w,i)=>w.items.map((item,j)=>{
+ if(i!==0)return [j*STEP,(j+1)*STEP];
  const angle=bearing(i,j);
  const deltas=w.items.map((_,k)=>(bearing(i,k)-angle+TAU)%TAU).filter(d=>d>0);
  return [angle+(Math.max(...deltas)-TAU)/2,angle+Math.min(...deltas)/2];
@@ -296,25 +310,43 @@ function updateRingCovers(){
  });
 }
 function positionNames(){
- const s=state[current],co=Math.cos(s.turn),si=Math.sin(s.turn);
- const width=scene.clientWidth,height=scene.clientHeight,placed=[];
- const points=names.map((name,j)=>{
-  const a=s.turn+bearing(current,j),f=Math.sin(a),front=f>=0;
-  // Use the identical bearing as the rotating terrain and front cliff sector.
-  const x=cx+rx*.985*Math.cos(a),y=cy+ry*f+(front?depth*.49:-10);
-  name.style.left=x/640*100+'%';name.style.top=y/292*100+'%';name.classList.toggle('far-rim',!front);
-  const [u,v]=landAnchor(current,j),bx=cx+rx*(u*co-v*si),by=cy+ry*(u*si+v*co),button=ringCoverButtons[j].button;
-  button.style.left=bx/640*100+'%';button.style.top=by/292*100+'%';
-  button.style.zIndex=String(2+Math.round((v*co+u*si+1)*10));
-  return {name,j,x:x/640*width,y:y/292*height,f};
+ const s=state[current],width=scene.clientWidth,height=scene.clientHeight,placed=[];
+ const coverPoints=[];const points=names.map((name,j)=>{
+  const {u,v}=projectLand(current,j,s.turn),front=v>=0;
+  // Orthographic centre line: name and original cover have the identical
+  // projected horizontal coordinate. Only the vertical coordinate reaches
+  // the front wall (or the far edge), leaving the map itself unobstructed.
+  const x=cx+rx*u,edge=cy+ry*Math.sqrt(Math.max(0,1-u*u))*(front?1:-1),y=edge+(front?depth*.49:-10);
+  name.style.left=x/640*100+'%';name.style.top=y/292*100+'%';name.classList.toggle('far-rim',!front);name.classList.remove('rim-compact');
+  const button=ringCoverButtons[j].button;
+  button.style.left=x/640*100+'%';button.style.top=(cy+ry*v)/292*100+'%';
+  button.style.zIndex=String(2+Math.round((v+1)*10));
+  if(!button.hidden)coverPoints.push({button,x:x/640*width,y:(cy+ry*v)/292*height,scale:1});
+  return {name,j,x:x/640*width,y:y/292*height,edge:edge/292*height,front,v};
  });
- // Preserve genuine geographic bearings: never displace a label to a different
- // continent. During rotation, temporarily hide only on collision or tangency.
- points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx)||Math.abs(b.f)-Math.abs(a.f));
+ // Keep every original cover centred while avoiding collisions as the disc
+ // foreshortens. Only responsive thumbnail size changes, not its anchor.
+ const cw=width*.051,ch=cw*1.5;
+ for(let i=0;i<coverPoints.length;i++)for(let j=i+1;j<coverPoints.length;j++){
+  const a=coverPoints[i],b=coverPoints[j],fit=Math.max((Math.abs(a.x-b.x)-2)/cw,(Math.abs(a.y-b.y)-2)/ch),size=Math.max(.52,Math.min(1,fit));
+  a.scale=Math.min(a.scale,size);b.scale=Math.min(b.scale,size);
+ }
+ for(const c of coverPoints)c.button.style.setProperty('--cover-scale',c.scale.toFixed(3));
+ // The horizontal coordinate is immutable. If two projected axes coincide,
+ // use a second shallow typographic lane on the rim, never shift sideways
+ // to the wrong continent or put text back on the ground.
+ const widths=points.map(p=>p.name.offsetWidth);
+ for(const p of points){p.close=p.front&&points.some(q=>q!==p&&q.front&&Math.abs(p.x-q.x)<(widths[p.j]+widths[q.j])/2+2);p.name.classList.toggle('rim-compact',p.close)}
+ points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx)||Number(b.front)-Number(a.front)||Math.abs(b.v)-Math.abs(a.v));
  for(const item of points){
-  const w=item.name.offsetWidth,h=Math.min(17,item.name.offsetHeight),crowded=placed.some(o=>Math.abs(item.x-o.x)<(w+o.w)/2+2&&Math.abs(item.y-o.y)<(h+o.h)/2+1),tangent=Math.abs(item.f)<.12;
-  const hidden=(crowded||tangent)&&item.j!==s.idx;
-  item.name.classList.toggle('is-crowded',hidden);if(!hidden)placed.push({...item,w,h});
+  const w=item.name.offsetWidth,h=Math.min(13,Math.max(8,parseFloat(getComputedStyle(item.name).fontSize)*1.08));
+  const band=depth/292*height;
+  const neighbours=placed.filter(o=>Math.abs(item.x-o.x)<(w+o.w)/2+1);
+  const rearLanes=neighbours.map(o=>Math.min(item.y,o.y-(h+o.h)/2-1.5)).sort((a,b)=>b-a);
+  const options=item.front?(item.close?[item.edge+band*.74,item.edge+band*.23,item.y]:[item.y]):[item.y,...rearLanes];
+  const fits=y=>!neighbours.some(o=>Math.abs(y-o.y)<(h+o.h)/2+1);
+  const py=item.j===s.idx?options[0]:options.find(y=>y>=h*.55&&fits(y)),hidden=py===undefined;
+  item.name.classList.toggle('is-crowded',hidden);if(!hidden){item.name.style.top=py/height*100+'%';placed.push({...item,y:py,w,h})}
  }
  lightSector(lit,s.idx);
  if(hoverIndex!==-1)lightSector(hoverLight,hoverIndex===s.idx?-1:hoverIndex);

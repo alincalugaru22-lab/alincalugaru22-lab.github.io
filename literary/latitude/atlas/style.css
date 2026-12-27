@@ -394,3 +394,13 @@ body.living-vortex::after{z-index:-1;background:linear-gradient(90deg,#030a1b66 
 .ring-cover[hidden]{display:none!important}.ring-cover img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}.ring-cover.selected{border-color:#fff1b7;box-shadow:0 0 7px #f3c979bb,0 2px 5px #000b}.ring-cover:focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
 /* Seven world names remain centred now that the trailer belongs to Terra alone. */
 @media(max-width:600px),(max-width:999px) and (max-height:599px) and (orientation:landscape){.embedded .worlds{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 5px}.embedded .worlds button{width:auto;flex:0 0 calc((100% - 15px)/4)}}
+
+/* Place original books on their measured land centres, directly over the label axis. */
+.cone-marker .cone-cover{bottom:auto;top:calc(50% + var(--cover-dy, -24px));transform:translate(-50%,-50%)}
+
+/* Reserve the complete rear rim label rail; no clipping above the disk. */
+.reader .orbital{overflow:visible}
+#ring-scene{margin-block:0 -7%}
+#ring-scene .ring-cover{width:calc(5.1cqw * var(--cover-scale,1))}
+
+#ring-scene #pieces .continent-name.rim-compact,#ring-scene #pieces .continent-name.rim-compact[aria-pressed=true]{font-size:clamp(8px,2.4cqw,10px);min-height:0;line-height:1}
