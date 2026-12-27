@@ -26,8 +26,14 @@ const worlds=[
 worlds[2].items[0]=publishedHardcover('Karveth','karveth',9,'B0HWFFTHRR');
 worlds[2].items[1]=publishedHardcover('Atherion','atherion',10,'B0HX4BHV63');
 worlds[2].items[2]=publishedHardcover('Elyndar','elyndar',11,'B0HX3LHQM2');
-const terraBearing=[6.03,1.05,5.75,3.31,2.13,.53,1.57];
+// Exact land centres measured on the author's 768×768 Terra texture, in canon order.
+// Terra is irregular: Europe is close to the pole, Australia is near the rim.
+const terraAnchors=[[446,361],[462,523],[535,241],[208,341],[244,553],[685,444],[384,736]].map(([x,y])=>[(x-384)/384,(y-384)/384]);
+const terraBearing=terraAnchors.map(([x,y])=>(Math.atan2(y,x)+TAU)%TAU);
 const bearing=(world,j)=>world===0?terraBearing[j]:(j+.5)*STEP;
+const landAnchor=(world,j)=>world===0?terraAnchors[j]:[.60*Math.cos(bearing(world,j)),.60*Math.sin(bearing(world,j))];
+// Keep the precise first-paint poster pose, whose Terra texture was rendered at 6.03.
+const initialTurn=world=>Math.PI/2-(world===0?6.03:bearing(world,0));
 function facing(world,angle){let n=0,v=Infinity;for(let j=0;j<7;j++){const d=Math.abs(Math.atan2(Math.sin(angle-bearing(world,j)),Math.cos(angle-bearing(world,j))));if(d<v){v=d;n=j}}return n}
 const geography=[
  'The familiar continents beneath an immense Antarctic glacier rim. The last seven volumes remain undiscovered.',
@@ -39,8 +45,8 @@ const geography=[
  'Volcanic craters, dark basalt, molten fissures and habitable green pockets at the base of the atlas.'
 ];
 const by=id=>document.getElementById(id);
-const state=worlds.map((_,i)=>({idx:0,turn:Math.PI/2-bearing(i,0),target:Math.PI/2-bearing(i,0)}));
-let current=1,focused=false,illustrated=false,frame=0,drag=null,coneDrag=null,activeBookKey='',embeddedActive=true,readerTrigger=null;
+const state=worlds.map((_,i)=>({idx:0,turn:initialTurn(i),target:initialTurn(i)}));
+let current=1,focused=false,illustrated=false,frame=0,drag=null,coneDrag=null,embeddedActive=true,readerTrigger=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const ring=by('ring'),ringPoster=by('ring-poster'),atlas=by('atlas-light'),cone=by('live-cone'),climate=by('climate-cone');
 let rc=null,ac=null,cc=null,wc=null;
@@ -62,16 +68,48 @@ const layouts=[
 const weather={};
 function loadWeather(){[1,3,4,6].filter(i=>worlds[i].items.some(b=>b.published)).forEach(i=>{if(!weather[i]){weather[i]=new Image();loadImage(weather[i],'assets/weather-'+i+'.webp')}})}
 function coverThumb(book){return book.cover.replace(/\.webp$/,'-256.webp')}
-const markerSlugs=new Set(['nodia','vareth','eradyn','zirat','kryvan','thareon','herythan','karveth','atherion','elyndar']);
-function markerThumb(book){return markerSlugs.has(book.slug)?'assets/markers/'+book.slug+'.webp':coverThumb(book)}
-const covers={};
-function getCover(book){
- if(!book.cover)return null;
- if(!covers[book.slug]){
-  const im=new Image();covers[book.slug]=im;
-  im.addEventListener('error',()=>{if(im.getAttribute('src')!==book.cover)im.src=book.cover});
-  loadImage(im,coverThumb(book));
- }return covers[book.slug];
+const markerLayer=by('continent-markers');
+const markerFontSize=width=>Math.max(8,Math.min(12,width*.022));
+const markerContext=document.createElement('canvas').getContext('2d');
+const coneMarkers=worlds.map((w,i)=>w.items.map((book,j)=>{
+ const m=document.createElement('div');m.className='cone-marker'+(book.published?' released':'');m.hidden=true;
+ m.dataset.world=w.short;m.dataset.continent=book.title;m.dataset.published=String(book.published);
+ const name=document.createElement('span');name.className='cone-name';name.textContent=book.title;name.setAttribute('aria-hidden','true');m.append(name);
+ if(book.published&&book.cover){
+  const button=document.createElement('button');button.type='button';button.className='cone-cover';button.setAttribute('aria-label','Read '+book.title+' — Volume '+roman(book.volume));
+  const img=new Image();img.alt=book.title+' — original cover';img.decoding='async';img.src=coverThumb(book);img.onerror=()=>{if(img.getAttribute('src')!==book.cover)img.src=book.cover};button.append(img);m.append(button);
+  button.addEventListener('click',()=>{selectWorld(i);pick(j);readCurrent(button)});
+ }
+ markerLayer.append(m);return {m,name,book};
+}));
+let markerWidth=0,markerMetrics=[];
+function updateConeMarkers(){
+ const width=markerLayer.clientWidth;if(!width)return;
+ if(width!==markerWidth){
+  markerWidth=width;const font=markerFontSize(width);markerLayer.style.setProperty('--marker-font',font+'px');
+  markerContext.font='600 '+font+'px Georgia';markerMetrics=coneMarkers.map(group=>group.map(({book})=>markerContext.measureText(book.title).width+4));
+ }
+ for(let i=0;i<7;i++){
+  const q=layouts[i],s=state[i],group=coneMarkers[i],scale=width/1054,depth=(32+i*4.5)*Math.sqrt(1-(q.ry/q.rx)**2);
+  const candidates=[];
+  group.forEach(({m},j)=>{
+   const a=s.turn+bearing(i,j),f=Math.sin(a);
+   if(f<.12||(focused&&i!==current)){m.hidden=true;return}
+   // Centre each title on the visible vertical rock/glacier band.
+   const rr=coastR(a-s.turn,i)*.975,x=q.x+q.rx*rr*Math.cos(a),y=q.y+q.ry*rr*f+depth*.46;
+   m.style.left=x/1054*100+'%';m.style.top=y/1492*100+'%';
+   m.classList.toggle('selected',i===current&&j===s.idx);
+   candidates.push({j,m,x:x*scale,y:y*scale,f,w:markerMetrics[i][j],selected:j===s.idx,published:group[j].book.published});
+  });
+  // Near the tangent the real curved edge is too narrow for overlapping names.
+  // Keep the centred anchors, never shift a title to a neighbouring continent.
+  const occupied=[];candidates.sort((a,b)=>Number(b.selected)-Number(a.selected)||Number(b.published)-Number(a.published)||b.f-a.f);
+  for(const c of candidates){
+   const overlap=occupied.some(o=>Math.abs(c.x-o.x)<(c.w+o.w)/2+1&&Math.abs(c.y-o.y)<markerFontSize(width)*1.5);
+   c.m.hidden=overlap;
+   if(!overlap)occupied.push(c);
+  }
+ }
 }
 const viewport=by('atlas-viewport'),reliefCanvas=by('relief-cone'),art=by('atlas-art'),poster=by('atlas-poster');
 let relief=null,softwareRelief=null,engineStarted=false,coneVisible=true,ringVisible=typeof IntersectionObserver!=='function',flatMode=false,scale=1;
@@ -240,12 +278,21 @@ function hoverSector(j){
  lightSector(hoverLight,j===state[current].idx?-1:j);
 }
 function positionNames(){
- const s=state[current];
- names.forEach((name,j)=>{
-  const [x,y]=pt(s.turn+bearing(current,j),.69);
-  name.style.left=x/640*100+'%';
-  name.style.top=y/292*100+'%';
+ const s=state[current],co=Math.cos(s.turn),si=Math.sin(s.turn);
+ const width=scene.clientWidth,height=scene.clientHeight,placed=[];
+ const points=names.map((name,j)=>{
+  const [u,v]=landAnchor(current,j),x=cx+rx*(u*co-v*si),y=cy+ry*(u*si+v*co);
+  name.style.left=x/640*100+'%';name.style.top=y/292*100+'%';
+  return {name,j,x:x/640*width,y:y/292*height};
  });
+ // Keep labels geographically true. On an extremely small/foreshortened disc,
+ // the selected label wins over overlapping neighbours; rotation reveals them.
+ points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx));
+ for(const item of points){
+  const w=item.name.offsetWidth,h=Math.min(16,item.name.offsetHeight),crowded=placed.some(o=>Math.abs(item.x-o.x)<(w+o.w)/2-2&&Math.abs(item.y-o.y)<(h+o.h)/2-2);
+  item.name.classList.toggle('is-crowded',crowded&&item.j!==s.idx);
+  if(!crowded||item.j===s.idx)placed.push({...item,w,h});
+ }
  lightSector(lit,s.idx);
  if(hoverIndex!==-1)lightSector(hoverLight,hoverIndex===s.idx?-1:hoverIndex);
 }
@@ -299,8 +346,7 @@ function drawFlatCone(){
   const q=layouts[i],s=state[i],w=worlds[i],terrain=terrains[i],cliff=cliffs[i],depth=28+i*4.4,selected=i===current,complete=w.items.every(item=>item.published);
   const movingRelief=Math.abs(s.target-s.turn)>.02||(coneDrag?.i===i&&coneDrag.moved);
   softwareRelief?.prepare(i,s.turn,w,movingRelief);
-  const ready=w.items.map((b,j)=>b.published&&b.cover&&Math.sin(s.turn+bearing(i,j))>=.13&&!(selected&&j===s.idx)?!!getCover(b)?.naturalWidth:false).join('');
-  const key=[s.turn,selected,s.idx,terrain.naturalWidth,cliff.naturalWidth,ready,softwareRelief?.version(i)||0,movingRelief,scale].join(':');
+  const key=[s.turn,selected,s.idx,terrain.naturalWidth,cliff.naturalWidth,softwareRelief?.version(i)||0,movingRelief,scale].join(':');
   let cached=flatCache[i];
   if(cached?.key===key){coneContext.drawImage(cached.canvas,cached.left,cached.top,cached.width,cached.height);continue}
   const left=Math.max(0,Math.floor(q.x-q.rx-72)),top=Math.max(0,Math.floor(q.y-q.ry-q.rx*.225-40)),width=Math.min(1054-left,Math.ceil(q.rx*2+144)),height=Math.min(1492-top,Math.ceil(q.y+q.ry+depth+62-top));
@@ -333,13 +379,6 @@ function drawFlatCone(){
   // Thin edge light from the atmosphere, not a metal outline.
   if(i!==0){cc.save();surfacePath(cc,q,i,s.turn);cc.lineWidth=1.2;cc.strokeStyle='#c6e5e11c';cc.stroke();cc.restore()}
   if(complete){cc.save();surfacePath(cc,q,i,s.turn);cc.strokeStyle='#eed19a';cc.lineWidth=5;cc.shadowColor='#efbd6a';cc.shadowBlur=20;cc.stroke();cc.restore()}
-  // Released volumes rise above their own landmass rather than sitting on a mechanical rim.
-  for(let j=0;j<7;j++){
-   const a=s.turn+bearing(i,j),f=Math.sin(a),book=w.items[j];if(f<.13)continue;
-   const x=q.x+q.rx*.69*Math.cos(a),y=q.y+q.ry*.69*f-q.rx*.055,chosen=selected&&j===s.idx;
-   if(book.published&&(!chosen||!book.cover)){const im=getCover(book);if(im?.complete&&im.naturalWidth){const h=49,ww=h*im.naturalWidth/im.naturalHeight;cc.save();cc.shadowColor='#d7aa69';cc.shadowBlur=8;cc.drawImage(im,x-ww/2,y-h+5,ww,h);cc.shadowBlur=0;cc.strokeStyle='#c6aa7f';cc.lineWidth=1;cc.strokeRect(x-ww/2,y-h+5,ww,h);cc.restore()}}
-
-  }
   flatCache[i]={key,canvas:layer,left,top,width,height};coneContext.drawImage(layer,left,top,width,height);
  }
  softwareRelief?.pump();
@@ -353,22 +392,7 @@ function drawReliefOverlays(){
  for(let i=6;i>=0;i--){
   const q=layouts[i],s=state[i],w=worlds[i],depth=32+i*4.5;
   if(w.items.every(b=>b.published)){cc.save();surfacePath(cc,q,i,s.turn);cc.strokeStyle='#eed19a';cc.lineWidth=5;cc.shadowColor='#efbd6a';cc.shadowBlur=20;cc.stroke();cc.restore()}
-  for(let j=0;j<7;j++){
-   const a=s.turn+bearing(i,j),f=Math.sin(a),book=w.items[j];if(f<.19)continue;
-   const x=q.x+q.rx*.69*Math.cos(a),y=q.y+q.ry*.69*f-q.rx*.055,chosen=i===current&&j===s.idx;
-   if(book.published&&(!chosen||!book.cover)){
-    const im=getCover(book);cc.save();cc.fillStyle=gradient(cc,x,y,chosen?44:32,'#ffd58c58','#f4be6400');cc.fillRect(x-48,y-48,96,96);cc.restore();
-    if(im?.complete&&im.naturalWidth){const h=chosen?67:54,ww=h*im.naturalWidth/im.naturalHeight;cc.save();cc.shadowColor='#edc17a';cc.shadowBlur=chosen?17:10;cc.drawImage(im,x-ww/2,y-h+5,ww,h);cc.shadowBlur=0;cc.strokeStyle=chosen?'#ffe9b6':'#bfa26d';cc.lineWidth=chosen?2.5:1.5;cc.strokeRect(x-ww/2,y-h+5,ww,h);cc.restore()}else{cc.save();cc.shadowColor='#e9ba62';cc.shadowBlur=12;cc.fillStyle='#ffda91';cc.beginPath();cc.arc(x,y,5,0,TAU);cc.fill();cc.restore()}
-   }
-  }
  }
-}
-function updateBookPosition(){
- const book=worlds[current].items[state[current].idx],el=by('atlas-book'),q=layouts[current],s=state[current];
- const a=s.turn+bearing(current,s.idx),f=Math.sin(a),visible=book.published&&!!book.cover&&f>.12;
- const display=visible?'block':'none';if(el.style.display!==display)el.style.display=display;if(!visible)return;
- const x=q.x+q.rx*.69*Math.cos(a),y=q.y+q.ry*.69*f-q.rx*.070;
- el.style.setProperty('--book-x',x/1054*100+'%');el.style.setProperty('--book-y',y/1492*100+'%');
 }
 function updateCamera(){
  const q=layouts[current],z=Math.max(1.32,Math.min(2.82,528/q.rx)),art=by('atlas-art');
@@ -390,7 +414,7 @@ function initialPose(){
  // This small first-paint image was rendered from the current real world geometry
  // and release masks. Never show stale lights if the catalogue changes.
  if(allPublished!==10||!worlds[1].items.every(b=>b.published)||!worlds[2].items.every((b,j)=>b.published===(j<3)))return false;
- return state.every((s,i)=>{const a=Math.PI/2-bearing(i,0),d=s.target-a,e=s.turn-a;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<.002&&Math.abs(Math.atan2(Math.sin(e),Math.cos(e)))<.002});
+ return state.every((s,i)=>{const a=initialTurn(i),d=s.target-a,e=s.turn-a;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<.002&&Math.abs(Math.atan2(Math.sin(e),Math.cos(e)))<.002});
 }
 function drawInitialOverlays(){
  const key=current+':'+state[current].idx;
@@ -400,13 +424,6 @@ function drawInitialOverlays(){
   if(w.items.every(b=>b.published)){
    const rim=document.createElement('span');rim.className='initial-rim';
    Object.assign(rim.style,{left:(q.x-q.rx)/1054*100+'%',top:(q.y-q.ry)/1492*100+'%',width:q.rx*2/1054*100+'%',height:q.ry*2/1492*100+'%'});initialOverlay.append(rim)
-  }
-  for(let j=0;j<7;j++){
-   const a=s.turn+bearing(i,j),z=Math.sin(a),b=w.items[j];if(z<.19||!b.published||!b.cover||(i===current&&j===s.idx))continue;
-   const im=document.createElement('img');im.alt='';im.decoding='async';im.src=markerThumb(b);im.onerror=()=>{if(im.getAttribute('src')!==b.cover)im.src=b.cover};im.className='initial-cover';
-   const x=q.x+q.rx*.69*Math.cos(a),y=q.y+q.ry*.69*z-q.rx*.055;
-   Object.assign(im.style,{left:x/1054*100+'%',top:y/1492*100+'%',height:54/1492*100+'%'});
-   initialOverlay.append(im)
   }
  }
 }
@@ -423,12 +440,12 @@ function drawCone(){
   drawInitialOverlays();
  }else if(rendered)drawReliefOverlays();else drawFlatCone();
  lastPoster=showPoster;
- updateBookPosition();drawWeather(typeof performance!=='undefined'?performance.now()/1000:0);
+ updateConeMarkers();drawWeather(typeof performance!=='undefined'?performance.now()/1000:0);
 }
 function draw(){
  frame=0;if(!visible())return;let moving=false;
  for(const s of state){const difference=s.target-s.turn;if(Math.abs(difference)<.004||reduced.matches)s.turn=s.target;else{s.turn+=difference*.23;moving=true}}
- if(coneVisible){if(illustrated)drawAtlas();else drawCone()}if(ringVisible)drawRing();if(moving&&(coneVisible||ringVisible))requestDraw();
+ if(coneVisible){if(illustrated){drawAtlas();updateConeMarkers()}else drawCone()}if(ringVisible)drawRing();if(moving&&(coneVisible||ringVisible))requestDraw();
 }
 // One renderer-independent selection marker: the same atlas coordinates drive
 // the poster, software canvas and WebGL relief. Gold completion stays separate.
@@ -481,16 +498,14 @@ function render(){
  by('continent-title').textContent=b.title;by('volume-label').textContent='Volume '+roman(b.volume);
  const cover=by('cover'),placeholder=by('cover-placeholder'),link=by('book-link'),status=by('volume-status');
  status.textContent=b.published?'PUBLISHED':'COMING SOON';status.classList.toggle('pending',!b.published);by('cover-frame').classList.toggle('released',b.published);
- const atlasBook=by('atlas-book'),atlasCover=by('atlas-cover'),readLink=by('read-link');
+ const readLink=by('read-link');
  readLink.hidden=!(b.published&&b.preview);link.hidden=!b.published;
- if(b.published&&b.cover){atlasCover.src=coverThumb(b);atlasCover.onerror=()=>{if(atlasCover.getAttribute('src')!==b.cover)atlasCover.src=b.cover};atlasCover.alt=b.title+' — original cover';atlasBook.setAttribute('aria-label',b.preview?'Open '+b.title+' and read the free preview':'View '+b.title+' on Amazon');const k=b.slug;if(activeBookKey!==k){activeBookKey=k;atlasBook.classList.remove('rising');if(engineStarted)requestAnimationFrame(()=>atlasBook.classList.add('rising'));}}
- else{atlasBook.style.display='none';atlasCover.removeAttribute('src');activeBookKey=''}
  if(b.cover){cover.src=coverThumb(b);cover.onerror=()=>{if(cover.getAttribute('src')!==b.cover)cover.src=b.cover};cover.alt=b.title+' — original cover';cover.style.display='block';placeholder.hidden=true}else{cover.removeAttribute('src');cover.alt='';cover.style.display='none';placeholder.hidden=true}
  by('cover-frame').setAttribute('aria-label',b.preview?'Read '+b.title:b.published?'View '+b.title+' on Amazon':'Unpublished volume');by('cover-frame').disabled=!b.published;by('cover-frame').style.display=b.cover?'':'none';by('cover-frame').parentElement.style.gridTemplateColumns=b.cover?'':'minmax(0,1fr)';
  if(b.published){readLink.style.display=b.preview?'inline-flex':'none';link.style.display='inline-flex';link.href=b.url;link.setAttribute('aria-label','Buy '+b.title+' on Amazon');by('coming-note').textContent=''}else{readLink.style.display='none';link.style.display='none';link.removeAttribute('href');by('coming-note').textContent=''}
  by('canon-note').textContent=current===0?'Terra crowns the atlas and closes the main cycle (XLIV–L).':'';
- updateBookPosition();
- [...by('worlds').children].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===current)));
+ updateConeMarkers();
+ [...by('worlds').querySelectorAll('button')].forEach((el,j)=>el.setAttribute('aria-pressed',String(j===current)));
  const followFocus=pieces.contains(document.activeElement);
  hoverSector(-1);
  pieces.classList.toggle('terra',current===0);
@@ -507,7 +522,7 @@ function render(){
  positionNames();
  if(followFocus)names[i].focus({preventScroll:true});
 }
-worlds.forEach((w,i)=>{const b=by('worlds').children[i]||document.createElement('button');b.type='button';b.textContent=w.short;b.style.setProperty('--world-y',layouts[i].label+'%');b.classList.toggle('has-published',w.items.some(item=>item.published));b.addEventListener('click',()=>selectWorld(i,true));if(!b.parentNode)by('worlds').append(b)});
+worlds.forEach((w,i)=>{const b=by('worlds').querySelectorAll('button')[i]||document.createElement('button');b.type='button';b.textContent=w.short;b.style.setProperty('--world-y',layouts[i].label+'%');b.classList.toggle('has-published',w.items.some(item=>item.published));b.addEventListener('click',()=>selectWorld(i,true));if(!b.parentNode)by('worlds').append(b)});
 by('atlas-art').addEventListener('click',e=>{
  if(!illustrated)return;
  const rect=by('atlas-art').getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*1054,y=(e.clientY-rect.top)/rect.height*1492;
@@ -517,15 +532,17 @@ by('atlas-art').addEventListener('click',e=>{
 });
 window.addEventListener('latitude:select-volume',event=>{
  const slot=event.detail?.slot;if(!Number.isInteger(slot)||slot<1||slot>50)return;
- if(slot===1){
-  readerTrigger=by('full-collection')?.querySelector('summary');
-  if(window.parent!==window)window.parent.postMessage({type:'v6:latitude:read',slug:'latitude-91-inside-or-outside'},location.origin);
-  else location.href='/?read=latitude-91-inside-or-outside#library-world';
-  return;
- }
+ if(slot===1){openIntro(by('full-collection')?.querySelector('summary'));return}
  const world=worlds.findIndex(w=>w.items.some(b=>b.volume===slot));if(world<0)return;
  selectWorld(world);pick(worlds[world].items.findIndex(b=>b.volume===slot));by('continent-title').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
 });
+function openIntro(trigger){
+ readerTrigger=trigger;
+ if(window.parent!==window)window.parent.postMessage({type:'v6:latitude:read',slug:'latitude-91-inside-or-outside'},location.origin);
+ else location.href='/?read=latitude-91-inside-or-outside&skiptrailer=1#library-world';
+}
+by('volume-i-cover').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();openIntro(e.currentTarget)});
+by('terra-watch').addEventListener('click',e=>{if(window.parent===window||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();window.parent.postMessage({type:'v6:latitude:terra'},location.origin)});
 by('mode-btn').addEventListener('click',()=>{illustrated=!illustrated;if(illustrated){resizeAtlas();ac??=atlas.getContext('2d');atlas.width=cone.width;atlas.height=cone.height;ac.setTransform(atlas.width/1054,0,0,atlas.height/1492,0,0)}by('atlas-viewport').classList.toggle('illustrated',illustrated);by('mode-btn').textContent=illustrated?'Interactive carousel':'Original sketch';by('mode-btn').setAttribute('aria-pressed',String(illustrated));by('atlas-hint').textContent=illustrated?'Earlier illustrative concept':'Drag a world to rotate';requestDraw()});
 function conePoint(e){const r=cone.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1054,y:(e.clientY-r.top)/r.height*1492}}
 function hitWorld(p){
@@ -601,9 +618,9 @@ function readCurrent(trigger){
  if(!b.preview){if(b.url)window.open(b.url,'_blank','noopener,noreferrer');return;}
  readerTrigger=trigger;
  if(window.parent!==window)window.parent.postMessage({type:'v6:latitude:read',slug:b.slug},window.location.origin);
- else window.location.href='../../../index.html?scena=atlas';
+ else window.location.href='/?read='+encodeURIComponent(b.slug)+'&skiptrailer=1#library-world';
 }
-for(const id of ['read-link','cover-frame','atlas-book'])by(id).addEventListener('click',()=>readCurrent(by(id)));
+for(const id of ['read-link','cover-frame'])by(id).addEventListener('click',()=>readCurrent(by(id)));
 // Messages are accepted only from the same-origin V6 host, never from another window.
 window.addEventListener('message',e=>{
  if(e.origin!==window.location.origin||e.source!==window.parent||!e.data||typeof e.data!=='object')return;
@@ -611,6 +628,7 @@ window.addEventListener('message',e=>{
   embeddedActive=e.data.active===true;
   if(embeddedActive){relief?.resume();requestDraw()}else{drag=null;coneDrag=null;ring.classList.remove('dragging');cone.classList.remove('dragging');if(frame){cancelAnimationFrame(frame);frame=0}}
  }else if(e.data.type==='v6:latitude:reader-closed'){readerTrigger?.focus?.({preventScroll:true})}
+ else if(e.data.type==='v6:latitude:terra-closed'){by('terra-watch')?.focus({preventScroll:true})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'v6:latitude:back'},window.location.origin)}});
 poster.addEventListener('error',()=>{poster.dataset.failed='true';requestDraw()});
@@ -619,7 +637,7 @@ if(poster.complete&&!poster.naturalWidth)poster.dataset.failed='true';
 if(ringPoster.complete&&!ringPoster.naturalWidth)ringPoster.dataset.failed='true';
 selectWorld(1);
 resizeAtlas();
-if(typeof ResizeObserver==='function')new ResizeObserver(resizeAtlas).observe(viewport);
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{resizeAtlas();updateConeMarkers();requestDraw()}).observe(viewport);
 else window.addEventListener('resize',resizeAtlas,{passive:true});
 if(typeof IntersectionObserver==='function'){
  const io=new IntersectionObserver(entries=>{

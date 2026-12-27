@@ -325,3 +325,55 @@ body.living-vortex::after{z-index:-1;background:linear-gradient(90deg,#030a1b66 
 .living-vortex .experience{background:none}.living-vortex .book-link{ text-shadow:none }
 @media(max-width:900px){body.living-vortex::after{background:linear-gradient(#030a1bb8 0%,#030a1b57 34%,#030a1bca 80%);}}
 @media(prefers-reduced-motion:reduce){#latitude-vortex-motion{display:none}}
+
+/* Canonical, camera-synchronised continent names and real published covers. */
+.atlas-intro-controls{
+ display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,34px);
+ width:min(100%,670px);padding:4px 0 7px;
+}
+.volume-i-cover{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:#f5e3b8;min-height:44px}
+.volume-i-cover img{display:block;width:auto;height:clamp(57px,8vh,78px);aspect-ratio:2/3;object-fit:contain;filter:none;border:1px solid #d6bc7e;box-shadow:0 3px 14px #000b;border-radius:1px}
+.volume-i-cover span{display:grid;gap:2px}.volume-i-cover strong{font:600 16px/1.15 Georgia,serif}.volume-i-cover small{font:400 12px/1.2 Georgia,serif;color:#d7cdb5}
+.background-motion{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid #ddc69b66;border-radius:6px;padding:8px 11px;background:#0b1524ba;color:#f0e2c6;font:500 12px/1.2 system-ui,sans-serif;white-space:nowrap;box-shadow:none}
+.motion-indicator{width:7px;height:7px;border-radius:50%;background:#697886}
+.background-motion[aria-pressed=true] .motion-indicator{background:#d7bd85;box-shadow:0 0 8px #f4d18c80}
+.worlds #terra-watch{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:5px;text-decoration:none;color:#f0d091;font:600 11px/1.2 system-ui,sans-serif;white-space:nowrap;letter-spacing:0;padding:5px 8px;border:1px solid #d7bc8570;border-radius:4px;background:#0c1a28ba}
+.worlds #terra-watch span{font-size:9px}
+.worlds #terra-watch:hover,.background-motion:hover{background:#263548d9}
+.atlas-viewport{container-type:inline-size}
+.continent-markers{position:absolute;inset:0;pointer-events:none;z-index:5}
+.cone-marker{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1;pointer-events:none}
+.cone-marker[hidden]{display:none!important}
+.cone-name{display:block;font:600 var(--marker-font,10px)/1.1 Georgia,serif;letter-spacing:.015em;text-shadow:0 1px 2px #000,0 0 3px #000,0 0 5px #020913;color:#e6e1d7;-webkit-text-stroke:.45px #050c17;paint-order:stroke fill}
+.cone-marker.released .cone-name{color:#ffe0a2}.cone-marker.selected .cone-name{color:#fff3d4;text-shadow:0 0 5px #b58b3b,0 1px 3px #000,0 0 2px #000}
+.cone-cover{position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);width:clamp(19px,6.6cqw,36px);padding:0;border:1px solid #e4c581;border-radius:1px;aspect-ratio:2/3;background:#111b26;box-shadow:0 3px 8px #000a,0 0 8px #d5ab6950;cursor:pointer;pointer-events:auto;display:block}
+.cone-cover img{display:block;width:100%;height:100%;object-fit:contain}
+.cone-cover:focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
+.cone-marker.selected .cone-cover{box-shadow:0 3px 8px #000c,0 0 9px #f3c979bb;border-color:#fff1b7}
+.world-selection-name{display:none!important}
+.atlas-art > .world-selection{z-index:3}
+.atlas-tools{z-index:6}
+#ring-scene #pieces .continent-name{display:block!important;font:600 clamp(10px,2.7cqw,13px)/1.15 Georgia,serif;min-height:20px;min-width:0;padding:2px 3px;letter-spacing:0}
+#ring-scene #pieces .continent-name[aria-pressed=true]{font-size:clamp(12px,3.2cqw,15px);z-index:2}
+#ring-scene #pieces .continent-name.is-crowded{visibility:hidden;pointer-events:none}
+@media(min-width:950px){.embedded .atlas-viewport{height:min(72vh,850px);width:auto}.embedded .atlas{align-self:start}}
+@media(max-width:600px){.atlas-intro-controls{gap:12px;padding:2px 0 4px}.volume-i-cover img{height:60px}.volume-i-cover strong{font-size:14px}.volume-i-cover small{font-size:11px}.background-motion{padding:7px 8px;font-size:11px}.worlds #terra-watch{min-height:37px;font-size:10px;padding-inline:5px}.embedded .worlds{gap:2px 8px}.worlds button{min-height:37px}}
+@media(min-width:540px) and (max-width:999px) and (max-height:599px) and (orientation:landscape){
+ .embedded .atlas{position:relative;top:auto;max-height:none;align-self:start}
+ .embedded .atlas-viewport{height:auto;width:100%;max-width:410px;aspect-ratio:1054/1492}
+ .atlas-intro-controls{gap:10px;justify-content:space-between;padding:1px 0 3px}
+ .volume-i-cover img{height:52px}.volume-i-cover strong{font-size:13px}.volume-i-cover small{font-size:10px}
+ .background-motion{font-size:10px;padding:6px 7px}.worlds #terra-watch{min-height:40px;font-size:10px;padding-inline:4px}
+}
+@media(max-width:340px){.volume-i-cover img{height:52px}.volume-i-cover{gap:6px}.volume-i-cover small{font-size:10px}.background-motion{font-size:10px;padding:7px 6px}.atlas-intro-controls{gap:7px}}
+
+/* A quiet native play mark and consistent, touch-friendly navigation. */
+.worlds #terra-watch .terra-play-icon{width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid currentColor;flex:none}
+.worlds button,.worlds #terra-watch{min-height:44px}
+@media(min-width:1000px){.embedded .worlds{gap:2px 7px}.embedded .worlds button{letter-spacing:.015em}}
+@media(max-width:600px),(max-width:999px) and (max-height:599px) and (orientation:landscape){
+ .embedded .worlds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px 5px}
+ .embedded .worlds button,.embedded .worlds #terra-watch{justify-content:center;min-height:44px;width:100%;padding-inline:1px;font-size:clamp(10px,2.9vw,12px);letter-spacing:0}
+ .embedded .worlds #terra-watch{font-size:10px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){body[data-background-animation=on] #latitude-vortex-motion{display:block}}

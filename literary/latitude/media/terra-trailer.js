@@ -1,12 +1,12 @@
 (()=>{'use strict';
- const d=document.getElementById('terra-trailer-dialog'),b=document.getElementById('terra-trailer-button'),v=document.getElementById('terra-trailer-film'),mute=document.getElementById('terra-mute'),close=document.getElementById('terra-close'),status=document.getElementById('terra-status');
- if(!d||!b||!v||!mute||!close)return;
+ const d=document.getElementById('terra-trailer-dialog'),v=document.getElementById('terra-trailer-film'),mute=document.getElementById('terra-mute'),close=document.getElementById('terra-close'),status=document.getElementById('terra-status');
+ if(!d||!v||!mute||!close)return;
  const update=()=>{mute.textContent=v.muted?'Unmute':'Mute';mute.setAttribute('aria-label',v.muted?'Unmute trailer':'Mute trailer');};
  const say=s=>{status.hidden=!s;status.textContent=s;};
- b.addEventListener('click',()=>{if(d.open)return;d.showModal();window.dispatchEvent(new Event('bnd:terra-trailer-open'));if(!v.src){v.src=v.dataset.src;v.poster=v.dataset.poster;}v.muted=window.BNDSoundPreference?.enabled===false;update();v.play().catch(()=>say('Press play to watch the trailer.'));});
+ window.addEventListener('bnd:terra-trailer-request',()=>{if(location.hash!=='#latitude-atlas')return;if(d.open)return;d.showModal();window.dispatchEvent(new Event('bnd:terra-trailer-open'));if(!v.src){v.src=v.dataset.src;v.poster=v.dataset.poster;}v.muted=window.BNDSoundPreference?.enabled===false;update();v.play().catch(()=>say('Press play to watch the trailer.'));});
  close.addEventListener('click',()=>d.close());mute.addEventListener('click',()=>{v.muted=!v.muted;update();});
  v.addEventListener('volumechange',update);v.addEventListener('playing',()=>say(''));v.addEventListener('waiting',()=>say('Loading trailer…'));v.addEventListener('error',()=>say('The trailer could not load. Close and try again.'));
- d.addEventListener('close',()=>{v.pause();v.removeAttribute('src');v.load();say('');window.dispatchEvent(new Event('bnd:terra-trailer-close'));if(location.hash==='#latitude-atlas')b.focus({preventScroll:true});});
+ d.addEventListener('close',()=>{v.pause();v.removeAttribute('src');v.load();say('');window.dispatchEvent(new Event('bnd:terra-trailer-close'));if(location.hash==='#latitude-atlas')document.getElementById('latitude-atlas-frame')?.focus({preventScroll:true});});
  window.addEventListener('hashchange',()=>{if(d.open&&location.hash!=='#latitude-atlas')d.close();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open)v.pause();});window.addEventListener('pagehide',()=>v.pause());
 })();

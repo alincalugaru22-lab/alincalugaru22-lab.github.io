@@ -856,8 +856,8 @@ window.addEventListener('pagehide',()=>film.pause());
 document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;const link=e.target.closest('#published-book-title-link,#books-results a[data-reader-slug],#about a[href*="/books/"]');if(!link||root.open||e.defaultPrevented)return;const slug=link.dataset.readerSlug||new URL(link.href).pathname.split('/').filter(Boolean).pop();if(!slug)return;e.preventDefault();e.stopPropagation();window.openPhysicalReader(slug,link)});
 })(),(() => {
  'use strict';
- const section=document.getElementById('latitude-atlas'), frame=document.getElementById('latitude-atlas-frame'), loading=document.getElementById('latitude-atlas-loading'), intro=document.getElementById('latitude-atlas-intro'), cta=document.getElementById('latitude-explore-link'), trailer=document.getElementById('latitude-trailer');
- if(!section||!frame||!loading||!intro)return;
+ const section=document.getElementById('latitude-atlas'), frame=document.getElementById('latitude-atlas-frame'), loading=document.getElementById('latitude-atlas-loading'), cta=document.getElementById('latitude-explore-link'), trailer=document.getElementById('latitude-trailer');
+ if(!section||!frame||!loading)return;
  const books=new Set(['nodia','vareth','eradyn','zirat','latitude-91-inside-or-outside','kryvan','thareon','herythan','karveth','atherion','elyndar']);
  const route='#latitude-atlas';let loaded=false,requested=false,readerBusy=false,childTrigger=false;
  const active=()=>location.hash===route&&!section.inert;
@@ -870,7 +870,7 @@ document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.s
   send('v6:latitude:active',{active:on});
  };
  frame.addEventListener('load',()=>{if(!requested)return;loaded=true;frame.setAttribute('data-ready','');loading.hidden=true;sync()});
- window.addEventListener('v6:latitude:chapter',sync);window.addEventListener('hashchange',sync);window.addEventListener('bnd:terra-trailer-open',sync);window.addEventListener('bnd:terra-trailer-close',sync);document.addEventListener('visibilitychange',sync);
+ window.addEventListener('v6:latitude:chapter',sync);window.addEventListener('hashchange',sync);window.addEventListener('bnd:terra-trailer-open',sync);window.addEventListener('bnd:terra-trailer-close',()=>{sync();if(active())send('v6:latitude:terra-closed')});document.addEventListener('visibilitychange',sync);
  trailer?.addEventListener('ended',()=>cta?.setAttribute('data-trailer-ended',''));
  trailer?.addEventListener('play',()=>cta?.removeAttribute('data-trailer-ended'));
  async function open(slug,trigger,fromChild=false){
@@ -879,10 +879,10 @@ document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.s
   readerBusy=true;childTrigger=fromChild;sync();
   try{await window.openPhysicalReader(slug,trigger)}finally{readerBusy=false;if(!document.querySelector('#individual-reader[open]')){childTrigger=false;sync()}}
  }
- intro.addEventListener('click',()=>open('latitude-91-inside-or-outside',intro));
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow||!active()||!event.data||typeof event.data!=='object')return;
   const d=event.data;if(d.type==='v6:latitude:read'&&typeof d.slug==='string'&&books.has(d.slug))open(d.slug,frame,true);
+  else if(d.type==='v6:latitude:terra'&&!document.querySelector('#individual-reader[open]'))window.dispatchEvent(new Event('bnd:terra-trailer-request'));
   else if(d.type==='v6:latitude:back'&&!document.querySelector('#individual-reader[open]'))window.v6Navigate?.('#literary-universe');
  });
  window.addEventListener('reader-open',()=>{if(active())sync()});

@@ -7,7 +7,11 @@
  let active=window.parent===window, started=false, loaded=false, raf=0,last=0,elapsed=0,paint=null,ctx2=null;
  // A standalone Moki page owns its lifecycle; atlas is enabled by its parent.
  if(kind==='moki')active=true;
- const permitted=()=>!motion.matches&&!navigator.connection?.saveData;
+ const toggle=kind==='latitude'&&document.getElementById('background-motion'),label=document.getElementById('background-motion-label');
+ let preference=null;try{preference=localStorage.getItem('bnd-latitude-background-motion')}catch{}
+ const permitted=()=>kind==='latitude'&&preference!==null?preference==='on':!motion.matches&&!navigator.connection?.saveData;
+ function updateToggle(){if(!toggle)return;const on=permitted();toggle.setAttribute('aria-pressed',String(on));label.textContent='Animation: '+(on?'On':'Off');document.body.dataset.backgroundAnimation=on?'on':'off'}
+ if(toggle){toggle.addEventListener('click',()=>{preference=permitted()?'off':'on';try{localStorage.setItem('bnd-latitude-background-motion',preference)}catch{}updateToggle();sync()});updateToggle();}
  const visible=()=>active&&!document.hidden&&permitted();
  const image=new Image();image.decoding='async';image.fetchPriority='low';
  function size(){const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
@@ -46,7 +50,7 @@
  }
  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
  function frame(now){raf=0;if(!visible()||!paint)return;if(!last)last=now-34;const dt=now-last;if(dt>=32){elapsed+=Math.min(.10,dt/1000);last=now;size();paint(elapsed);c.setAttribute('data-ready','');}raf=requestAnimationFrame(frame);}
- function sync(){if(!visible()){stop();if(!permitted())c.removeAttribute('data-ready');return;}if(!started){started=true;image.src=c.dataset.frames;}if(loaded&&paint&&!raf){last=0;raf=requestAnimationFrame(frame);}}
+ function sync(){updateToggle();if(!visible()){stop();if(!permitted())c.removeAttribute('data-ready');return;}if(!started){started=true;image.src=c.dataset.frames;}if(loaded&&paint&&!raf){last=0;raf=requestAnimationFrame(frame);}}
  image.onload=()=>{loaded=true;if(image.width!==cols*fw||image.height!==rows*fh)return;try{if(!webgl()&&!fallback())return;}catch(e){try{if(!fallback())return;}catch{return;}}c.setAttribute('data-rendering','');sync();};
  image.onerror=()=>{c.removeAttribute('data-ready');};
  window.addEventListener('message',e=>{if(kind==='latitude'&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==='v6:latitude:active'){active=e.data.active===true;sync();}});

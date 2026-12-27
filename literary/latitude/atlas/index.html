@@ -9,7 +9,7 @@
 <title>LATITUDE 91° — The Awakening of Worlds</title>
 <link rel="preload" href="/assets/fonts/ad6a5c3f7d77.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/sky-fade.webp" fetchpriority="low">
-<link rel="stylesheet" href="style.css?v=awards15-vortex">
+<link rel="stylesheet" href="style.css?v=atlas-canon-27">
 <link rel="stylesheet" href="../../../ui/actions.css?v=62">
 <link rel="manifest" href="/site.webmanifest"><link rel="icon" href="/favicon.svg" type="image/svg+xml"></head>
 <body class="embedded living-vortex"><canvas id="latitude-vortex-motion" data-continuous-motion="latitude" data-frames="/literary/portals/latitude-motion-sheet.webp" aria-hidden="true"></canvas>
@@ -22,7 +22,14 @@
   <details id="full-collection" class="full-collection"><summary>Explore all 50 volumes</summary><p>Volume I opens the universe. Volumes II–L form the 49-continent atlas. Unpublished continents stay dark. Terra closes the collection in the author’s confirmed order, from Europa (XLIV) to Antarktikos (L).</p><ol aria-label="Complete 50-volume collection"></ol></details>
  </section>
  <section class="atlas" aria-label="The seven-world cosmic atlas">
-  <nav id="worlds" aria-label="Select a world" class="worlds"><button type="button" aria-pressed="false">TERRA</button><button type="button" aria-pressed="true" class="has-published">NODERRA</button><button type="button" aria-pressed="false" class="has-published">VAELORA</button><button type="button" aria-pressed="false">ORYNDRA</button><button type="button" aria-pressed="false">THALYRA</button><button type="button" aria-pressed="false">AETHERRA</button><button type="button" aria-pressed="false">ZERYTHRA</button></nav>
+  <div class="atlas-intro-controls">
+   <a id="volume-i-cover" class="volume-i-cover" href="/?read=latitude-91-inside-or-outside&amp;skiptrailer=1#library-world" aria-label="Read Volume I — Latitude 91°: Inside or Outside?">
+    <img src="/published/covers/latitude-91-inside-or-outside-256.webp" alt="LATITUDE 91° — Inside or Outside? original Volume I cover" width="256" height="382" decoding="async">
+    <span><strong>Volume I</strong><small>Inside or Outside?</small></span>
+   </a>
+   <button id="background-motion" type="button" class="background-motion" aria-label="Background animation" aria-pressed="true"><span class="motion-indicator" aria-hidden="true"></span><span id="background-motion-label">Animation: On</span></button>
+  </div>
+  <nav id="worlds" aria-label="Select a world" class="worlds"><button type="button" aria-pressed="false">TERRA</button><a id="terra-watch" class="terra-watch" href="/literary/latitude/terra/" aria-label="Watch Terra — Seven Wonders"><span aria-hidden="true" class="terra-play-icon"></span> Watch Terra</a><button type="button" aria-pressed="true" class="has-published">NODERRA</button><button type="button" aria-pressed="false" class="has-published">VAELORA</button><button type="button" aria-pressed="false">ORYNDRA</button><button type="button" aria-pressed="false">THALYRA</button><button type="button" aria-pressed="false">AETHERRA</button><button type="button" aria-pressed="false">ZERYTHRA</button></nav>
   <div class="atlas-viewport" id="atlas-viewport">
    <div id="atlas-art" class="atlas-art">
     <canvas id="atlas-light" width="1" height="1" hidden aria-hidden="true"></canvas>
@@ -34,7 +41,7 @@
     <div id="world-selection" class="world-selection" data-world="NODERRA" aria-hidden="true">
      <span class="world-selection-ring"></span><span id="world-selection-name" class="world-selection-name">NODERRA</span>
     </div>
-    <button id="atlas-book" class="atlas-book" type="button" aria-label="Open the selected published book"><img id="atlas-cover" alt="Nodia — original cover" decoding="async"></button>
+    <div id="continent-markers" class="continent-markers" aria-label="Published books and continents on the rotating atlas"></div>
    </div>
    <div class="atlas-tools"><button id="focus-btn" class="quiet-button" type="button" aria-pressed="false">Explore world</button><span id="atlas-hint">Drag the worlds to rotate</span></div>
    <button id="mode-btn" type="button" hidden aria-pressed="false">Original sketch</button>
@@ -69,9 +76,9 @@
   <p id="canon-note" class="canon-note"></p>
  </section>
 </main>
-<footer><span>ALIN ALEX CALUGARU</span><span>“Books never die.”</span></footer>
+<footer><span>LATITUDE 91°</span><span>“Books never die.”</span></footer>
 
-<script defer src="relief.js?v=20261224-atlas6"></script><script defer src="app.js?v=atlas3-names"></script>
-<script defer src="collection.js?v=atlas4-focus"></script><script defer src="/literary/portals/continuous-motion.js?v=1"></script></body>
+<script defer src="relief.js?v=20261224-atlas6"></script><script defer src="app.js?v=atlas-canon-27"></script>
+<script defer src="collection.js?v=atlas4-focus"></script><script defer src="/literary/portals/continuous-motion.js?v=atlas-canon-27"></script></body>
 </html>
 
