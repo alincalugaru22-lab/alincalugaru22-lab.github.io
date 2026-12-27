@@ -31,7 +31,7 @@ worlds[2].items[2]=publishedHardcover('Elyndar','elyndar',11,'B0HX3LHQM2');
 const terraAnchors=[[446,361],[462,523],[535,241],[208,341],[244,553],[685,444],[384,736]].map(([x,y])=>[(x-384)/384,(y-384)/384]);
 const terraBearing=terraAnchors.map(([x,y])=>(Math.atan2(y,x)+TAU)%TAU);
 const bearing=(world,j)=>world===0?terraBearing[j]:(j+.5)*STEP;
-const landAnchor=(world,j)=>world===0?terraAnchors[j]:[.60*Math.cos(bearing(world,j)),.60*Math.sin(bearing(world,j))];
+const landAnchor=(world,j)=>world===0?terraAnchors[j]:[.68*Math.cos(bearing(world,j)),.68*Math.sin(bearing(world,j))];
 // Keep the precise first-paint poster pose, whose Terra texture was rendered at 6.03.
 const initialTurn=world=>Math.PI/2-(world===0?6.03:bearing(world,0));
 function facing(world,angle){let n=0,v=Infinity;for(let j=0;j<7;j++){const d=Math.abs(Math.atan2(Math.sin(angle-bearing(world,j)),Math.cos(angle-bearing(world,j))));if(d<v){v=d;n=j}}return n}
@@ -277,21 +277,44 @@ function hoverSector(j){
  names[j]?.classList.add('lit');
  lightSector(hoverLight,j===state[current].idx?-1:j);
 }
+// The map surface is reserved for original covers. The actual side face carries
+// foreground lettering; the far rim labels sit just outside the terrain.
+const ringBooks=document.createElement('div');ringBooks.id='ring-books';ringBooks.setAttribute('aria-label','Published volumes on the selected world');scene.append(ringBooks);
+const ringCoverButtons=worlds[1].items.map((_,j)=>{
+ const button=document.createElement('button');button.type='button';button.className='ring-cover';button.hidden=true;
+ const img=document.createElement('img');img.decoding='async';img.draggable=false;button.append(img);ringBooks.append(button);
+ button.addEventListener('click',()=>{if(!worlds[current].items[j].published)return;if(state[current].idx!==j)pick(j);readCurrent(button)});
+ return {button,img};
+});
+function updateRingCovers(){
+ worlds[current].items.forEach((book,j)=>{
+  const {button,img}=ringCoverButtons[j];button.hidden=!(book.published&&book.cover);
+  if(button.hidden){img.removeAttribute('src');img.alt='';return}
+  const src=coverThumb(book);if(img.getAttribute('src')!==src){img.onerror=()=>{if(img.getAttribute('src')!==book.cover)img.src=book.cover};img.src=src}
+  img.alt=book.title+' — original cover';button.setAttribute('aria-label','Read '+book.title+' — Volume '+roman(book.volume));
+  button.classList.toggle('selected',j===state[current].idx);
+ });
+}
 function positionNames(){
  const s=state[current],co=Math.cos(s.turn),si=Math.sin(s.turn);
  const width=scene.clientWidth,height=scene.clientHeight,placed=[];
  const points=names.map((name,j)=>{
-  const [u,v]=landAnchor(current,j),x=cx+rx*(u*co-v*si),y=cy+ry*(u*si+v*co);
-  name.style.left=x/640*100+'%';name.style.top=y/292*100+'%';
-  return {name,j,x:x/640*width,y:y/292*height};
+  const a=s.turn+bearing(current,j),f=Math.sin(a),front=f>=0;
+  // Use the identical bearing as the rotating terrain and front cliff sector.
+  const x=cx+rx*.985*Math.cos(a),y=cy+ry*f+(front?depth*.49:-10);
+  name.style.left=x/640*100+'%';name.style.top=y/292*100+'%';name.classList.toggle('far-rim',!front);
+  const [u,v]=landAnchor(current,j),bx=cx+rx*(u*co-v*si),by=cy+ry*(u*si+v*co),button=ringCoverButtons[j].button;
+  button.style.left=bx/640*100+'%';button.style.top=by/292*100+'%';
+  button.style.zIndex=String(2+Math.round((v*co+u*si+1)*10));
+  return {name,j,x:x/640*width,y:y/292*height,f};
  });
- // Keep labels geographically true. On an extremely small/foreshortened disc,
- // the selected label wins over overlapping neighbours; rotation reveals them.
- points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx));
+ // Preserve genuine geographic bearings: never displace a label to a different
+ // continent. During rotation, temporarily hide only on collision or tangency.
+ points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx)||Math.abs(b.f)-Math.abs(a.f));
  for(const item of points){
-  const w=item.name.offsetWidth,h=Math.min(16,item.name.offsetHeight),crowded=placed.some(o=>Math.abs(item.x-o.x)<(w+o.w)/2-2&&Math.abs(item.y-o.y)<(h+o.h)/2-2);
-  item.name.classList.toggle('is-crowded',crowded&&item.j!==s.idx);
-  if(!crowded||item.j===s.idx)placed.push({...item,w,h});
+  const w=item.name.offsetWidth,h=Math.min(17,item.name.offsetHeight),crowded=placed.some(o=>Math.abs(item.x-o.x)<(w+o.w)/2+2&&Math.abs(item.y-o.y)<(h+o.h)/2+1),tangent=Math.abs(item.f)<.12;
+  const hidden=(crowded||tangent)&&item.j!==s.idx;
+  item.name.classList.toggle('is-crowded',hidden);if(!hidden)placed.push({...item,w,h});
  }
  lightSector(lit,s.idx);
  if(hoverIndex!==-1)lightSector(hoverLight,hoverIndex===s.idx?-1:hoverIndex);
@@ -491,7 +514,7 @@ function step(n){pick(state[current].idx+n,n)}
 function render(){
  syncWorldSelection(selectionIndex!==-1);
  const w=worlds[current],i=state[current].idx,b=w.items[i],count=w.items.filter(x=>x.published).length;
- by('world-number').textContent=current===0?'THE FINAL CYCLE':'VOLUMES '+roman(w.items[0].volume)+'–'+roman(w.items[6].volume);by('world-title').textContent=w.name;
+ by('world-number').textContent=current===0?'THE FINAL CYCLE':'VOLUMES '+roman(w.items[0].volume)+'–'+roman(w.items[6].volume);by('world-title').textContent=w.name;by('terra-actions').hidden=current!==0;
  by('world-count').textContent=count+' of 7 published';by('world-geography').textContent=geography[current];
  by('progress-label').textContent=(allPublished+1)+' / 50 volumes published';
  by('progress-fill').style.width=(allPublished+1)/50*100+'%';
@@ -519,7 +542,7 @@ function render(){
   const action=active&&item.preview?'Read ':'';
   el.setAttribute('aria-label',action+item.title+', '+(item.published?'published':'coming soon'));
  });
- positionNames();
+ updateRingCovers();positionNames();
  if(followFocus)names[i].focus({preventScroll:true});
 }
 worlds.forEach((w,i)=>{const b=by('worlds').querySelectorAll('button')[i]||document.createElement('button');b.type='button';b.textContent=w.short;b.style.setProperty('--world-y',layouts[i].label+'%');b.classList.toggle('has-published',w.items.some(item=>item.published));b.addEventListener('click',()=>selectWorld(i,true));if(!b.parentNode)by('worlds').append(b)});
@@ -573,7 +596,7 @@ function hitSector(p){
  return facing(current,Math.atan2(y,x)-state[current].turn);
 }
 scene.addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0)return;
+ if(!e.isPrimary||e.button!==0||e.target.closest('.ring-cover'))return;
  ignoreClick=false;hoverSector(-1);
  const p=ringCoords(e),button=e.target.closest('.continent-name');
  drag={...p,base:state[current].turn,moved:false,button,id:e.pointerId};
