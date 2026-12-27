@@ -1,0 +1,67 @@
+/* A single real camera plane. Each book has its own independent link. */
+#book #literary-universe[data-portals]{
+ background:radial-gradient(ellipse at center,#60472d25,#1a120cd9),url('/literary/wood.webp') center/cover no-repeat!important;
+ overflow:hidden!important;
+}
+#literary-universe[data-portals] .literary-camera{
+ position:absolute;left:50%;top:50%;width:var(--literary-w,100%);height:var(--literary-h,auto);
+ aspect-ratio:16/9;transform:translate(-50%,-50%);isolation:isolate;
+}
+.literary-camera > :is(img,video){position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
+#literary-desk-film{opacity:0;transition:opacity .15s linear}
+#literary-desk-film[data-ready]{opacity:1}
+#literary-touch-film{opacity:0;transition:opacity .14s linear;z-index:2}
+#literary-touch-film[data-ready]{opacity:1}
+#literary-universe[data-portals] .literary-choices{position:absolute;inset:0;z-index:3}
+#literary-universe[data-portals] .literary-page{
+ position:absolute;display:block;top:20.1%;bottom:14.5%;right:auto;width:26.3%;border:0;
+ background:transparent!important;box-shadow:none!important;border-radius:4px;
+ touch-action:manipulation;outline:none;
+}
+#literary-universe[data-portals] .literary-page--latitude{left:21.1%}
+#literary-universe[data-portals] .literary-page--moki{left:52.55%;width:26.65%}
+#literary-universe[data-portals] .literary-page:focus-visible{
+ outline:2px solid #fff0bf;outline-offset:3px;box-shadow:0 0 18px #f7d08575!important;
+}
+#literary-universe[data-portals][data-playing] .literary-choices{pointer-events:none}
+#literary-universe[data-portals][data-playing] .literary-page{visibility:hidden}
+#literary-universe[data-portals] .literary-back{z-index:7!important}
+#literary-skip{
+ position:absolute;bottom:max(10px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));
+ z-index:8;min-height:44px;padding:8px 17px;border-radius:30px;border:1px solid #e8d5a180;
+ background:#211b14e8;color:#fff4db;font:500 16px/1.1 Georgia,serif;cursor:pointer;
+}
+#literary-skip[hidden]{display:none}
+#literary-skip:focus-visible{outline:2px solid #fff3cd;outline-offset:3px}
+#literary-handoff{position:fixed;inset:0;z-index:2147482000;pointer-events:none;overflow:hidden;
+ background:radial-gradient(ellipse at center,#60472d25,#1a120cd9),url('/literary/wood.webp') center/cover no-repeat;
+ will-change:opacity,mask-image}
+#literary-handoff[hidden]{display:none}
+#literary-handoff img{position:absolute;object-fit:fill;width:var(--literary-w);height:var(--literary-h);left:50%;top:50%;transform:translate(-50%,-50%)}
+#literary-handoff[data-wash]{background:radial-gradient(ellipse at center,#b6dfff,#14263a 70%,#071016)}
+#literary-handoff[data-wash] img{display:none}
+@media (orientation:portrait){
+ #book #literary-universe[data-portals]{background:radial-gradient(ellipse at center,#60472d35,#1b130bf2),url('/literary/wood.webp') center/cover no-repeat!important}
+ #literary-universe[data-portals] .literary-camera{
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);
+ }
+}
+@media(prefers-reduced-motion:reduce){#literary-desk-film,#literary-touch-film{transition:none}}
+
+/* Original 16:9 camera remains fixed on both films. */
+#literary-touch-film[data-variant="latitude"]{transition:opacity .20s ease}
+@media (prefers-reduced-motion:reduce){#literary-touch-film[data-variant="latitude"]{transition:none}}
+
+/* Terra trailer is an on-demand cinema inside the authentic atlas. */
+#terra-trailer-button{gap:7px;background:#d7bd85;color:#101a29;white-space:nowrap}#terra-trailer-button .atlas-short{display:none}
+#terra-trailer-button .latitude-play-icon{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid currentColor;display:inline-block}
+#terra-trailer-dialog{box-sizing:border-box;width:min(95vw,1100px);max-width:95vw;max-height:calc(100dvh - 16px);border:1px solid #d5bb86;border-radius:12px;padding:12px;background:#070e1bf8;color:#f6e5bb;box-shadow:0 20px 70px #000b;overflow:auto}
+#terra-trailer-dialog::backdrop{background:#020612d9;backdrop-filter:blur(4px)}
+#terra-trailer-dialog>header{display:flex;align-items:center;gap:8px;margin:0 0 10px}#terra-trailer-dialog h2{flex:1;margin:0;font:600 clamp(17px,2.4vw,25px)/1.15 Georgia,serif;color:#f6e5bb}#terra-trailer-dialog button{min-width:44px;min-height:44px;border:1px solid #d7bc857d;border-radius:6px;padding:6px 12px;color:#f6e5bb;background:#162034;font:500 14px/1.1 system-ui,sans-serif;cursor:pointer}#terra-trailer-dialog button:focus-visible{outline:2px solid #ffdfa5;outline-offset:3px}
+#terra-trailer-film{display:block;width:100%;height:auto;max-height:calc(100dvh - 106px);aspect-ratio:16/9;object-fit:contain;background:#000;outline:0}#terra-status{margin:8px 0 0;font:14px/1.4 system-ui,sans-serif;color:#f6e5bb}#terra-status[hidden]{display:none}
+@media (max-width:760px){#terra-trailer-dialog{width:calc(100vw - 12px);max-width:calc(100vw - 12px);padding:8px}#terra-trailer-dialog button{padding:5px 8px}#terra-trailer-dialog h2{font-size:16px}}
+@media (max-width:600px){#book #latitude-atlas #terra-trailer-button .atlas-short[hidden]{display:block!important}}
+
+/* New independent portals never inherit the retired split-book picture layer. */
+#book #literary-universe[data-portals]::before,#book #literary-universe[data-portals]::after{content:none!important;display:none!important;background:none!important}

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-<url><loc>https://alinalexcalugaru.com/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/about/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/about/fr/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/about/ro/</loc><lastmod>2026-12-25</lastmod></url>
@@ -56,9 +56,9 @@
 <url><loc>https://alinalexcalugaru.com/reading/science-fiction-mysteries/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/series/l91-agency/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/series/l91-agency/fr/</loc></url>
-<url><loc>https://alinalexcalugaru.com/series/latitude-91/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/series/latitude-91/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/series/latitude-91/fr/</loc><lastmod>2026-12-24</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/series/moki-pip/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/series/moki-pip/</loc><lastmod>2026-12-27</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/series/moki-pip/fr/</loc></url>
 <url><loc>https://alinalexcalugaru.com/books/engaged-by-typo/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/the-death-filter/</loc><lastmod>2026-12-25</lastmod></url>
@@ -116,5 +116,7 @@
 <url><loc>https://alinalexcalugaru.com/genres/fr/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/genres/ro/</loc><lastmod>2026-12-24</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/newsletter/</loc><lastmod>2026-12-25</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/literary/latitude/terra/</loc><lastmod>2026-12-27</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/literary/latitude/media/terra-poster.webp</video:thumbnail_loc><video:title>TERRA — Seven Wonders</video:title><video:description>Watch Terra — Seven Wonders, a cinematic journey into the Terra phase of Alin Alex Călugăru’s Latitude 91° literary universe.</video:description><video:content_loc>https://alinalexcalugaru.com/literary/latitude/media/terra-seven-wonders.mp4</video:content_loc><video:duration>84</video:duration><video:publication_date>2026-12-27</video:publication_date></video:video></url>
 </urlset>
+
 

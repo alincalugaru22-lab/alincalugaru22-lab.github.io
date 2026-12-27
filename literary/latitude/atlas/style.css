@@ -314,3 +314,14 @@ footer{border-color:#8e9da52b;padding:13px 15px;justify-content:space-between;ma
  .embedded .reader .book-details h3 {font-size:24px}
  .embedded footer {padding:8px 12px}
 }
+
+/* The original blue/gold vortex from the camera-locked portal remains behind the atlas. */
+body.living-vortex{position:relative;isolation:isolate;background:#061221;text-shadow:0 1px 5px #030817,0 1px 2px #030817;min-height:100dvh}
+body.living-vortex::before,body.living-vortex::after,#latitude-vortex-motion{position:fixed;inset:0;pointer-events:none;content:""}
+body.living-vortex::before{z-index:-3;background:url('/literary/portals/latitude-handoff-v3.webp') center/cover no-repeat}
+body.living-vortex::after{z-index:-1;background:linear-gradient(90deg,#030a1b66 0%,#030a1b9c 56%,#030a1bdc 100%)}
+#latitude-vortex-motion{z-index:-2;width:100%;height:100%;opacity:0;transition:opacity .28s ease}#latitude-vortex-motion[data-ready]{opacity:1}
+.living-vortex .atlas-viewport{background:transparent!important}.living-vortex .atlas-viewport:before{display:none!important}.living-vortex .atlas-art>img{mix-blend-mode:screen}
+.living-vortex .experience{background:none}.living-vortex .book-link{ text-shadow:none }
+@media(max-width:900px){body.living-vortex::after{background:linear-gradient(#030a1bb8 0%,#030a1b57 34%,#030a1bca 80%);}}
+@media(prefers-reduced-motion:reduce){#latitude-vortex-motion{display:none}}

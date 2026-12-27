@@ -1,0 +1,61 @@
+/* The actual last frame of the supplied film is the persistent scenery. */
+html{background:#122219;color-scheme:dark;scroll-behavior:auto}
+body.moki-forest-page{margin:0;position:relative;isolation:isolate;min-height:100vh;background:#122219;color:#fff4d6;text-shadow:0 2px 6px #09170e,0 1px 2px #09170e}
+body.moki-forest-page::before,body.moki-forest-page::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body.moki-forest-page::before{z-index:-5;background:url('/literary/portals/moki-woodland-poster-v5.webp') center center/cover no-repeat}
+body.moki-forest-page::after{z-index:-1;background:linear-gradient(180deg,#07160d70 0%,#07160d14 29%,#07160d04 43%,#07160d51 68%,#07160de6 100%)}
+body.moki-forest-page>header{display:none}
+body.moki-forest-page main{max-width:none;padding:0!important;background:none!important}
+.moki-forest-hero{position:relative;min-height:100vh;min-height:100svh;margin:0;padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(30px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));display:flex;flex-direction:column;align-items:center}
+.moki-forest-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.moki-forest-top nav{align-items:center;padding:0 .5rem;font-size:.95rem;gap:.45rem;color:#fff4d6}
+.moki-forest-page .literary-return{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;padding:.2rem .95rem;text-decoration:none;background:#14241ac9;color:#fff4d6!important;border:1px solid #fff3cc75;border-radius:30px;font-size:1rem}
+.moki-forest-page :is(h1,h2,h3){color:#fff4d6!important;font-family:Georgia,serif;text-shadow:0 2px 7px #07150d,0 1px 2px #07150d}
+.moki-forest-heading{width:100%;text-align:center;margin:clamp(18px,4.4vh,46px) auto 0}
+.moki-forest-heading h1{font-size:clamp(2.4rem,5vw,4.5rem);margin:0 0 .25em;letter-spacing:-.03em;line-height:1.04}
+.moki-forest-heading p{font-size:clamp(1rem,1.5vw,1.15rem);margin:auto;max-width:39ch;line-height:1.38;color:#fff9e9;text-wrap:balance}
+.moki-forest-hero .book-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,65px);width:min(100%,850px);align-items:end;margin:auto auto 0;padding-top:clamp(1.75rem,6vh,4rem);text-align:center}
+.moki-forest-page .book-card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:0}
+.moki-forest-page .book-card>a:first-child{display:block;color:#fff4d6!important;max-width:100%;text-decoration:none}
+.moki-forest-page .book-card img{display:block;width:min(100%,clamp(136px,18vw,220px),35vh);max-height:42vh;aspect-ratio:2/3;height:auto;object-fit:contain;margin:0 auto 13px;border:0;border-radius:1px;box-shadow:0 12px 23px #07130dbb,0 0 0 1px #e6ca8b50;transition:transform .28s ease}
+@media(hover:hover){.moki-forest-page .book-card>a:first-child:hover img{transform:translateY(-5px)}}
+.moki-forest-page .book-card h2{font-size:clamp(1.1rem,1.65vw,1.35rem);line-height:1.15;margin:0 auto 5px;text-wrap:balance}
+.moki-forest-page .book-card p{color:#f5e9c8;margin:0 auto .25rem;font-size:.9rem;line-height:1.25}
+.moki-forest-page .book-card .text-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;color:#fff1b9!important;font-size:1rem;font-weight:bold;text-decoration:underline;text-underline-offset:.25em;padding:0 5px}
+.moki-forest-page main a:hover{color:#fff9d8!important}
+.moki-forest-page main a:focus-visible{outline:2px solid #fff0b5!important;outline-offset:4px!important}
+.moki-forest-details{max-width:850px;padding:2rem 1.5rem 4rem;margin:auto;text-align:center}
+.moki-forest-details p{margin:0 auto 1.25rem;color:#ffefd6}
+.moki-forest-page footer{background:#0d1b14db;border-top:1px solid #e6ca8b55;color:#ffefd6;text-align:center}
+.moki-forest-page footer p{margin:auto auto .7rem}.moki-forest-page footer nav{justify-content:center}
+.moki-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;margin:0!important}
+html[data-portal-arrival] .moki-forest-top,html[data-portal-arrival] .moki-forest-heading,html[data-portal-arrival] .moki-forest-hero .book-grid{animation:moki-portal-arrive 1.2s cubic-bezier(.2,.65,.2,1) both}
+html[data-portal-arrival] .moki-forest-hero .book-grid{animation-delay:.12s}
+@keyframes moki-portal-arrive{0%,10%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
+@media(max-width:600px) and (orientation:portrait){
+ .moki-forest-hero{padding-inline:16px;min-height:100svh}
+ .moki-forest-heading{margin-top:24px}
+ .moki-forest-hero .book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 14px;padding-top:32px;margin-top:12px;align-items:start}
+ .moki-forest-hero .book-card:last-child{grid-column:1/-1;width:50%;justify-self:center}
+ .moki-forest-page .book-card img{width:min(100%,160px);max-height:none}
+ .moki-forest-page .book-card h2{font-size:1.03rem}
+ .moki-forest-page .book-card p{font-size:.85rem}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .moki-forest-hero{padding-block:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom))}
+ .moki-forest-heading{margin-top:0}.moki-forest-heading h1{font-size:clamp(1.55rem,4.5vh,2.4rem)}
+ .moki-forest-heading p{font-size:.9rem}.moki-forest-hero .book-grid{max-width:650px;gap:14px;padding-top:12px}
+ .moki-forest-page .book-card img{width:min(100%,28vh);max-height:42vh;margin-bottom:6px}
+ .moki-forest-page .book-card h2{font-size:.95rem}.moki-forest-page .book-card p{font-size:.78rem}
+ .moki-forest-page .book-card .text-link{font-size:.85rem}
+}
+@media(prefers-reduced-motion:reduce){html[data-portal-arrival] :is(.moki-forest-top,.moki-forest-heading,.moki-forest-hero .book-grid){animation:none}.moki-forest-page .book-card img{transition:none}}
+
+/* Original 10-second woodland, with staggered crossfades (no hard video restart). */
+.moki-woodland-motion{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:-4;opacity:0;transition:opacity .68s linear}
+.moki-woodland-motion[data-front]{z-index:-3}
+.moki-woodland-motion[data-ready]{opacity:1}
+#moki-portal-arrival{display:none;position:fixed;inset:0;z-index:-2;pointer-events:none;background:url('/literary/portals/moki-forest-v3.webp') center/cover no-repeat}
+html[data-portal-arrival] #moki-portal-arrival{display:block;animation:woodland-arrival .95s ease-out both}
+@keyframes woodland-arrival{0%,8%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.moki-woodland-motion,#moki-portal-arrival{display:none!important}}
