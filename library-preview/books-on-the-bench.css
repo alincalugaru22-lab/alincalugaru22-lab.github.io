@@ -1,6 +1,6 @@
 /* Desktop only. Anchor the edge of the tabletop to the same horizon at all sizes. */
 #book #library-world[data-shelf] {
-  --empty-bench:url('/library-preview/bench-pond-v12.webp');
+  --empty-bench:url('/library-preview/bench-pond-v13.webp');
   --library-backdrop:var(--empty-bench)!important;
   --brass:#f5e1b4;
   --ink:#191a12;

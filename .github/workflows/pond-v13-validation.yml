@@ -1,0 +1,31 @@
+name: Desktop pond temporal stability
+on:
+  push:
+    branches: [pond-v13-validation]
+permissions:
+  contents: read
+jobs:
+  pond:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Check native media and desktop composition while playing
+        run: |
+          mkdir -p /tmp/pond-qa-v13
+          python .github/quality/pond_v13.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pond-qa-v13
+          path: /tmp/pond-qa-v13/
+          if-no-files-found: warn

@@ -37,10 +37,10 @@
     conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType || '') ||
     location.hash === '#library-world';
   // The wide, interactive shelf uses the empty bench underneath the covers.
-  const plateFor = settled => world.hasAttribute('data-shelf') ? '/library-preview/bench-pond-v12.webp' : path + (settled ? '-poster.webp' : '-start.webp');
+  const plateFor = settled => world.hasAttribute('data-shelf') ? '/library-preview/bench-pond-v13.webp' : path + (settled ? '-poster.webp' : '-start.webp');
   // These two plates meet at consecutive frames of the very same waterfall.
   const filmFor = kind => world.hasAttribute('data-shelf')
-    ? '/library-preview/' + (kind === 'intro' ? 'magnolia-pond-v12' : 'bench-pond-v12') + '.mp4'
+    ? '/library-preview/' + (kind === 'intro' ? 'magnolia-pond-v13' : 'bench-pond-v13') + '.mp4'
     : path + '-' + kind + '.mp4';
   island.dataset.src = plateFor(still);
   const finalStill = () => {
