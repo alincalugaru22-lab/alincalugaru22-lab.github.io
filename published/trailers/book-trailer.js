@@ -102,7 +102,7 @@
      // Honor the existing sound choice and muted autoplay when a linked page has no user gesture.
      video.muted=window.BNDSoundPreference?.enabled===false||navigator.userActivation?.isActive===false;
      dialog.showModal();skip.focus({preventScroll:true});window.dispatchEvent(new Event('bnd:book-trailer-open'));
-     video.src='/published/trailers/'+slug+'.mp4?v='+(revisions[slug]||'2');
+     video.src='https://alinalexcalugaru.com/published/trailers/'+slug+'.mp4?v='+(revisions[slug]||'2');
      window.BNDTrailerCaptions?.attach(video,slug,dialog.querySelector('.bnd-caption-controls'));
      if(document.hidden)active.resumeOnVisible=true;else play(active);
    });

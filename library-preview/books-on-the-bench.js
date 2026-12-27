@@ -3,7 +3,7 @@
   'use strict';
   const world = document.getElementById('library-world');
   const shelf = world?.querySelector('.bench');
-  const desktop = matchMedia('(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5) and (hover:hover) and (pointer:fine)');
+  const desktop = matchMedia('(min-width:540px) and (min-aspect-ratio:6/5)');
   if (!shelf) return;
   const row = shelf.querySelector('.bench-row');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,7 +17,7 @@
   const pad = n => String(n).padStart(2,'0');
   const books = [];
   let center = 0, timer = 0, hovered = false, drag = null, suppress = false;
-  let playing = !motion.matches && !navigator.connection?.saveData;
+  let playing = !motion.matches && !navigator.connection?.saveData && !matchMedia("(pointer:coarse)").matches;
   const mounted = () => !shelf.hidden && world.getAttribute('aria-hidden') === 'false';
   const available = () => mounted() && !blooming && !document.hidden && !reader?.open && !window.BNDReaderOpening;
   const index = i => (i % books.length + books.length) % books.length;
@@ -37,72 +37,62 @@
     shelf.querySelector('.bench-count span').textContent = pad(books.length);
   }
 
-  function makeBook(book) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'bench-book';
-    button.dataset.volume = book.slug;
-    button.style.setProperty('--ratio',book.ratio);
-    button.setAttribute('aria-label', t('Read sample') + ' — ' + book.title);
-    const volume = document.createElement('span');
-    volume.className = 'bench-volume';
-    volume.setAttribute('aria-hidden','true');
-    const spine = document.createElement('span');
-    spine.className = 'bench-spine';
-    const name = document.createElement('span');
-    name.textContent = book.title;
-    spine.append(name);
-    const face = document.createElement('span');
-    face.className = 'bench-face';
-    const image = new Image();
-    image.alt = '';
-    image.decoding = 'async';
-    image.addEventListener('load', () => {
-      button.classList.add('bound');
-      // Tint the spine from the actual left edge of the local cover.
-      const strip = document.createElement('canvas');
-      strip.width = 1; strip.height = 1;
-      const ctx = strip.getContext('2d');
-      if (!ctx) return;
-      ctx.drawImage(image, 0, 0, image.naturalWidth * .065, image.naturalHeight, 0, 0, 1, 1);
-      const rgb = Array.from(ctx.getImageData(0,0,1,1).data.slice(0,3), c => Math.round(c * .59 + 8));
-      button.style.setProperty('--binding', 'rgb(' + rgb.join(',') + ')');
-    }, {once:true});
-    const label = document.createElement('span');
-    label.textContent = book.title;
-    face.append(label,image);
-    image.src = book.src;
-    volume.append(spine,face);
-    button.append(volume);
-    button.addEventListener('click', event => {
-      if (suppress && event.detail) return;
-      if (!available() || button.inert) return;
-      pause();
-      window.openPhysicalReader(book.slug, button);
+  // Slot geometry is the physical silhouette in the native 832×480 negative.
+  const geometry = [[98,194,278,458],[331,195,506,457],[564,195,742,458]];
+  let requested = center, drawEpoch = 0;
+  function fitJackets() {
+    if (!mounted()) return;
+    const plate=world.querySelector('#library-film').getBoundingClientRect();
+    const area=shelf.getBoundingClientRect();
+    if (!plate.width || !plate.height) return;
+    Object.assign(row.style, {left:plate.left-area.left+'px', top:plate.top-area.top+'px', width:plate.width+'px', height:plate.height+'px'});
+  }
+  function makeSlot(slot) {
+    const button=document.createElement('button');
+    button.type='button';button.className='bench-book';button.dataset.slot=String(slot-1);
+    const [x0,y0,x1,y1]=geometry[slot];
+    Object.assign(button.style,{left:(x0/832*100)+'%',top:(y0/480*100)+'%',width:((x1-x0)/832*100)+'%',height:((y1-y0)/480*100)+'%'});
+    button.addEventListener('click',event=>{
+      if(suppress&&event.detail||!available()||!button.dataset.volume)return;
+      pause();window.openPhysicalReader(button.dataset.volume,button);
     });
     return button;
   }
-
-  function draw(delta = 0, manual = false) {
-    center = index(center + delta);
-    const nodes = new Map(Array.from(row.children, node => [node.dataset.volume,node]));
-    const retained = [];
-    // Only three books participate in hit testing. The other two preload off stage.
-    for (let slot = -2; slot <= 2; slot++) {
-      const book = books[index(center+slot)];
-      const node = nodes.get(book.slug) || makeBook(book);
-      nodes.delete(book.slug);
-      node.inert = Math.abs(slot) > 1;
-      node.setAttribute('aria-hidden',String(node.inert));
-      node.dataset.slot = String(slot);
-      retained.push(node);
+  function jacket(book,slot) {
+    const img=new Image();
+    img.className='bench-jacket';img.alt='';img.decoding='async';
+    img.src='/library-preview/native-jackets-v16/'+book.slug+'-'+slot+'.webp';
+    return img;
+  }
+  function bind(node,book,img) {
+    node.dataset.volume=book.slug;
+    node.setAttribute('aria-label',t('Read sample')+' — '+book.title);
+    node.replaceChildren(img);
+  }
+  function draw(delta=0,manual=false) {
+    const wanted=index(requested+delta);requested=wanted;
+    const items=[-1,0,1].map(offset=>books[index(wanted+offset)]);
+    let nodes=Array.from(row.children);
+    const imgs=items.map((book,slot)=>jacket(book,slot));
+    const epoch=++drawEpoch;
+    const commit=()=>{
+      if(epoch!==drawEpoch)return;
+      center=wanted;
+      items.forEach((book,slot)=>bind(nodes[slot],book,imgs[slot]));
+      count.textContent=pad(center+1);
+      if(manual)announce.textContent=books[center].title+' · '+(center+1)+' / '+books.length;
+      fitJackets();
+    };
+    if(nodes.length!==3){
+      row.replaceChildren(...geometry.map((_,slot)=>makeSlot(slot)));
+      nodes=Array.from(row.children);commit();
+    }else{
+      // Do not uncover any of the filmed jackets while a new image downloads.
+      // All three original covers change atomically on their fixed physical slots.
+      Promise.all(imgs.map(img=>img.decode().catch(()=>{throw Error('Jacket unavailable')}))).then(commit).catch(()=>{if(epoch===drawEpoch){requested=center;announce.textContent=t('Try again')}});
     }
-    for (const old of nodes.values()) old.remove();
-    for (const [i,node] of retained.entries()) {
-      if (row.children[i] !== node) row.insertBefore(node,row.children[i] || null);
-    }
-    count.textContent = pad(center + 1);
-    if (manual) announce.textContent = books[center].title + ' · ' + (center + 1) + ' / ' + books.length;
+    const ahead=index(wanted+(delta<0?-2:2));
+    new Image().src='/library-preview/native-jackets-v16/'+books[ahead].slug+'-'+(delta<0?0:2)+'.webp';
   }
 
   function schedule() {
@@ -131,79 +121,40 @@
     const onCover = row.contains(document.activeElement);
     if (onCover) shelf.focus({preventScroll:true});
     draw(delta,true);
-    if (onCover) row.querySelector('[data-slot="0"]').focus({preventScroll:true});
+    if (onCover) row.querySelector('[data-slot="0"]')?.focus({preventScroll:true});
   }
-  // Drive the volumes from the decoded film clock, including after a stall.
-  // The three flowers reach the wood at frame 72 of the 24 fps negative.
-  const film = world.querySelector('#library-film');
-  const folio = shelf.querySelector('.bench-folio');
-  const smooth = value => {
-    const p = Math.min(1,Math.max(0,value));
-    return p*p*(3-2*p);
-  };
-  let blooming = false, callback = 0;
-  function fitBlooms() {
-    if (!blooming) return;
-    const plate = film.getBoundingClientRect();
-    const area = shelf.getBoundingClientRect();
-    // Image coordinates are relative to the 832 x 480 source, not the viewport.
-    for (const book of row.children) {
-      if (book.inert) continue;
-      const slot = Number(book.dataset.slot);
-      const x = plate.left + plate.width * (416 + 233 * slot) / 832;
-      const y = plate.top + plate.height * (slot ? 447 : 450) / 480;
-      book.style.setProperty('--petal-x', x - (area.left + area.width / 2) + 'px');
-      book.style.setProperty('--petal-y', y - (area.top + row.offsetTop + book.offsetTop + book.offsetHeight) + 'px');
-    }
-  }
-  function follow(_, meta) {
-    if (!blooming) return;
-    const frame = (meta?.mediaTime ?? film.currentTime)*24;
-    if (frame >= 74) {
-      for (const book of row.children) {
-        if (book.inert) continue;
-        const age = frame - 75 - 1.6*(1 + Number(book.dataset.slot));
-        book.style.setProperty('--appear',smooth(age/17));
-        book.style.setProperty('--settle',smooth(age/23));
-      }
-      folio.style.setProperty('--appear',smooth((frame-94)/11));
-    }
-    if (frame >= 105 || film.ended) {
-      world.removeAttribute('data-bloom');
-      return;
-    }
-    callback = film.requestVideoFrameCallback ? film.requestVideoFrameCallback(follow) : requestAnimationFrame(follow);
+  // The actual jackets are composited into the original flower transformation.
+  // The HTML hit regions become live only after the recorded flowers settle.
+  const film=world.querySelector('#library-film');
+  const folio=shelf.querySelector('.bench-folio');
+  let blooming=false,callback=0;
+  function follow(_,meta) {
+    if(!blooming)return;
+    const frame=(meta?.mediaTime??film.currentTime)*24;
+    folio.style.setProperty('--appear',String(Math.max(0,Math.min(1,(frame-113)/8))));
+    if(frame>=121||film.ended){world.removeAttribute('data-bloom');return;}
+    callback=film.requestVideoFrameCallback?film.requestVideoFrameCallback(follow):requestAnimationFrame(follow);
   }
   function syncBlooms() {
-    const active = mounted() && world.hasAttribute('data-bloom');
-    if (active === blooming) return;
-    blooming = active;
-    row.inert = folio.inert = active;
-    if (active) {
-      // A new flower sequence opens on the same three jackets. A reader
-      // return never enters this block and keeps its book, focus and position.
-      if (center !== 0) {
-        center = 0;
-        row.replaceChildren();
-        draw();
-      }
-      hovered = false;
-      fitBlooms();
-      follow();
-    } else {
-      if (film.cancelVideoFrameCallback) film.cancelVideoFrameCallback(callback);
+    const active=mounted()&&world.hasAttribute('data-bloom');
+    if(active===blooming)return;
+    blooming=active;
+    row.inert=folio.inert=active;
+    if(active){
+      if(center!==0||requested!==0){requested=center=0;row.replaceChildren();draw();}
+      hovered=false;fitJackets();follow();
+    }else{
+      if(film.cancelVideoFrameCallback)film.cancelVideoFrameCallback(callback);
       else cancelAnimationFrame(callback);
       folio.style.removeProperty('--appear');
-      for (const book of row.children) {
-        for (const key of ['--appear','--settle','--petal-x','--petal-y']) book.style.removeProperty(key);
-      }
+      fitJackets();
     }
   }
-  new ResizeObserver(fitBlooms).observe(film);
-
+  const fitObserver=new ResizeObserver(fitJackets);
+  fitObserver.observe(film);fitObserver.observe(shelf);
   function refresh() {
     if (mounted() && !row.children.length) draw();
-    syncBlooms();
+    syncBlooms();fitJackets();
     if (!mounted()) { hovered = false; drag = null; suppress = false; }
     schedule();
   }

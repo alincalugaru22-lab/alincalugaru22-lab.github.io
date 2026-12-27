@@ -206,7 +206,7 @@ function updateSeries(list){
  }
 }
 function readChapter(slug){return window.BNDBookTrailer?.chapter(slug)||jsonPreview(base+'chapters/'+slug+'.json?v='+ (slug==='moki-pip-the-last-christmas-light'?'christmas-art-20261225':'free15-r2'),c=>!!c&&Array.isArray(c.pages)&&c.pages.some(p=>typeof p==='string'&&p.trim()))}
-const imagePath=s=>String(s||'').replace(/^\.\//,'/');
+const imagePath=s=>{const path=String(s||'').replace(/^\.\//,'/');return /^\/published\/(?:art|samples)\//.test(path)?'https://alinalexcalugaru.com'+path:path;};
 function fallbackBook(slug){if(/^[a-z0-9-]+$/.test(slug))location.assign('/books/'+slug+'/#opening-excerpt')}
 function el(tag,cls,txt){let e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
 // Verified editorial boundaries for excerpts whose PDF extraction split or fused
@@ -719,7 +719,7 @@ async function open(slug,trigger,forceDirect=false,historyKind='new'){
  coverImg.src=base+'covers/'+slug+'.webp';coverImg.alt="Cover of "+selected.title+" by Alin Alex Călugăru"+(typeof selected.genre==="string"&&selected.genre.includes(" · ")?" — "+selected.genre.split(" · ").slice(1).join(" · "):"");
  const restored=historyKind==='restore'?readerState():null,saved=bookmarks[slug],resume=saved?.mode!=='art'&&Number.isInteger(saved?.page)&&saved.page>0;
  // The common book-opening film is portrait-only. Desktops enter the reader directly.
- const nativeDesktop=matchMedia('(min-width:850px) and (min-aspect-ratio:6/5)').matches;
+ const nativeDesktop=matchMedia('(min-width:540px) and (min-aspect-ratio:6/5)').matches;
  const direct=nativeDesktop||forceDirect||resume||trigger?.classList.contains('bnd-read-choice')||new URLSearchParams(location.search).get('skiptrailer')==='1'||reduced.matches||slow();
  let illustration;
  if(direct&&chapter?.facsimile?.length&&restored?.bndReaderMode!=='art'){

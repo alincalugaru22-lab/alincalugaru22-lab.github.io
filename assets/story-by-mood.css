@@ -28,10 +28,10 @@
 #bnd-mood-dialog .bnd-mood-choice-copy small{color:#fff3dc;font:400 clamp(13px,1.5vw,16px)/1.25 Georgia,serif}
 @media(hover:hover) and (pointer:fine){#bnd-mood-dialog .bnd-mood-choice:hover img{transform:scale(1.035)}#bnd-mood-dialog .bnd-mood-choice:hover{border-color:#f0d19a}}
 /* One palette for the scene, shelf and reader. Only mounted text loads fonts. */
-@font-face{font-family:MoodDisplay;src:url(fonts/mood-display.woff2) format('woff2');font-weight:700;font-display:swap}
-@font-face{font-family:MoodText;src:url(fonts/mood-text.woff2) format('woff2');font-display:swap}
-@font-face{font-family:MoodText;src:url(fonts/mood-italic.woff2) format('woff2');font-style:italic;font-display:swap}
-@font-face{font-family:MoodLabel;src:url(fonts/mood-label.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:MoodDisplay;src:url(fonts/ad6a5c3f7d77.woff2) format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:MoodText;src:local('Georgia'),local('Times New Roman'),local('Liberation Serif');font-display:swap}
+@font-face{font-family:MoodText;src:url(fonts/bc3b93541bd2.woff2) format('woff2');font-style:italic;font-display:swap}
+@font-face{font-family:MoodLabel;src:local('Arial Bold'),local('Liberation Sans Bold');font-weight:700;font-display:swap}
 
 :is(#bnd-mood-dialog[data-theme="calm"],#individual-reader[data-reading-palette="calm"],#sr-palette [data-swatch="calm"]){
  --mp-paper:#f8f2e4;--mp-ink:#223a32;--mp-primary:#355749;--mp-glow:#dce9dd;--mp-accent:#7d632f;

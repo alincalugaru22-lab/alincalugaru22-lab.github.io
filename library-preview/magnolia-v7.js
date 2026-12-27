@@ -6,6 +6,8 @@
   if (!scene) return;
   const media = matchMedia('(min-aspect-ratio:6/5)');
   let wide = media.matches;
+  const pocketMedia=matchMedia('(pointer:coarse) and (max-height:599px)');
+  let pocket=pocketMedia.matches;
   const format = wide ? 'desktop' : 'mobile';
   let path = '/library-preview/library-magnolia-v7-' + format;
   scene.dataset.format = format;
@@ -37,10 +39,10 @@
     conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType || '') ||
     location.hash === '#library-world';
   // The wide, interactive shelf uses the empty bench underneath the covers.
-  const plateFor = settled => world.hasAttribute('data-shelf') ? '/library-preview/bench-pond-v13.webp' : path + (settled ? '-poster.webp' : '-start.webp');
+  const plateFor = settled => world.hasAttribute('data-shelf') ? '/library-preview/' + (settled ? 'bench-native-v16.webp' : 'magnolia-native-v16-start.webp') : path + (settled ? '-poster.webp' : '-start.webp');
   // These two plates meet at consecutive frames of the very same waterfall.
   const filmFor = kind => world.hasAttribute('data-shelf')
-    ? '/library-preview/' + (kind === 'intro' ? 'magnolia-pond-v13' : 'bench-pond-v13') + '.mp4'
+    ? '/library-preview/' + (kind === 'intro' ? 'magnolia-native-v16' : 'bench-native-v16') + (pocket ? '-pocket' : '') + '.mp4'
     : path + '-' + kind + '.mp4';
   island.dataset.src = plateFor(still);
   const finalStill = () => {
@@ -62,7 +64,8 @@
   // The cover positions and native source must change in the same frame.
   let withShelf=world.hasAttribute('data-shelf');
   function selectFormat() {
-    if(wide===media.matches && withShelf===world.hasAttribute('data-shelf')) return;
+    if(wide===media.matches && pocket===pocketMedia.matches && withShelf===world.hasAttribute('data-shelf')) return;
+    pocket=pocketMedia.matches;
     wide=media.matches;
     withShelf=world.hasAttribute('data-shelf');
     const variant=wide?'desktop':'mobile';
@@ -90,6 +93,7 @@
     fitFrame();world.dispatchEvent(new Event('bnd:library-format'));
   }
   media.addEventListener('change',selectFormat);
+  pocketMedia.addEventListener('change',selectFormat);
   new MutationObserver(selectFormat).observe(world,{attributes:true,attributeFilter:['data-shelf']});
   // If autoplay is unavailable, the real closed covers remain readable/clickable.
   let fallback;

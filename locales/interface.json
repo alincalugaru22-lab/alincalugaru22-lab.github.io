@@ -69,7 +69,8 @@
     "Next volume": "Next volume",
     "Entire series": "Entire series",
     "Volume": "Volume",
-    "Christmas special": "Christmas special"
+    "Christmas special": "Christmas special",
+    "Rotate for desktop view": "Rotate for desktop view"
   },
   "ro": {
     "Library": "Bibliotecă",
@@ -141,7 +142,8 @@
     "Next volume": "Volumul următor",
     "Entire series": "Întreaga serie",
     "Volume": "Volumul",
-    "Christmas special": "Ediție de Crăciun"
+    "Christmas special": "Ediție de Crăciun",
+    "Rotate for desktop view": "Rotește pentru modul desktop"
   },
   "fr": {
     "Library": "Bibliothèque",
@@ -213,7 +215,8 @@
     "Next volume": "Tome suivant",
     "Entire series": "Toute la série",
     "Volume": "Tome",
-    "Christmas special": "Spécial Noël"
+    "Christmas special": "Spécial Noël",
+    "Rotate for desktop view": "Tournez pour la vue ordinateur"
   },
   "de": {
     "Library": "Bibliothek",
@@ -285,7 +288,8 @@
     "Next volume": "Nächster Band",
     "Entire series": "Ganze Reihe",
     "Volume": "Band",
-    "Christmas special": "Weihnachtsspecial"
+    "Christmas special": "Weihnachtsspecial",
+    "Rotate for desktop view": "Drehen für die Desktop-Ansicht"
   },
   "es": {
     "Library": "Biblioteca",
@@ -357,7 +361,8 @@
     "Next volume": "Volumen siguiente",
     "Entire series": "Toda la serie",
     "Volume": "Volumen",
-    "Christmas special": "Especial de Navidad"
+    "Christmas special": "Especial de Navidad",
+    "Rotate for desktop view": "Gira para la vista de escritorio"
   },
   "it": {
     "Library": "Biblioteca",
@@ -429,7 +434,8 @@
     "Next volume": "Volume successivo",
     "Entire series": "Tutta la serie",
     "Volume": "Volume",
-    "Christmas special": "Speciale di Natale"
+    "Christmas special": "Speciale di Natale",
+    "Rotate for desktop view": "Ruota per la vista desktop"
   },
   "pt": {
     "Library": "Biblioteca",
@@ -501,7 +507,8 @@
     "Next volume": "Volume seguinte",
     "Entire series": "Série completa",
     "Volume": "Volume",
-    "Christmas special": "Especial de Natal"
+    "Christmas special": "Especial de Natal",
+    "Rotate for desktop view": "Rode para a vista de computador"
   },
   "nl": {
     "Library": "Bibliotheek",
@@ -573,7 +580,8 @@
     "Next volume": "Volgend deel",
     "Entire series": "Hele serie",
     "Volume": "Deel",
-    "Christmas special": "Kerstspecial"
+    "Christmas special": "Kerstspecial",
+    "Rotate for desktop view": "Draai voor de desktopweergave"
   },
   "pl": {
     "Library": "Biblioteka",
@@ -645,7 +653,8 @@
     "Next volume": "Następny tom",
     "Entire series": "Cała seria",
     "Volume": "Tom",
-    "Christmas special": "Wydanie świąteczne"
+    "Christmas special": "Wydanie świąteczne",
+    "Rotate for desktop view": "Obróć, aby włączyć widok komputerowy"
   },
   "sv": {
     "Library": "Bibliotek",
@@ -717,7 +726,8 @@
     "Next volume": "Nästa volym",
     "Entire series": "Hela serien",
     "Volume": "Volym",
-    "Christmas special": "Julspecial"
+    "Christmas special": "Julspecial",
+    "Rotate for desktop view": "Vrid för datorvyn"
   },
   "da": {
     "Library": "Bibliotek",
@@ -789,7 +799,8 @@
     "Next volume": "Næste bind",
     "Entire series": "Hele serien",
     "Volume": "Bind",
-    "Christmas special": "Julespecial"
+    "Christmas special": "Julespecial",
+    "Rotate for desktop view": "Drej for desktopvisning"
   },
   "no": {
     "Library": "Bibliotek",
@@ -861,7 +872,8 @@
     "Next volume": "Neste bind",
     "Entire series": "Hele serien",
     "Volume": "Bind",
-    "Christmas special": "Julespesial"
+    "Christmas special": "Julespesial",
+    "Rotate for desktop view": "Roter for skrivebordsvisning"
   },
   "fi": {
     "Library": "Kirjasto",
@@ -933,7 +945,8 @@
     "Next volume": "Seuraava osa",
     "Entire series": "Koko sarja",
     "Volume": "Osa",
-    "Christmas special": "Jouluerikoisnumero"
+    "Christmas special": "Jouluerikoisnumero",
+    "Rotate for desktop view": "Käännä työpöytänäkymään"
   },
   "ja": {
     "Library": "ライブラリー",
@@ -1005,7 +1018,8 @@
     "Next volume": "次の巻",
     "Entire series": "シリーズ全体",
     "Volume": "第",
-    "Christmas special": "クリスマス特別編"
+    "Christmas special": "クリスマス特別編",
+    "Rotate for desktop view": "横向きでデスクトップ表示"
   },
   "zh": {
     "Library": "书库",
@@ -1077,6 +1091,7 @@
     "Next volume": "下一卷",
     "Entire series": "完整系列",
     "Volume": "卷",
-    "Christmas special": "圣诞特别篇"
+    "Christmas special": "圣诞特别篇",
+    "Rotate for desktop view": "旋转手机查看桌面版"
   }
 }

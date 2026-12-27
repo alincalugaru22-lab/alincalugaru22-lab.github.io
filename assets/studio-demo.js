@@ -9,9 +9,10 @@ let epoch=0,lastActive=false,dialogOrigin=null,studioOrigin=null;
 const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover,.studio-adventure-cover,.studio-romance-cover,.studio-laughter-cover,.studio-children-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
 // Show all six posters immediately. Leave the first decode to the studio.
 let coverTimer=0, firstTimer=0, coverBudget=0;
+const maxCovers=()=>matchMedia("(pointer:coarse), (max-height:599px)").matches || (navigator.deviceMemory||8)<=4 || (navigator.hardwareConcurrency||8)<=4 ? 2 : moodCovers.length;
 function releasePair(){
  clearTimeout(firstTimer);firstTimer=0;coverTimer=0;
- coverBudget=Math.min(coverBudget+2,moodCovers.length);
+ coverBudget=Math.min(coverBudget+2,maxCovers());
  sync();
 }
 function resetQueue(){
@@ -19,7 +20,7 @@ function resetQueue(){
  firstTimer=coverTimer=coverBudget=0;
 }
 function scheduleCovers(){
- if(coverTimer||coverBudget===moodCovers.length)return;
+ if(coverTimer||coverBudget>=maxCovers())return;
  if(coverBudget||video.readyState>=2||video.error){
   clearTimeout(firstTimer);firstTimer=0;
   coverTimer=setTimeout(releasePair,coverBudget?160:120);
@@ -91,7 +92,8 @@ function sync(){
  for(const {video:coverVideo,poster} of moodCovers){
   if(active&&poster&&!poster.getAttribute('src'))poster.src=poster.dataset.coverPoster;
   index++;
-  if(!coverVideo||shouldPlay&&index>coverBudget&&!coverVideo.hasAttribute('src'))continue;
+  if(!coverVideo)continue;
+  if(shouldPlay&&index>Math.min(coverBudget,maxCovers())){coverVideo.pause();coverVideo.removeAttribute("data-ready");continue;}
   if(shouldPlay){if(!coverVideo.getAttribute('src'))coverVideo.src=coverVideo.dataset.coverSrc||'/assets/mood/calm-waterfall-v5-cover.mp4';if(coverVideo.paused)coverVideo.play().catch(()=>{});}
   else{coverVideo.pause();if(!active||reduced.matches)coverVideo.removeAttribute('data-ready');}
  }
@@ -115,7 +117,7 @@ function sync(){
  if(!desktop.matches)studioOrigin=null;
  if(!shouldPlay){epoch++;video.pause();if(!active||reduced.matches)video.removeAttribute('data-ready');}
  else{
-  if(!video.getAttribute('src'))video.src='/entrance/studio-gemini.mp4';
+  if(!video.getAttribute('src'))video.src='/entrance/studio-gemini-steam30.mp4';
   if(video.paused){const ticket=++epoch;video.play().then(()=>{if(ticket!==epoch||!desktop.matches||document.hidden)video.pause();else if(video.readyState>=2)video.setAttribute('data-ready','')}).catch(()=>{});}
  }
  if(!active&&lastActive){

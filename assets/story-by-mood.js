@@ -43,7 +43,7 @@ const cinematicSources={
 const calmClips=[calmIntro,calmAmbient];
 const activeCalmVideo=()=>calmPhase==='intro'?calmIntro:calmAmbient;
 const reader=document.getElementById('individual-reader');
-const calmBlocked=()=>document.hidden||calmReduced.matches||!!navigator.connection?.saveData||reader?.open;
+const calmBlocked=()=>document.hidden||calmReduced.matches||!!navigator.connection?.saveData||/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'')||reader?.open;
 const entrance=document.getElementById('book'),entranceFilm=document.getElementById('film');
 let resumeEntrance=false;
 function holdEntrance(){
@@ -125,9 +125,11 @@ function syncPortals(){
   portalMotion.toggleAttribute('data-paused',portalPaused);
  }
  const bounds=allowed&&chooser.getBoundingClientRect();
+ const budget=matchMedia('(pointer:coarse), (max-height:599px)').matches || (navigator.deviceMemory||8)<=4 || (navigator.hardwareConcurrency||8)<=4 ? 2 : portalVideos.length;let playingCount=0;
  for(const v of portalVideos){
   const rect=allowed&&v.getBoundingClientRect();
-  if(allowed&&!portalPaused&&(!watchPortals||rect.bottom>bounds.top&&rect.top<bounds.bottom)){
+  if(allowed&&!portalPaused&&playingCount<budget&&(!watchPortals||rect.bottom>bounds.top&&rect.top<bounds.bottom)){
+   playingCount++;
    if(!v.getAttribute('src'))v.src=v.dataset.portalSrc;
    if(v.paused)v.play().catch(error=>{
     if(error.name==='NotAllowedError'&&dialog.open&&dialog.dataset.screen==='choose'&&portalVideos.every(clip=>clip.paused)){

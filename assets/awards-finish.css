@@ -1,0 +1,74 @@
+/* Awards QA — original scenery, live jackets, one painted surface. */
+#book #library-world[data-shelf] {
+ --empty-bench:url('/library-preview/bench-native-v16.webp');
+ --library-backdrop:var(--empty-bench)!important;
+}
+#book #library-world[data-shelf] .library-scene[data-layout] {
+ --view-w:max(100vw,173.334dvh);
+ width:var(--view-w)!important;
+ left:50%!important;top:auto!important;bottom:0!important;
+ transform:translateX(-50%)!important;
+ overflow:hidden!important;
+}
+#book #library-world[data-shelf][aria-hidden=false] .library-controls {
+ top:max(10px,env(safe-area-inset-top))!important;
+ left:max(12px,env(safe-area-inset-left))!important;
+ right:max(12px,env(safe-area-inset-right))!important;
+}
+#library-world[data-shelf] .bench-folio {
+ bottom:max(8px,env(safe-area-inset-bottom))!important;
+}
+#bnd-mood-dialog[data-theme][data-live-calm] :is(#bnd-mood-recommendation:not([hidden]),.bnd-mood-book,.bnd-mood-shelf) {
+ background:transparent!important;background-image:none!important;
+ border:0!important;box-shadow:none!important;
+ color:#fff9ee!important;text-shadow:0 1px 3px #000,0 2px 6px #000,0 0 12px #0009;
+}
+#bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation::before,
+#bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation::after {
+ content:none!important;display:none!important;
+}
+#bnd-mood-dialog[data-theme][data-live-calm] :is(.bnd-mood-book strong,.bnd-mood-book small,#bnd-mood-recommendation cite,#bnd-mood-recommendation blockquote) {
+ color:#fff9ee!important;text-shadow:inherit;
+}
+#bnd-mood-dialog[data-theme][data-live-calm] :is(#bnd-mood-recommendation h3,.bnd-mood-read) {
+ color:#ffe2ae!important;
+}
+#bnd-mood-dialog[data-theme][data-live-calm] .bnd-calm-backdrop::after {
+ background:linear-gradient(180deg,#0710146e,#07101492 35%,#071014a8 100%)!important;
+}
+@media(min-width:540px) and (orientation:landscape) and (max-height:599px) {
+ #book[data-view="entrance"] #opening-film {
+  left:50%!important;top:50%!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center!important;
+ }
+ #book #library-world[data-shelf] .bench {
+  --height:min(53dvh,26vw);
+  --stride:min(30vw,calc(19vw + 16dvh));
+ }
+ #book #library-world[data-shelf] .bench-row{inset:calc(87% - var(--height) - 7dvh) 0 9%}
+ #book #library-world[data-shelf] .bench-book{bottom:max(28px,calc(54px - 8dvh))}
+ #book #library-world[data-shelf] .library-controls :is(a,button){min-height:44px!important;padding-inline:12px!important;font-size:15px!important}
+ #library-world .bench-folio button{height:44px!important;width:48px!important}
+ #book #world-controls button{min-height:44px!important;min-width:44px!important}
+ #book #world-controls{bottom:max(5px,env(safe-area-inset-bottom))!important}
+ #book #studio-fullscreen{top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-experience {max-height:100dvh}
+}
+@media(prefers-reduced-motion:reduce) {
+ #book #library-world[data-shelf] .bench *{transition:none!important;animation:none!important}
+}
+
+/* A quiet, non-blocking invitation to the desktop composition on phones. */
+#bnd-rotate-hint{display:none}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:767px){
+ #book[data-view="entrance"][data-phase="intro"]>#bnd-rotate-hint{
+   position:absolute;z-index:7;display:flex;align-items:center;gap:8px;
+   left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 57px);
+   transform:translateX(-50%);white-space:nowrap;max-width:calc(100% - 24px);
+   margin:0;padding:6px 11px 6px 8px;border:1px solid #ead3a03b;
+   border-radius:18px;background:#201a16a8;color:#f8eaca;
+   font:400 12px/1.2 Georgia,serif;text-shadow:0 1px 2px #000;
+   pointer-events:none;
+ }
+ #bnd-rotate-hint svg{flex:none;width:24px;height:24px;stroke:currentColor}
+}

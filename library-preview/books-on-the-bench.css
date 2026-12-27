@@ -1,6 +1,6 @@
 /* Desktop only. Anchor the edge of the tabletop to the same horizon at all sizes. */
 #book #library-world[data-shelf] {
-  --empty-bench:url('/library-preview/bench-pond-v13.webp');
+  --empty-bench:url('/library-preview/bench-native-v16.webp');
   --library-backdrop:var(--empty-bench)!important;
   --brass:#f5e1b4;
   --ink:#191a12;
@@ -292,4 +292,55 @@
 #book #library-world[data-shelf] .library-scene > #library-tail[data-tail-active] {
   opacity:1!important;
   visibility:visible!important;
+}
+
+
+/* The native camera plane remains intact. Its three original silhouettes are
+   simply textured with the real jackets; no recovered water is painted. */
+#book #library-world[data-shelf] .library-scene[data-layout]{
+  top:auto!important;bottom:0!important;
+  transform:translateX(-50%)!important;
+}
+#book #library-world[data-shelf][data-bloom] .library-scene[data-layout]{
+  background-image:url('/library-preview/magnolia-native-v16-start.webp')!important;
+}
+#book #library-world[data-shelf] .bench-row{
+  position:absolute!important;inset:auto;transform:none;
+  pointer-events:none;touch-action:pan-y pinch-zoom;
+}
+#book #library-world[data-shelf] .bench .bench-book{
+  position:absolute!important;bottom:auto!important;
+  display:block!important;transform:none!important;
+  margin:0!important;background:none!important;
+  opacity:1;visibility:visible;pointer-events:auto;
+  transition:none!important;touch-action:manipulation;
+  border-radius:0!important;
+}
+#book #library-world[data-shelf] .bench-book::before,
+#book #library-world[data-shelf] .bench-book::after{content:none!important;display:none!important}
+#book #library-world[data-shelf] .bench-jacket{
+  width:100%;height:100%;display:block;object-fit:fill;
+  user-select:none;-webkit-user-drag:none;pointer-events:none;
+}
+#book #library-world[data-shelf] .bench-book:focus-visible{
+  outline:2px solid #fff3b5!important;outline-offset:3px;
+}
+#book #library-world[data-shelf][data-bloom] .bench-row{
+  visibility:hidden!important;pointer-events:none!important;
+}
+#book #library-world[data-shelf][data-bloom] .bench-folio{
+  opacity:var(--appear,0);
+}
+#book #library-world[data-shelf] .bench-folio{
+  top:max(10px,env(safe-area-inset-top));bottom:auto!important;z-index:5;
+}
+/* On short landscape displays, the same desktop controls stay reachable
+   above the water; no control is placed on top of the original jackets. */
+@media(max-height:599px) and (orientation:landscape){
+ #book #library-world[data-shelf] .bench-folio{
+   top:max(10px,env(safe-area-inset-top));bottom:auto!important;
+   padding:0 3px;z-index:5;
+ }
+ #book #library-world[data-shelf] .bench-folio button{width:44px}
+ #book #library-world[data-shelf] .bench-count{padding-inline:7px;gap:7px}
 }
