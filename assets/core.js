@@ -257,7 +257,7 @@ function resetPortal(){stopStudy();if("intro"!==phase){++revealTicket,opening.pa
      document.getElementById("return-library")?.focus({preventScroll:true});
    }else if(!chapterOpener&&window.BNDCinemaGeometry.studioMedia.matches)resetPortal();
  }
-});portal.hidden=!1,setPhase("intro"),portal.addEventListener("click",openPortal),portal.addEventListener("pointerenter",warmOpening,{passive:!0}),portal.addEventListener("focus",warmOpening),skipIntro.addEventListener("click",()=>{["intro","loading","opening"].includes(phase)&&(mediaActivated=!0,cancelVeil(),opening.pause(),portalError.hidden=!0,finishPortal(!1),allowAmbient()&&!chapter&&(prepareWorld(),playWorld()))});const invitation=document.querySelector(".invitation");function worldFailed(){
+});portal.hidden=!1,setPhase("intro"),portal.addEventListener("click",openPortal),portal.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse"&&matchMedia("(hover:hover) and (pointer:fine)").matches)warmOpening()},{passive:!0}),portal.addEventListener("focus",warmOpening),skipIntro.addEventListener("click",()=>{["intro","loading","opening"].includes(phase)&&(mediaActivated=!0,cancelVeil(),opening.pause(),portalError.hidden=!0,finishPortal(!1),allowAmbient()&&!chapter&&(prepareWorld(),playWorld()))});const invitation=document.querySelector(".invitation");function worldFailed(){
  // Rotation deliberately releases the portrait video. Its audio is independent.
  if(!worldVideo.getAttribute("src")&&!worldVideo.querySelector("source[src]"))return;
  worldScene.removeAttribute("data-ready");worldMotion.disabled=true;

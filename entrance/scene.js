@@ -325,7 +325,7 @@
   portal.hidden = false;
   setPhase('intro');
   portal.addEventListener('click', openPortal);
-  portal.addEventListener('pointerenter', warmOpening, {passive:true});
+  portal.addEventListener('pointerenter', event=>{if(event.pointerType==='mouse'&&matchMedia('(hover:hover) and (pointer:fine)').matches)warmOpening()}, {passive:true});
   portal.addEventListener('focus', warmOpening);
   skipIntro.addEventListener('click', () => {
     if(!['intro','loading','opening'].includes(phase))return;

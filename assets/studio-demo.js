@@ -119,7 +119,7 @@ function sync(){
  if(!desktop.matches)studioOrigin=null;
  if(!shouldPlay){epoch++;video.pause();if(!active||reduced.matches)video.removeAttribute('data-ready');}
  else{
-  if(!video.getAttribute('src'))video.src='/entrance/studio-gemini-steam30.mp4?v=finish27e';
+  if(!video.getAttribute('src'))video.src='/entrance/studio-gemini-steam30-optimized-28.mp4?v=final28a';
   if(video.paused){const ticket=++epoch;video.play().then(()=>{if(ticket!==epoch||!desktop.matches||document.hidden)video.pause();else if(video.readyState>=2)video.setAttribute('data-ready','')}).catch(()=>{});}
  }
  if(!active&&lastActive){

@@ -429,3 +429,27 @@ body.living-vortex::after{z-index:-1;background:linear-gradient(90deg,#030a1b66 
 }
 
 #ring-scene #pieces .continent-name.is-rear{visibility:hidden;pointer-events:none}
+
+/* Make the cover's hit area independent of its measured artwork geometry.
+   Tiny foreshortened covers keep their original axes and dimensions. */
+.cone-cover {
+ --cover-art:clamp(19px,6.6cqw,36px);
+ width:max(28px,var(--cover-art));height:max(28px,calc(var(--cover-art) * 1.5));
+ aspect-ratio:auto;background:transparent;border:0;box-shadow:none;
+ display:grid;place-items:center;
+}
+#ring-scene .ring-cover {
+ --cover-art:calc(5.1cqw * var(--cover-scale,1));
+ width:max(28px,var(--cover-art));height:max(28px,calc(var(--cover-art) * 1.5));
+ aspect-ratio:auto;background:transparent;border:0;box-shadow:none;
+ display:grid;place-items:center;
+}
+.cone-cover img,#ring-scene .ring-cover img {
+ width:var(--cover-art);height:calc(var(--cover-art) * 1.5);box-sizing:border-box;
+ border:1px solid #e4c581;border-radius:1px;box-shadow:0 2px 6px #000b;
+ background:#101b28;object-fit:contain;pointer-events:none;
+}
+.cone-marker.selected .cone-cover,.ring-cover.selected{box-shadow:none}
+.cone-marker.selected .cone-cover img,.ring-cover.selected img{border-color:#fff1b7;box-shadow:0 0 7px #f3c979bb,0 2px 5px #000b}
+
+.cone-cover[data-map-marker],.ring-cover[data-map-marker]{pointer-events:none;opacity:1;cursor:default}

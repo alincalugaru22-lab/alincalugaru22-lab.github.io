@@ -79,6 +79,47 @@ const weather={};
 function loadWeather(){[1,3,4,6].filter(i=>worlds[i].items.some(b=>b.published)).forEach(i=>{if(!weather[i]){weather[i]=new Image();loadImage(weather[i],'assets/weather-'+i+'.webp')}})}
 function coverThumb(book){return book.cover.replace(/\.webp$/,'-256.webp')}
 const markerLayer=by('continent-markers');
+// Expanded hitboxes can touch when the worlds are foreshortened. Prefer the
+// cover actually under the pointer, otherwise the nearest centre. Keyboard
+// activation always addresses its explicitly focused book.
+function closestCover(clicked,event,buttons){
+ if(!event.detail)return clicked;
+ let nearest=clicked,best=Infinity;
+ for(const button of buttons){
+  if(button.hidden||!button.getClientRects().length)continue;
+  const r=button.getBoundingClientRect();
+  if(!r.width||event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)continue;
+  const art=button.querySelector('img')?.getBoundingClientRect()||r;
+  const inside=event.clientX>=art.left&&event.clientX<=art.right&&event.clientY>=art.top&&event.clientY<=art.bottom;
+  if(button.disabled&&!inside)continue;
+  const distance=(inside?0:10000)+(event.clientX-art.left-art.width/2)**2+(event.clientY-art.top-art.height/2)**2;
+  if(distance<best){nearest=button;best=distance}
+ }
+ return nearest;
+}
+// When two enlarged miniatures would overlap, keep the selected/full-size
+// target and leave the second artwork as a map marker. Its volume remains
+// reachable through the map, the 44px arrows and the main Read control.
+function resolveCoverTargets(buttons){
+ const visible=[...buttons].map(button=>({button,rect:button.getBoundingClientRect()})).filter(x=>!x.button.hidden&&x.rect.width>0&&x.rect.height>0);
+ const priority=x=>Number(x.button===document.activeElement)*4+Number(x.button.classList.contains('selected')||x.button.parentElement.classList.contains('selected'))*2;
+ visible.sort((a,b)=>priority(b)-priority(a));
+ const accepted=[];
+ for(const item of visible){
+  const r=item.rect;
+  const collision=accepted.some(o=>r.left<o.right+1&&r.right>o.left-1&&r.top<o.bottom+1&&r.bottom>o.top-1);
+  if(item.button.disabled!==collision){item.button.disabled=collision;item.button.toggleAttribute('data-map-marker',collision);if(collision)item.button.setAttribute('aria-hidden','true');else item.button.removeAttribute('aria-hidden')}
+  if(!collision)accepted.push(r);
+ }
+}
+function markerAtPoint(buttons,event){
+ for(const button of buttons){
+  if(!button.disabled||button.hidden)continue;
+  const r=button.querySelector('img')?.getBoundingClientRect();
+  if(r&&r.width>0&&event.clientX>=r.left&&event.clientX<=r.right&&event.clientY>=r.top&&event.clientY<=r.bottom)return button;
+ }
+ return null;
+}
 const markerFontSize=width=>Math.max(8,Math.min(12,width*.022));
 const markerContext=document.createElement('canvas').getContext('2d');
 const coneMarkers=worlds.map((w,i)=>w.items.map((book,j)=>{
@@ -86,9 +127,9 @@ const coneMarkers=worlds.map((w,i)=>w.items.map((book,j)=>{
  m.dataset.world=w.short;m.dataset.continent=book.title;m.dataset.published=String(book.published);
  const name=document.createElement('span');name.className='cone-name';name.textContent=book.title;name.setAttribute('aria-hidden','true');m.append(name);
  if(book.published&&book.cover){
-  const button=document.createElement('button');button.type='button';button.className='cone-cover';button.setAttribute('aria-label','Read '+book.title+' — Volume '+roman(book.volume));
+  const button=document.createElement('button');button.type='button';button.className='cone-cover';button.dataset.worldIndex=i;button.dataset.continentIndex=j;button.setAttribute('aria-label','Read '+book.title+' — Volume '+roman(book.volume));
   const img=new Image();img.alt=book.title+' — original cover';img.decoding='async';img.src=coverThumb(book);img.onerror=()=>{if(img.getAttribute('src')!==book.cover)img.src=book.cover};button.append(img);m.append(button);
-  button.addEventListener('click',()=>{selectWorld(i);pick(j);readCurrent(button)});
+  button.addEventListener('click',e=>{e.stopPropagation();const target=closestCover(button,e,markerLayer.querySelectorAll('.cone-cover'));if(target!==button){if(target.disabled){selectWorld(Number(target.dataset.worldIndex));pick(Number(target.dataset.continentIndex));readCurrent(by('read-link'))}else target.click();return}selectWorld(i);pick(j);readCurrent(button)});
  }
  markerLayer.append(m);return {m,name,book};
 }));
@@ -123,6 +164,7 @@ function updateConeMarkers(displayState=viewport?.classList.contains('relief-rea
    if(!overlap)occupied.push(c);
   }
  }
+ resolveCoverTargets(markerLayer.querySelectorAll('.cone-cover'));
 }
 const viewport=by('atlas-viewport'),reliefCanvas=by('relief-cone'),art=by('atlas-art'),poster=by('atlas-poster');
 let relief=null,softwareRelief=null,engineStarted=false,coneVisible=true,ringVisible=typeof IntersectionObserver!=='function',flatMode=false,scale=1;
@@ -295,9 +337,9 @@ function hoverSector(j){
 // foreground lettering; the far rim labels sit just outside the terrain.
 const ringBooks=document.createElement('div');ringBooks.id='ring-books';ringBooks.setAttribute('aria-label','Published volumes on the selected world');scene.append(ringBooks);
 const ringCoverButtons=worlds[1].items.map((_,j)=>{
- const button=document.createElement('button');button.type='button';button.className='ring-cover';button.hidden=true;
+ const button=document.createElement('button');button.type='button';button.className='ring-cover';button.hidden=true;button.dataset.continentIndex=j;
  const img=document.createElement('img');img.decoding='async';img.draggable=false;button.append(img);ringBooks.append(button);
- button.addEventListener('click',()=>{if(!worlds[current].items[j].published)return;if(state[current].idx!==j)pick(j);readCurrent(button)});
+ button.addEventListener('click',e=>{e.stopPropagation();const target=closestCover(button,e,ringBooks.querySelectorAll('.ring-cover'));if(target!==button){if(target.disabled){pick(Number(target.dataset.continentIndex));readCurrent(by('read-link'))}else target.click();return}if(!worlds[current].items[j].published)return;if(state[current].idx!==j)pick(j);readCurrent(button)});
  return {button,img};
 });
 function updateRingCovers(){
@@ -332,6 +374,7 @@ function positionNames(){
   a.scale=Math.min(a.scale,size);b.scale=Math.min(b.scale,size);
  }
  for(const c of coverPoints)c.button.style.setProperty('--cover-scale',c.scale.toFixed(3));
+ resolveCoverTargets(ringBooks.querySelectorAll('.ring-cover'));
  // The horizontal coordinate is immutable. If two projected axes coincide,
  // use a second shallow typographic lane on the rim, never shift sideways
  // to the wrong continent or put text back on the ground.
@@ -625,7 +668,7 @@ cone.addEventListener('pointermove',e=>{
 function endCone(e,cancel=false){
  if(!coneDrag)return;const d=coneDrag;coneDrag=null;cone.classList.remove('dragging');
  if(d.moved){current=d.i;const s=state[d.i];pick(facing(current,Math.PI/2-s.target));return}
- if(cancel)return;selectWorld(d.i);const p=conePoint(e),q=layouts[d.i],angle=Math.atan2(Math.max(-1,Math.min(1,(p.y-q.y)/q.ry)),(p.x-q.x)/q.rx);pick(facing(current,angle-state[d.i].turn));
+ if(cancel)return;const marker=markerAtPoint(markerLayer.querySelectorAll('.cone-cover'),e);if(marker){selectWorld(Number(marker.dataset.worldIndex));pick(Number(marker.dataset.continentIndex));readCurrent(by('read-link'));return}selectWorld(d.i);const p=conePoint(e),q=layouts[d.i],angle=Math.atan2(Math.max(-1,Math.min(1,(p.y-q.y)/q.ry)),(p.x-q.x)/q.rx);pick(facing(current,angle-state[d.i].turn));
 }
 cone.addEventListener('pointerup',e=>endCone(e));cone.addEventListener('pointercancel',e=>endCone(e,true));
 by('focus-btn').addEventListener('click',()=>{focused=!focused;updateCamera();resizeAtlas();by('atlas-viewport').classList.toggle('focused',focused);by('focus-btn').textContent=focused?'Return to atlas':'Explore world';by('atlas-hint').textContent=focused?'Drag to explore the continent':'Drag the worlds to rotate';by('focus-btn').setAttribute('aria-pressed',String(focused));requestDraw()});
@@ -672,6 +715,7 @@ function finishDrag(e,cancel=false){
  ring.classList.remove('dragging');
  if(d.moved){pick(facing(current,Math.PI/2-s.target));return}
  if(cancel||d.button)return;
+ const marker=markerAtPoint(ringBooks.querySelectorAll('.ring-cover'),e);if(marker){pick(Number(marker.dataset.continentIndex));readCurrent(by('read-link'));return}
  const hit=hitSector(ringCoords(e));
  if(hit>=0&&hit!==s.idx)pick(hit);
 }
