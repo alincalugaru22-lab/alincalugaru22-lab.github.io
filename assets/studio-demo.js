@@ -9,7 +9,8 @@ let epoch=0,lastActive=false,dialogOrigin=null,studioOrigin=null;
 const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-cover,.studio-adventure-cover,.studio-romance-cover,.studio-laughter-cover,.studio-children-cover')].map(cover=>({video:cover.querySelector('video'),poster:cover.querySelector('img')})),moodDialog=document.getElementById('bnd-mood-dialog');
 // Show all six posters immediately. Leave the first decode to the studio.
 let coverTimer=0, firstTimer=0, coverBudget=0;
-const maxCovers=()=>matchMedia("(pointer:coarse), (max-height:599px)").matches || (navigator.deviceMemory||8)<=4 || (navigator.hardwareConcurrency||8)<=4 ? 2 : moodCovers.length;
+// Every mood is available on touch devices too; queue just the initial decodes.
+const maxCovers=()=>moodCovers.length;
 function releasePair(){
  clearTimeout(firstTimer);firstTimer=0;coverTimer=0;
  coverBudget=Math.min(coverBudget+2,maxCovers());

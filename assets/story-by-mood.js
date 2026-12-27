@@ -114,7 +114,18 @@ calmMotion.addEventListener('click',()=>{if(activeCalmVideo().paused){calmUserPa
 window.addEventListener('pagehide',()=>{++calmTicket;pauseCalmClips()});
 
 const portalVideos=[...chooser.querySelectorAll('.bnd-portal-preview')],portalMotion=chooser.querySelector('.bnd-portal-motion');
-let portalPaused=false;
+let portalPaused=false, portalBudget=0, portalTimer=0;
+// Start previews in pairs, but never cap a phone at two permanently.
+function resetPortalQueue(){
+ clearTimeout(portalTimer);portalTimer=portalBudget=0;
+}
+function schedulePortalQueue(){
+ if(portalTimer||portalBudget>=portalVideos.length)return;
+ portalTimer=setTimeout(()=>{
+  portalTimer=0;portalBudget=Math.min(portalBudget+2,portalVideos.length);
+  syncPortals();
+ },120);
+}
 function syncPortals(){
  const visible=dialog.open&&dialog.dataset.screen==='choose'&&!chooser.hidden;
  const allowed=visible&&!calmBlocked();
@@ -124,15 +135,20 @@ function syncPortals(){
   portalMotion.textContent=label;portalMotion.setAttribute('aria-label',label);
   portalMotion.toggleAttribute('data-paused',portalPaused);
  }
+ if(allowed&&!portalPaused){
+  if(!portalBudget)portalBudget=Math.min(2,portalVideos.length);
+  schedulePortalQueue();
+ }else resetPortalQueue();
  const bounds=allowed&&chooser.getBoundingClientRect();
- const budget=matchMedia('(pointer:coarse), (max-height:599px)').matches || (navigator.deviceMemory||8)<=4 || (navigator.hardwareConcurrency||8)<=4 ? 2 : portalVideos.length;let playingCount=0;
+ const viewportHeight=window.visualViewport?.height||window.innerHeight;
+ let playingCount=0;
  for(const v of portalVideos){
   const rect=allowed&&v.getBoundingClientRect();
-  if(allowed&&!portalPaused&&playingCount<budget&&(!watchPortals||rect.bottom>bounds.top&&rect.top<bounds.bottom)){
+  if(allowed&&!portalPaused&&playingCount<portalBudget&&(!watchPortals||rect.bottom>Math.max(0,bounds.top)&&rect.top<Math.min(viewportHeight,bounds.bottom))){
    playingCount++;
    if(!v.getAttribute('src'))v.src=v.dataset.portalSrc;
    if(v.paused)v.play().catch(error=>{
-    if(error.name==='NotAllowedError'&&dialog.open&&dialog.dataset.screen==='choose'&&portalVideos.every(clip=>clip.paused)){
+    if(error.name==='NotAllowedError'&&portalBudget===portalVideos.length&&dialog.open&&dialog.dataset.screen==='choose'&&portalVideos.every(clip=>clip.paused)){
      portalPaused=true;syncPortals();
     }
    });
@@ -162,7 +178,7 @@ calmReduced.addEventListener('change',syncMotion);
 navigator.connection?.addEventListener?.('change',syncMotion);
 document.addEventListener('visibilitychange',syncMotion);
 window.addEventListener('pageshow',syncMotion);
-window.addEventListener('pagehide',()=>portalVideos.forEach(v=>v.pause()));
+window.addEventListener('pagehide',()=>{resetPortalQueue();portalVideos.forEach(v=>v.pause())});
 
 function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=1').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
 const shelfTitle=document.getElementById('bnd-mood-shelf-title');
