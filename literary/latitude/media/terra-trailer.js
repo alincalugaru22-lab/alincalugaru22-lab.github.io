@@ -3,10 +3,11 @@
  if(!d||!v||!mute||!close)return;
  const update=()=>{mute.textContent=v.muted?'Unmute':'Mute';mute.setAttribute('aria-label',v.muted?'Unmute trailer':'Mute trailer');};
  const say=s=>{status.hidden=!s;status.textContent=s;};
- window.addEventListener('bnd:terra-trailer-request',()=>{if(location.hash!=='#latitude-atlas')return;if(d.open)return;d.showModal();window.dispatchEvent(new Event('bnd:terra-trailer-open'));if(!v.src){v.src=v.dataset.src;v.poster=v.dataset.poster;}v.muted=window.BNDSoundPreference?.enabled===false;update();v.play().catch(()=>say('Press play to watch the trailer.'));});
+ const films={terra:{title:'TERRA — Seven Wonders',src:v.dataset.src,poster:v.dataset.poster},noderra:{title:'NODERRA — Seven Wonders',src:'/literary/latitude/media/noderra-seven-wonders.mp4',poster:'/literary/latitude/media/noderra-poster.webp'}};
+ window.addEventListener('bnd:terra-trailer-request',event=>{if(location.hash!=='#latitude-atlas'||d.open)return;const world=event.detail?.world==='noderra'?'noderra':'terra',film=films[world];document.getElementById('terra-trailer-title').textContent=film.title;close.setAttribute('aria-label','Close '+world+' trailer');v.setAttribute('aria-label',film.title+' official trailer');v.poster=film.poster;v.src=film.src;d.showModal();window.dispatchEvent(new Event('bnd:terra-trailer-open'));v.muted=window.BNDSoundPreference?.enabled===false;update();v.play().catch(()=>say('Press play to watch the trailer.'));});
  close.addEventListener('click',()=>d.close());mute.addEventListener('click',()=>{v.muted=!v.muted;update();});
  v.addEventListener('volumechange',update);v.addEventListener('playing',()=>say(''));v.addEventListener('waiting',()=>say('Loading trailer…'));v.addEventListener('error',()=>say('The trailer could not load. Close and try again.'));
- d.addEventListener('close',()=>{v.pause();v.removeAttribute('src');v.load();say('');window.dispatchEvent(new Event('bnd:terra-trailer-close'));if(location.hash==='#latitude-atlas')document.getElementById('latitude-atlas-frame')?.focus({preventScroll:true});});
+ d.addEventListener('close',()=>{v.pause();v.removeAttribute('src');v.removeAttribute('poster');v.load();say('');window.dispatchEvent(new Event('bnd:terra-trailer-close'));if(location.hash==='#latitude-atlas')document.getElementById('latitude-atlas-frame')?.focus({preventScroll:true});});
  window.addEventListener('hashchange',()=>{if(d.open&&location.hash!=='#latitude-atlas')d.close();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open)v.pause();});window.addEventListener('pagehide',()=>v.pause());
 })();

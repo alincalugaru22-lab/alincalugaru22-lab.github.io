@@ -966,7 +966,7 @@ document.addEventListener('click',e=>{if(e.button!==0||e.ctrlKey||e.metaKey||e.s
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow||!active()||!event.data||typeof event.data!=='object')return;
   const d=event.data;if(d.type==='v6:latitude:read'&&typeof d.slug==='string'&&books.has(d.slug))open(d.slug,frame,true);
-  else if(d.type==='v6:latitude:terra'&&!document.querySelector('#individual-reader[open]'))window.dispatchEvent(new Event('bnd:terra-trailer-request'));
+  else if((d.type==='v6:latitude:terra'||d.type==='v6:latitude:noderra')&&!document.querySelector('#individual-reader[open]'))window.dispatchEvent(new CustomEvent('bnd:terra-trailer-request',{detail:{world:d.type==='v6:latitude:noderra'?'noderra':'terra'}}));
   else if(d.type==='v6:latitude:back'&&!document.querySelector('#individual-reader[open]'))window.v6Navigate?.('#literary-universe');
  });
  window.addEventListener('reader-open',()=>{if(active())sync()});

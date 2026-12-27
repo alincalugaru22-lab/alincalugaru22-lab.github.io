@@ -597,7 +597,7 @@ function step(n){pick(state[current].idx+n,n)}
 function render(){
  syncWorldSelection(selectionIndex!==-1);
  const w=worlds[current],i=state[current].idx,b=w.items[i],count=w.items.filter(x=>x.published).length;
- by('world-number').textContent=current===0?'THE FINAL CYCLE':'VOLUMES '+roman(w.items[0].volume)+'–'+roman(w.items[6].volume);by('world-title').textContent=w.name;by('terra-actions').hidden=current!==0;
+ by('world-number').textContent=current===0?'THE FINAL CYCLE':'VOLUMES '+roman(w.items[0].volume)+'–'+roman(w.items[6].volume);by('world-title').textContent=w.name;by('terra-actions').hidden=current!==0;by('noderra-actions').hidden=current!==1;
  by('world-count').textContent=count+' of 7 published';by('world-geography').textContent=geography[current];
  by('progress-label').textContent=(allPublished+1)+' / 50 volumes published';
  by('progress-fill').style.width=(allPublished+1)/50*100+'%';
@@ -655,7 +655,8 @@ function openIntro(trigger){
  else location.href='/?read=latitude-91-inside-or-outside&skiptrailer=1#library-world';
 }
 by('volume-i-cover').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();openIntro(e.currentTarget)});
-by('terra-watch').addEventListener('click',e=>{if(window.parent===window||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();window.parent.postMessage({type:'v6:latitude:terra'},location.origin)});
+let trailerTrigger=null;
+for(const world of ['terra','noderra'])by(world+'-watch').addEventListener('click',e=>{if(window.parent===window||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();trailerTrigger=e.currentTarget;window.parent.postMessage({type:'v6:latitude:'+world},location.origin)});
 by('mode-btn').addEventListener('click',()=>{illustrated=!illustrated;if(illustrated){resizeAtlas();ac??=atlas.getContext('2d');atlas.width=cone.width;atlas.height=cone.height;ac.setTransform(atlas.width/1054,0,0,atlas.height/1492,0,0)}by('atlas-viewport').classList.toggle('illustrated',illustrated);by('mode-btn').textContent=illustrated?'Interactive carousel':'Original sketch';by('mode-btn').setAttribute('aria-pressed',String(illustrated));by('atlas-hint').textContent=illustrated?'Earlier illustrative concept':'Drag a world to rotate';requestDraw()});
 function conePoint(e){const r=cone.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*1054,y:(e.clientY-r.top)/r.height*1492}}
 function hitWorld(p){
@@ -742,7 +743,7 @@ window.addEventListener('message',e=>{
   embeddedActive=e.data.active===true;
   if(embeddedActive){relief?.resume();requestDraw()}else{drag=null;coneDrag=null;ring.classList.remove('dragging');cone.classList.remove('dragging');if(frame){cancelAnimationFrame(frame);frame=0}}
  }else if(e.data.type==='v6:latitude:reader-closed'){readerTrigger?.focus?.({preventScroll:true})}
- else if(e.data.type==='v6:latitude:terra-closed'){by('terra-watch')?.focus({preventScroll:true})}
+ else if(e.data.type==='v6:latitude:terra-closed'){(trailerTrigger||by('terra-watch'))?.focus({preventScroll:true});trailerTrigger=null}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window.parent!==window){e.preventDefault();window.parent.postMessage({type:'v6:latitude:back'},window.location.origin)}});
 poster.addEventListener('error',()=>{poster.dataset.failed='true';requestDraw()});
