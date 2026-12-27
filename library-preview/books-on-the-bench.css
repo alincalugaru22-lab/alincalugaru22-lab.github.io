@@ -1,6 +1,6 @@
 /* Desktop only. Anchor the edge of the tabletop to the same horizon at all sizes. */
 #book #library-world[data-shelf] {
-  --empty-bench:url('/library-preview/bench-pond-v11.webp');
+  --empty-bench:url('/library-preview/bench-pond-v12.webp');
   --library-backdrop:var(--empty-bench)!important;
   --brass:#f5e1b4;
   --ink:#191a12;
@@ -280,4 +280,16 @@
   mask-image:none!important;
   -webkit-mask-image:none!important;
   mix-blend-mode:normal!important;
+}
+
+/* The decoded ambient film replaces the introduction, never overlays it.
+   The same clean plate is underneath both surfaces (including paused mode). */
+#book #library-world[data-shelf] .library-scene:has(> #library-tail[data-tail-active]) > #library-film,
+#book #library-world[data-shelf] .library-scene > #library-tail:not([data-tail-active]) {
+  opacity:0!important;
+  visibility:hidden!important;
+}
+#book #library-world[data-shelf] .library-scene > #library-tail[data-tail-active] {
+  opacity:1!important;
+  visibility:visible!important;
 }
