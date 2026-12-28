@@ -673,7 +673,17 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 <link rel="stylesheet" href="/assets/awards-finish.css?v=native16">
 <link rel="stylesheet" href="/assets/literary-portals.css?v=finish27e" media="(min-width:601px), (orientation:landscape)" onload="this.media='all';this.onload=null"><noscript><link rel="stylesheet" href="/assets/literary-portals.css?v=finish27e" media="(max-width:600px) and (orientation:portrait)"></noscript>
 <link rel="stylesheet" href="/published/gallery/integration.css?v=28c">
-</head>
+<style id="magnolia-coming-soon-live">
+#book[data-view="workshop"]{width:100%;max-width:100%;background:#061827;mask-image:none;-webkit-mask-image:none;box-shadow:none}
+#book[data-view="workshop"] #coming-soon{padding:0;background:#061827;overflow:hidden}
+#coming-soon .magnolia-stage{position:absolute;inset:0;overflow:hidden;background:#061827}
+#coming-soon .magnolia-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+#coming-soon .magnolia-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0}
+#coming-soon .magnolia-frame[data-ready]{opacity:1}
+#coming-soon .magnolia-fallback-link{position:absolute;inset:20px auto auto 20px;z-index:2;color:#fff4df}
+#book[data-view="workshop"] .chapter-sound{top:68px;right:14px;left:auto;bottom:auto}
+</style>
+<script defer src="/coming-soon/integration.js?v=magnolia28"></script></head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
   <a class="bnd-wordmark" href="/" aria-label="Alin Alex Călugăru — Home">ALIN ALEX CĂLUGĂRU</a>
@@ -849,12 +859,11 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
     </div>
   </section>
   <section id="coming-soon" class="chapter" inert aria-hidden="true" aria-labelledby="coming-soon-title">
-    <article class="workshop" aria-label="Stories in progress at the author's desk">
-      <picture><source media="(min-width:1000px) and (min-height:600px) and (min-aspect-ratio:6/5)" data-srcset="./responsive/studio-wide.webp"><img class="workshop-photo" data-src="./coming-soon/authors-studio.webp" width="941" height="1672" alt="Author’s studio with manuscripts for Latitude 91° and Moki &amp; Pip." loading="lazy" decoding="sync"></picture>
-      <nav class="workshop-nav" aria-label="Coming Soon navigation"><a class="sheet__back" href="#library-world">Back to Library</a></nav>
-      <details class="workshop-pipeline"><summary>Latitude 91° · 13 published / 50 planned</summary><p>One introductory volume and 49 continent volumes, for 50 planned volumes in total. 13 are published; 37 are forthcoming, with release dates to be confirmed.</p><ol style="grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))"><li><span>Volume 14</span> <strong>Ryvanth</strong> <small>COMING SOON</small></li></ol><p><a href="#latitude-atlas" style="color:#f4d8a0;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px">Explore the full 50-volume series</a></p></details>
-      <div class="workshop-caption"><p>FROM THE AUTHOR’S DESK</p><h2 id="coming-soon-title">Coming Soon</h2></div>
-    </article>
+    <h2 class="sr-only" id="coming-soon-title">Coming Soon — Alin Alex Călugăru</h2>
+    <div class="magnolia-stage" id="coming-soon-frame-host">
+      <img class="magnolia-fallback workshop-photo" data-src="/coming-soon/magnolia-night-poster.webp" width="832" height="480" alt="" loading="lazy" decoding="async">
+      <noscript><a class="magnolia-fallback-link" href="/coming-soon/">Open Coming Soon</a></noscript>
+    </div>
   </section>
   <section id="library" class="chapter published-chapter" inert aria-hidden="true" aria-labelledby="published-title" data-gallery>
     <h2 class="sr-only" id="published-title">Published Books — Alin Alex Călugăru</h2>
