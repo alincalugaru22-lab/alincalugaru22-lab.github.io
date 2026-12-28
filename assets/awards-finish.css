@@ -62,11 +62,11 @@
 #bnd-rotate-hint{display:none}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:767px){
  #book[data-view="entrance"][data-phase="intro"]>#bnd-rotate-hint{
-   position:absolute;z-index:7;display:flex;align-items:center;gap:8px;
+   position:absolute;z-index:7;display:flex;align-items:center;justify-content:center;
    left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 57px);
-   transform:translateX(-50%);white-space:nowrap;max-width:calc(100% - 24px);
-   margin:0;padding:6px 11px 6px 8px;border:1px solid #ead3a03b;
-   border-radius:18px;background:#201a16a8;color:#f8eaca;
+   transform:translateX(-50%);box-sizing:border-box;width:42px;height:42px;
+   margin:0;padding:0;border:1px solid #ead3a03b;
+   border-radius:50%;background:#201a16a8;color:#f8eaca;
    font:400 12px/1.2 Georgia,serif;text-shadow:0 1px 2px #000;
    pointer-events:none;
  }
