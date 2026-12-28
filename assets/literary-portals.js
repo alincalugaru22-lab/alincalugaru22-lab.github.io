@@ -7,8 +7,8 @@ const camera=section.querySelector('.literary-camera'),poster=section.querySelec
  choices=section.querySelector('.literary-choices'),skip=section.querySelector('#literary-skip');
 const dir='/literary/portals/', motion=matchMedia('(prefers-reduced-motion: reduce)');
 const sources={
- latitude:{clip:dir+'latitude-portal-v3.mp4',end:dir+'latitude-handoff-v3.webp',route:'#latitude-atlas'},
- moki:{clip:dir+'moki-portal-v3.mp4',end:dir+'moki-forest-v3.webp',route:'/series/moki-pip/'}
+ latitude:{clip:dir+'latitude-portal-v3.mp4',end:dir+'latitude-handoff-v3.webp',route:'#latitude-atlas',zoomAt:5.0},
+ moki:{clip:dir+'moki-portal-v3.mp4',end:dir+'moki-forest-v3.webp',route:'/series/moki-pip/',zoomAt:4.5}
 };
 let job=null, serial=0, bufferingTimer=0, handoff=null, visibleBefore=false;
 const active=()=>section.getAttribute('aria-hidden')==='false'&&!section.inert;
@@ -23,12 +23,14 @@ function layout(){
  const s=w/h<1.12?Math.min(w/810,h/720):Math.min(Math.max(w/1280,h/720),h/510);
  camera.style.setProperty('--literary-w',(1280*s)+'px');
  camera.style.setProperty('--literary-h',(720*s)+'px');
+ // A proportional cover crop, identical to the destination forest's fit.
+ camera.style.setProperty('--literary-portal-scale',String(Math.max(1,w/(1280*s),h/(720*s))));
 }
 function releaseVideo(v){v.pause();v.removeAttribute('data-ready');if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}
 function stopTimer(){clearTimeout(bufferingTimer);bufferingTimer=0}
 function removeHandoff(){handoff?.remove();handoff=null}
 function resetTransition(){
- ++serial;stopTimer();job=null;releaseVideo(film);section.removeAttribute('data-playing');section.removeAttribute('data-latitude-zoom');delete film.dataset.variant;
+ ++serial;stopTimer();job=null;releaseVideo(film);section.removeAttribute('data-playing');section.removeAttribute('data-portal-zoom');section.removeAttribute('data-latitude-zoom');delete film.dataset.variant;
  choices.inert=false;skip.hidden=true;skip.disabled=false;
 }
 function startDesk(){
@@ -69,6 +71,14 @@ choices.addEventListener('pointerover',e=>{const a=e.target.closest('a[data-univ
 choices.addEventListener('focusin',e=>{const a=e.target.closest('a[data-universe]');if(a)predict(a.dataset.universe);});
 choices.addEventListener('pointerleave',cancelIntent,{passive:true});
 
+// Start the push-in only when the original book has opened and the portal is visible.
+// CSS limits the movement to small portrait screens; all other renderings stay fixed.
+function updatePortalZoom(){
+ if(!job||job.finishing||!active()||!allowed()||!film.hasAttribute('data-ready'))return;
+ if(film.currentTime>=sources[job.which].zoomAt&&!section.hasAttribute('data-portal-zoom')){
+  layout();section.setAttribute('data-portal-zoom','');
+ }
+}
 function select(which){
  if(!active()||job||!sources[which])return;
  cancelIntent();const ticket=++serial, spec=sources[which];
@@ -149,10 +159,10 @@ desk.addEventListener('playing',()=>{if(active()&&!job&&allowed())desk.setAttrib
 desk.addEventListener('error',()=>desk.removeAttribute('data-ready'));
 film.addEventListener('playing',()=>{
  const ticket=job?.ticket;if(!ticket)return;
- const show=()=>{if(job?.ticket!==ticket||job.finishing||!active())return;film.setAttribute('data-ready','');desk.pause();armFallback(ticket,3000)};
+ const show=()=>{if(job?.ticket!==ticket||job.finishing||!active())return;film.setAttribute('data-ready','');desk.pause();updatePortalZoom();armFallback(ticket,3000)};
  if(film.requestVideoFrameCallback)film.requestVideoFrameCallback(show);else requestAnimationFrame(show);
 });
-film.addEventListener('timeupdate',()=>{if(job&&!job.finishing&&!film.paused)armFallback(job.ticket,3000)});
+film.addEventListener('timeupdate',()=>{if(job&&!job.finishing&&!film.paused){updatePortalZoom();armFallback(job.ticket,3000)}});
 film.addEventListener('ended',()=>finish(false));
 film.addEventListener('error',()=>{if(job&&!job.finishing)finish(true)});
 skip.addEventListener('click',()=>finish(true));

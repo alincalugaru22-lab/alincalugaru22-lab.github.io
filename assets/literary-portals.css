@@ -97,3 +97,19 @@ body:has(#book[data-view="atlas"]) #bnd-audience-choice{display:none!important}
   mask-image:linear-gradient(to bottom,transparent 0%,transparent 15%,#000 20%,#000 86%,transparent 100%);
  }
 }
+
+/* Portrait portal push-in: preserve the approved desk and book-opening frames.
+   At the source film's portal beat, expand the same undistorted 16:9 plane
+   to cover the viewport; enlarge the feather mask so no desk band remains. */
+@media (max-width:600px) and (orientation:portrait) and (prefers-reduced-motion:no-preference){
+ #book #literary-universe[data-portals][data-playing] .literary-camera{
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+ }
+ #book #literary-universe[data-portals][data-playing][data-portal-zoom] .literary-camera{
+  transform:translate(-50%,-50%) scale(var(--literary-portal-scale,1));
+  -webkit-mask-size:100% 120%;mask-size:100% 120%;
+  transition:transform 820ms cubic-bezier(.22,.61,.36,1),mask-size 820ms cubic-bezier(.22,.61,.36,1);
+ }
+}
