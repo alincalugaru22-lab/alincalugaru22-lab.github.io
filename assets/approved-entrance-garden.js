@@ -280,7 +280,7 @@ function followPage(t){
   if(visible&&frame!==lastNoteFrame){alignPage(frame);lastNoteFrame=frame}
   noteTrack.toggleAttribute('data-active',visible);
 }
-let doorGeometry,openingFrame=0;
+let doorGeometry,openingFrame=0,layoutWidth=0,layoutHeight=0,layoutMobile=null;
  const deskVideo=document.getElementById('bnd-desktop-ambient');
  // Native closed landscape shot, stop before door motion. The complete
  // unmodified ten-second opening only plays after the portal gesture.
@@ -343,7 +343,7 @@ const openingEase=(t,start,duration)=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min
 // 10-second film pans smoothly to the reviewed final crop (783/1280).
 function positionOpening(t=opening.currentTime){
   if(!doorGeometry||!opening)return;
-  const d=doorGeometry,w=stage.clientWidth;
+  const d=doorGeometry,w=layoutWidth;
   followPage(t);
   let x=d.x;
   if(mobile.matches&&['opening','reveal'].includes(stage.dataset.phase)){
@@ -351,7 +351,8 @@ function positionOpening(t=opening.currentTime){
     const cx=Math.max(w/(2*d.sx),Math.min(d.bw-w/(2*d.sx),center));
     x=w/2+(d.bw/2-cx)*d.sx;
   }
-  stage.style.setProperty('--opening-left',x+'px');
+  const nextLeft=x+'px';
+  if(stage.style.getPropertyValue('--opening-left')!==nextLeft)stage.style.setProperty('--opening-left',nextLeft);
 }
 function stopOpeningFrame(){
   if(!openingFrame)return;
@@ -375,6 +376,9 @@ function syncOpeningFrame(){
 }
 function layout(){
   const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!geometry)return;
+  // Avoid repeated full geometry writes from phase/resize observers at an unchanged size.
+  if(w===layoutWidth&&h===layoutHeight&&layoutMobile===mobile.matches){syncOpeningFrame();return;}
+  layoutWidth=w;layoutHeight=h;layoutMobile=mobile.matches;
   const d=doorGeometry=geometry.door(w,h),g=geometry.garden(w,h);
   pagePlane.style.transform='scale('+d.sx+','+d.sy+')';
    if(!mobile.matches){const cover=Math.max(w/1280,h/720),x=p=>w/2+(p-640)*cover,y=p=>h/2+(p-360)*cover,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));for(const [k,v] of Object.entries({'--desktop-cover':cover,'--desktop-mood-x':clamp(x(696),130,w-130)+'px','--desktop-mood-y':clamp(y(102),27,h-50)+'px','--desktop-focus-left':clamp(x(602),5,w-10)+'px','--desktop-focus-right':clamp(w-x(793),5,w-10)+'px','--desktop-focus-top':clamp(y(130),5,h-10)+'px','--desktop-focus-bottom':clamp(h-y(497),5,h-10)+'px'}))stage.style.setProperty(k,v);}

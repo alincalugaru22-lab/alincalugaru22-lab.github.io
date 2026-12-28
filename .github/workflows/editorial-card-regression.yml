@@ -8,6 +8,10 @@ on:
       - 'published/chapters/**'
       - 'published/samples/**'
       - 'assets/experience.js'
+      - 'assets/approved-entrance-garden.js'
+      - 'assets/studio-demo.js'
+      - 'assets/awards-finish.css'
+      - 'candidate_ci/candidate_browser.py'
       - '.github/quality/editorial_browser.py'
       - '.github/workflows/editorial-card-regression.yml'
   pull_request:
@@ -17,6 +21,10 @@ on:
       - 'published/chapters/**'
       - 'published/samples/**'
       - 'assets/experience.js'
+      - 'assets/approved-entrance-garden.js'
+      - 'assets/studio-demo.js'
+      - 'assets/awards-finish.css'
+      - 'candidate_ci/candidate_browser.py'
       - '.github/quality/editorial_browser.py'
       - '.github/workflows/editorial-card-regression.yml'
   workflow_dispatch:

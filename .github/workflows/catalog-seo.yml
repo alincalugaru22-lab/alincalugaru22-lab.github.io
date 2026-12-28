@@ -7,8 +7,19 @@ on:
       - 'literary/latitude/atlas/collection.json'
       - '**/index.html'
       - 'index.html'
+      - '*.html'
+      - 'robots.txt'
+      - 'assets/**'
+      - 'entrance/**'
+      - 'garden/**'
+      - 'library-preview/**'
+      - 'literary/**'
+      - 'ui/**'
+      - 'contact/**'
+      - 'coming-soon/**'
       - 'sitemap*.xml'
       - '.github/quality/catalog_seo.py'
+      - '.github/quality/site_integrity.py'
       - '.github/workflows/catalog-seo.yml'
   pull_request:
     paths:
@@ -16,8 +27,19 @@ on:
       - 'literary/latitude/atlas/collection.json'
       - '**/index.html'
       - 'index.html'
+      - '*.html'
+      - 'robots.txt'
+      - 'assets/**'
+      - 'entrance/**'
+      - 'garden/**'
+      - 'library-preview/**'
+      - 'literary/**'
+      - 'ui/**'
+      - 'contact/**'
+      - 'coming-soon/**'
       - 'sitemap*.xml'
       - '.github/quality/catalog_seo.py'
+      - '.github/quality/site_integrity.py'
       - '.github/workflows/catalog-seo.yml'
   workflow_dispatch:
 permissions:
@@ -31,3 +53,4 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 .github/quality/catalog_seo.py
+      - run: python3 .github/quality/site_integrity.py

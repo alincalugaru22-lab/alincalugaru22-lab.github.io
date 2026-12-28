@@ -28,8 +28,13 @@ function scheduleCovers(){
   coverTimer=setTimeout(releasePair,slow?(coverBudget?700:400):(coverBudget?160:120));
  }else if(!firstTimer)firstTimer=setTimeout(releasePair,1800);
 }
+let layoutWidth=0,layoutHeight=0;
 function layout(){
+ // The landscape studio is not laid out at all while portrait/another scene is active.
+ if(!desktop.matches||stage.dataset.view!=='entrance')return;
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
+ if(w===layoutWidth&&h===layoutHeight)return;
+ layoutWidth=w;layoutHeight=h;
  const {scale,y}=window.BNDCinemaGeometry.studio(w,h);
  plane.style.setProperty('--studio-scale',scale);
  plane.style.top=y+'px';
