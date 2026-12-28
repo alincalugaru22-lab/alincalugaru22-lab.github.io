@@ -328,6 +328,7 @@ def test_mood(page, origin, expect, mark):
     featured = dialog.locator(".bnd-mood-featured")
     read = dialog.locator(".bnd-mood-quote-open")
     another = dialog.locator("#bnd-mood-recommendation button")
+    dialog.locator(".bnd-mood-quote-toggle").click(timeout=20000)
     expect(featured).to_be_visible(timeout=20000)
     first = featured.get_attribute("href")
     for step in range(2):

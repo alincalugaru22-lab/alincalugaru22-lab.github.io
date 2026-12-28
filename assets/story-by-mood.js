@@ -183,6 +183,34 @@ window.addEventListener('pagehide',()=>{resetPortalQueue();portalVideos.forEach(
 function quoteData(){return quotePromise||(quotePromise=fetch('/assets/mood-quotes.json?v=catalog42').then(r=>{if(!r.ok)throw Error('quotes');return r.json()}).catch(()=>({})))}
 const shelfTitle=document.getElementById('bnd-mood-shelf-title');
 const defaultTitle=shelfTitle.textContent;
+const quoteToggle=dialog.querySelector('.bnd-mood-quote-toggle'),prev=dialog.querySelector('#bnd-mood-prev'),next=dialog.querySelector('#bnd-mood-next');
+const pageSize=3;let shelfBooks=[],shelfPage=0;
+function quoteOpen(){return quoteToggle.getAttribute('aria-expanded')==='true'}
+function setQuoteOpen(open){
+ open=!!open&&quoteList.length>0;
+ quoteToggle.setAttribute('aria-expanded',String(open));
+ quoteToggle.textContent=open?'Close story':defaultTitle;
+ recommendation.hidden=!open;
+ if(open)showQuote();else for(const cover of results.querySelectorAll('[aria-current]'))cover.removeAttribute('aria-current');
+}
+function showShelfPage(index){
+ const last=Math.max(0,Math.ceil(shelfBooks.length/pageSize)-1);
+ shelfPage=Math.min(last,Math.max(0,index));
+ const start=shelfPage*pageSize,end=Math.min(start+pageSize,shelfBooks.length);
+ results.replaceChildren(...shelfBooks.slice(start,end).map(createLink));
+ prev.disabled=shelfPage===0;next.disabled=shelfPage===last;
+ status.textContent=shelfBooks.length?`${start+1}–${end} / ${shelfBooks.length}`:'No books';
+ const featured=quoteList[quoteIndex]?.[0]?.[0];
+ if(quoteOpen()&&featured)for(const cover of results.querySelectorAll('.bnd-mood-book'))if(cover.getAttribute('href')===readingLink(featured))cover.setAttribute('aria-current','true');
+}
+quoteToggle.addEventListener('click',()=>setQuoteOpen(!quoteOpen()));
+function browse(by){if(by<0&&prev.disabled||by>0&&next.disabled)return;setQuoteOpen(false);showShelfPage(shelfPage+by)}
+prev.addEventListener('click',()=>browse(-1));next.addEventListener('click',()=>browse(1));
+let touchStart=null;
+results.addEventListener('touchstart',e=>{touchStart=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+results.addEventListener('touchend',e=>{if(!touchStart)return;const t=e.changedTouches[0],dx=t.clientX-touchStart[0],dy=t.clientY-touchStart[1];touchStart=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)browse(dx<0?1:-1)},{passive:true});
+results.addEventListener('touchcancel',()=>{touchStart=null},{passive:true});
+shelf.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)||recommendation.contains(e.target))return;e.preventDefault();if(e.key==='Home'||e.key==='End'){setQuoteOpen(false);showShelfPage(e.key==='Home'?0:Math.ceil(shelfBooks.length/pageSize)-1)}else browse(e.key==='ArrowLeft'?-1:1);if(!document.activeElement?.isConnected)results.querySelector('a')?.focus({preventScroll:true})});
 function showQuote(){
  if(!recommendation||!quoteList.length)return;
  const [[slug,name],quote]=quoteList[quoteIndex%quoteList.length];
@@ -212,21 +240,21 @@ function showQuote(){
   if(box.bottom>innerHeight||box.top<0)next.scrollIntoView({block:'nearest'});
  };
  actions.append(read,another);
- recommendation.replaceChildren(featured,shelfTitle,source,line,actions);
- recommendation.hidden=false;
- shelfTitle.textContent='Featured for this mood';
+ recommendation.replaceChildren(featured,source,line,actions);
+ recommendation.hidden=!quoteOpen();
+ if(quoteOpen()){const i=shelfBooks.findIndex(b=>b[0]===slug);if(i>=0&&Math.floor(i/pageSize)!==shelfPage)showShelfPage(Math.floor(i/pageSize))}
  const covers=results.querySelectorAll('.bnd-mood-book');
  for(const cover of covers){
-  if(cover.href===read.href)cover.setAttribute('aria-current','true');
+  if(quoteOpen()&&cover.href===read.href)cover.setAttribute('aria-current','true');
   else cover.removeAttribute('aria-current');
  }
- status.textContent=covers.length+(covers.length===1?' title':' titles')+'. Featured: '+name;
+ 
 }
 async function loadQuote(books,id){
  const ticket=++quoteTicket;if(!recommendation)return;recommendation.hidden=true;
- quoteList=[];quoteIndex=0;shelfTitle.textContent=defaultTitle;
+ quoteList=[];quoteIndex=0;setQuoteOpen(false);quoteToggle.hidden=true;
  const quotes=await quoteData();if(ticket!==quoteTicket||active!==id||!dialog.open)return;
- quoteList=books.filter(b=>typeof quotes[b[0]]==='string').map(b=>[b,quotes[b[0]]]);if(id==='mystery'){const pos=quoteList.findIndex(([b])=>b[0]==='the-death-filter');if(pos>0)quoteList.unshift(quoteList.splice(pos,1)[0])}quoteIndex=0;showQuote();
+ quoteList=books.filter(b=>typeof quotes[b[0]]==='string').map(b=>[b,quotes[b[0]]]);if(id==='mystery'){const pos=quoteList.findIndex(([b])=>b[0]==='the-death-filter');if(pos>0)quoteList.unshift(quoteList.splice(pos,1)[0])}quoteIndex=0;quoteToggle.hidden=!quoteList.length;showQuote();
 }
 const curated=new Set(Object.values(moods).flatMap(m=>m.picks));
 function belongs(id,genre){
@@ -258,7 +286,7 @@ function bookImage(slug,featured=false){
 }
 function createLink(book){
  const [slug,name,genre]=book,a=document.createElement('a');
- a.className='bnd-mood-book bnd-read-choice';a.href=readingLink(slug);
+ a.className='bnd-mood-book bnd-read-choice';a.href=readingLink(slug);a.setAttribute('aria-label','Open '+name+' — read 15 free pages');
  const cover=bookImage(slug);
  const heading=document.createElement('strong');heading.textContent=name;
  const detail=document.createElement('small');detail.textContent=genre;
@@ -271,13 +299,8 @@ function render(id){
  const primary=mood.picks.map(slug=>bySlug.get(slug)).filter(Boolean);
  const extras=catalog.filter(b=>!curated.has(b[0])&&belongs(id,b[2]));
  const books=[...primary,...extras],fiction=books.filter(b=>!b[2].toLowerCase().includes('technology')),technology=books.filter(b=>b[2].toLowerCase().includes('technology'));
- const frag=document.createDocumentFragment();
- for(const b of fiction)frag.append(createLink(b));
- if(technology.length){
-  const h=document.createElement('h4');h.className='bnd-mood-section';h.textContent='Ideas & inventions';frag.append(h);
-  for(const b of technology)frag.append(createLink(b));
- }
- results.replaceChildren(frag);status.textContent=books.length+' '+(books.length===1?'title':'titles');quotesReady=loadQuote(fiction,id);
+ const same=shelfBooks.length&&active===id&&shelfBooks[0]?.[0]===books[0]?.[0];
+ shelfBooks=[...fiction,...technology];showShelfPage(same?shelfPage:0);quotesReady=loadQuote(fiction,id);
 }
 function refresh(){
  if(refreshPromise)return refreshPromise;
@@ -293,7 +316,7 @@ function refresh(){
 }
 function select(choice){
  const id=choice.dataset.mood,mood=moods[id];if(!mood)return;
- active=id;lastChoice=choice;dialog.dataset.theme=id;dialog.dataset.screen='experience';dialog.setAttribute('aria-labelledby','bnd-mood-feeling');
+ shelfBooks=[];shelfPage=0;active=id;lastChoice=choice;dialog.dataset.theme=id;dialog.dataset.screen='experience';dialog.setAttribute('aria-labelledby','bnd-mood-feeling');
  chooser.hidden=true;experience.hidden=false;syncPortals();
  // Reuse the selected portal while its full-size poster is in flight.
  const preview=choice.querySelector('img[data-mood-art]')?.getAttribute('src');
@@ -304,7 +327,7 @@ function select(choice){
  syncCalm();art.src=mood.art;experience.scrollTop=0;shelf.scrollTop=0;feeling.focus({preventScroll:true});
 }
 function showChooser(restore=true){
- origin=null;
+ origin=null;shelfBooks=[];shelfPage=0;setQuoteOpen(false);
  active=null;if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
  shelfTitle.textContent=defaultTitle;
  experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){status.before(shelfTitle);recommendation.hidden=true;recommendation.replaceChildren()}
@@ -334,7 +357,7 @@ dialog.addEventListener('click',event=>{
  if(reader?.open||window.BNDReaderOpening)return;
  const slug=new URL(link.href).searchParams.get('read');
  origin={theme:active,quote:quoteList[quoteIndex]?.[0][0],viaQuote:recommendation?.contains(link),viaCover:link.classList.contains('bnd-mood-featured'),href:link.getAttribute('href'),
-         top:shelf.scrollTop,outer:experience.scrollTop,width:shelf.clientWidth};
+         page:shelfPage,quoteOpen:quoteOpen(),top:shelf.scrollTop,outer:experience.scrollTop,width:shelf.clientWidth};
  link.focus({preventScroll:true});
  window.openPhysicalReader(slug,link);
 });
@@ -372,7 +395,9 @@ window.addEventListener('popstate',async()=>{
  await quotesReady;
  if(!dialog.open||reader?.open||active!==saved.theme||origin)return;
  const index=quoteList.findIndex(([book])=>book[0]===saved.quote);
- if(index>=0&&index!==quoteIndex){quoteIndex=index;showQuote()}
+ if(index>=0)quoteIndex=index;
+ setQuoteOpen(!!saved.viaQuote||!!saved.quoteOpen);
+ if(!quoteOpen()){const bookIndex=shelfBooks.findIndex(b=>readingLink(b[0])===saved.href);showShelfPage(bookIndex>=0?Math.floor(bookIndex/pageSize):saved.page||0)}
  const links=saved.viaQuote
   ?recommendation.querySelectorAll(saved.viaCover?'.bnd-mood-featured':'.bnd-mood-quote-open')
   :results.querySelectorAll('a.bnd-read-choice');
