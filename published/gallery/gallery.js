@@ -1,0 +1,26 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id),garden=$('garden-film'),dialog=$('book-dialog');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),media='/literary/portals/';
+let books=[],selected=null,trigger=null,gardenMotion=true,active=window.parent===window;
+const canMotion=()=>active&&!document.hidden&&!reduce.matches&&!navigator.connection?.saveData;
+function gardenLabel(){const on=gardenMotion&&canMotion();$('garden-motion').textContent=on?'Pause animation':'Play animation';$('garden-motion').setAttribute('aria-pressed',String(on))}
+function playGarden(){gardenLabel();if(!gardenMotion||!canMotion()){garden.pause();return;}if(!garden.getAttribute('src')){garden.src=media+'published-garden-live.mp4';garden.preload='auto'}garden.play().catch(()=>garden.removeAttribute('data-ready'))}
+garden.addEventListener('playing',()=>{if(canMotion()&&gardenMotion)garden.setAttribute('data-ready','');else garden.pause()});
+garden.addEventListener('error',()=>garden.removeAttribute('data-ready'));
+$('garden-motion').addEventListener('click',()=>{gardenMotion=!gardenMotion;playGarden()});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=='bnd:published-gallery-active')return;active=!!e.data.active;if(!active&&dialog.open)dialog.close();playGarden()});
+document.addEventListener('visibilitychange',playGarden);reduce.addEventListener('change',playGarden);window.addEventListener('pagehide',()=>garden.pause());
+const readURL=b=>'/?read='+encodeURIComponent(b.slug)+'&skiptrailer=1#library';
+function cover(b,lazy=true){const node=document.createElement('span');node.className='book3d';const img=new Image();img.src='/published/covers/'+b.slug+'.webp';img.alt=b.title;img.width=320;img.height=480;img.decoding='async';if(lazy){img.loading='lazy';img.srcset='/published/covers/'+b.slug+'-256.webp 256w, /published/covers/'+b.slug+'.webp 680w';img.sizes='(max-width: 650px) 28vw, 11vw';}node.append(img);return node}
+function bookButton(b,lazy=true){const btn=document.createElement('button');btn.className='book-button';btn.type='button';btn.setAttribute('aria-label','Open '+b.title);btn.append(cover(b,lazy));btn.onclick=()=>openBook(b,btn);return btn}
+async function buildCollection(){const response=await fetch('/published/reader-data.json');if(!response.ok)throw Error('Catalogue unavailable');books=await response.json();const frag=document.createDocumentFragment();for(const [i,b] of books.entries())frag.append(bookButton(b,i>=10));$('book-grid').append(frag);$('book-count').textContent=books.length+' published titles';}
+const markets={us:['United States','com'],gb:['United Kingdom','co.uk'],fr:['France','fr'],de:['Germany','de'],it:['Italy','it'],es:['Spain','es'],ca:['Canada','ca'],au:['Australia','com.au'],ie:['Ireland','ie'],be:['Belgium','com.be'],nl:['Netherlands','nl'],pl:['Poland','pl'],se:['Sweden','se'],jp:['Japan','co.jp'],in:['India','in'],br:['Brazil','com.br'],mx:['Mexico','com.mx'],sg:['Singapore','sg'],za:['South Africa','co.za'],sa:['Saudi Arabia','sa'],ae:['United Arab Emirates','ae'],eg:['Egypt','eg'],tr:['Türkiye','com.tr']};
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
+function chooseBuy(){const key=$('amazon-store').value,market=markets[key],link=$('buy-link');if(!selected)return;const real=selected.editions?.length?selected.editions:[{url:selected.buy}];const direct=key==='original'?selected.buy:real.find(e=>host(e.url)==='amazon.'+market?.[1])?.url;if(direct){link.href=direct;link.textContent='Buy on '+host(direct).replace('amazon.','Amazon.');link.title='Published edition in this marketplace'}else if(market){link.href='https://www.amazon.'+market[1]+'/s?k='+encodeURIComponent(selected.title+' Alin Alex Calugaru');link.textContent='Find on Amazon.'+market[1];link.title='Search this marketplace for the exact published book; availability varies'}else{link.href=selected.buy;link.textContent='Buy on Amazon'}}
+function openBook(b,btn){selected=b;trigger=btn;$('focus-book').replaceChildren(cover(b,false));dialog.setAttribute('aria-label',b.title);const sel=$('amazon-store');sel.replaceChildren(new Option(host(b.buy).replace('amazon.','Amazon.')+' · Published edition','original'));for(const [key,[country]] of Object.entries(markets))sel.append(new Option(country,key));sel.value='original';$('read-link').href=readURL(b);chooseBuy();dialog.showModal();$('close-book').focus({preventScroll:true})}
+$('amazon-store').onchange=chooseBuy;$('close-book').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});dialog.addEventListener('close',()=>{trigger?.focus({preventScroll:true});selected=null});
+
+buildCollection().catch(e=>{console.error(e);$('book-count').textContent='Catalogue unavailable — reload to try again';const a=document.createElement('a');a.textContent='Browse all published books';a.href='/books/';a.target='_top';$('book-grid').append(a)});
+// Tell the parent when the content and its message listener are ready.
+if(window.parent!==window)window.parent.postMessage({type:'bnd:published-gallery-ready'},location.origin);else playGarden();
+})();

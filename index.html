@@ -671,6 +671,7 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
 <link rel="stylesheet" href="/assets/phone-scenes.css?v=polish27f" media="(max-width:600px), (max-width:999px) and (max-height:500px) and (orientation:landscape), (min-width:480px) and (max-height:599px) and (min-aspect-ratio:8/5)">
 <link rel="stylesheet" href="/assets/awards-finish.css?v=native16">
 <link rel="stylesheet" href="/assets/literary-portals.css?v=finish27e">
+<link rel="stylesheet" href="/published/gallery/integration.css?v=28b">
 </head>
 <body class="v6-responsive">
 <header class="bnd-primary-header" lang="en">
@@ -854,50 +855,10 @@ html:has(#bnd-book-trailer[open]),body:has(#bnd-book-trailer[open]){
       <div class="workshop-caption"><p>FROM THE AUTHOR’S DESK</p><h2 id="coming-soon-title">Coming Soon</h2></div>
     </article>
   </section>
-  <section id="library" class="chapter published-chapter" inert aria-hidden="true" aria-labelledby="published-title" data-book-state="closed">
+  <section id="library" class="chapter published-chapter" inert aria-hidden="true" aria-labelledby="published-title" data-gallery>
     <h2 class="sr-only" id="published-title">Published Books — Alin Alex Călugăru</h2>
-    <header class="published-header">
-      <a class="sheet__back" href="#library-world">Back to Library</a>
-      <a class="sheet__back" id="published-index" href="#library-index"><span>All <span data-bnd-catalog-total>38</span> titles</span></a>
-    </header>
-    <div class="published-space">
-      <div class="published-scene" id="published-scene" role="group" aria-label="Illustrated book of published titles">
-        <div class="published-surround" aria-hidden="true"></div>
-        <img class="published-plate published-closed" data-src="./published/garden-closed-v51.webp" width="720" height="1280" alt="" loading="lazy" decoding="sync">
-        <img class="published-plate published-open" data-src="./published/garden-open-v51.webp" width="720" height="1280" alt="" loading="lazy" decoding="sync">
-        <video class="published-plate published-film" id="published-film" muted playsinline webkit-playsinline preload="none" aria-hidden="true" data-poster="./published/garden-closed-v51.webp">
-          <source src="./published/garden-opening-v51.mp4" type="video/mp4">
-        </video>
-        <video class="published-plate published-ambient" id="published-ambient" muted loop playsinline webkit-playsinline preload="none" data-poster="./published/garden-open-v51.webp" aria-hidden="true">
-          <source src="./published/garden-ambient-v51.mp4" type="video/mp4">
-        </video>
-        <div class="published-inscription published-author-cover" aria-hidden="true">
-          <img class="published-author-cover__portrait" data-src="./published/author-original.webp" width="1325" height="1181" alt="" decoding="sync" loading="lazy">
-          <span class="published-inscription__name">ALIN ALEX CĂLUGĂRU</span>
-          <span class="published-inscription__title">PUBLISHED<br>BOOKS</span>
-        </div>
-        <button class="published-open-hit" id="published-open-hit" type="button" aria-label="Open Published Books"></button>
-        <div class="published-page" id="published-page" inert>
-          <a id="published-cover-link" href="/books/the-spark-code/" aria-label="The Spark Code — book details">
-            <img id="published-cover" draggable="false" data-src="./published/covers/the-spark-code.webp" width="669" height="1008" alt="Cover of The Spark Code by Alin Alex Călugăru — romance, speculative fiction" decoding="async" loading="lazy" data-cover-srcset="/published/covers/the-spark-code-256.webp 256w, /published/covers/the-spark-code-480.webp 480w, /published/covers/the-spark-code.webp 669w" sizes="(max-width: 480px) 42vw, (max-width: 700px) 34vw, 232px">
-          </a>
-        </div>
-        <canvas id="published-turn" class="published-turn" aria-hidden="true"></canvas>
-        <div class="published-sheen" aria-hidden="true"></div>
-      </div>
-    </div>
-    <footer class="published-footer">
-      <div class="published-opening-actions"><button type="button" id="published-skip">Skip opening</button></div>
-      <div class="published-reading-actions" inert>
-        <a id="published-book-title-link" href="/books/the-spark-code/">The Spark Code</a>
-        <div class="published-navigation" aria-label="Turn catalogue pages">
-          <button type="button" id="published-prev" disabled>Previous</button>
-          <span id="published-count" role="status" aria-live="polite">1 / 38</span>
-          <button type="button" id="published-next">Next</button>
-        </div>
-      </div>
-      <p class="sr-only" id="published-status" role="status"></p>
-    </footer>
+    <iframe id="published-gallery-frame" title="Published Books — original covers and Amazon editions" data-gallery-src="/published/gallery/" loading="lazy"></iframe>
+    <noscript><a href="/published/gallery/">Open Published Books</a> · <a href="/books/">Book details</a></noscript>
   </section>
   <section id="library-index" class="chapter" inert aria-hidden="true" aria-labelledby="library-title">
     <article class="sheet">
@@ -1075,7 +1036,7 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
 
 
 <script src="/assets/cinema-geometry.js?v=wide27a" defer></script><script src="/assets/approved-entrance-garden.js?v=ink27b" defer></script><script src="/library-preview/books-on-the-bench.js?v=native16" defer></script>
-<script src="/library-preview/magnolia-v7.js?v=native16" defer></script><script src="/assets/core.js?v=final28a" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=final28a" defer></script><script src="/assets/experience.js?v=live32" defer></script>
+<script src="/library-preview/magnolia-v7.js?v=native16" defer></script><script src="/assets/core.js?v=final28a" defer></script><script src="/published/trailers/manifest.js?v=1" defer></script><script src="/published/trailers/caption-manifest.js?v=20261224" defer></script><script src="/published/trailers/caption-controls.js?v=cc-label-20261225" defer></script><script src="/published/trailers/book-trailer.js?v=final28a" defer></script><script src="/assets/experience.js?v=gallery28b" defer></script>
 <script src="/contact/contact.js?v=polish27f" defer></script><script src="/assets/refinement-v17.js?v=final-finish-20261224" defer></script><script id="bnd-primary-navigation-js">
 (()=>{
   const header=document.querySelector('.bnd-primary-header');
@@ -1158,7 +1119,7 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
     </section>
   </div>
 </dialog>
-<script src="/assets/story-by-mood.js?v=awards14-mood6" defer></script>
+<script src="/assets/story-by-mood.js?v=gallery28b" defer></script>
 <script src="/assets/studio-demo.js?v=final28a" defer></script>
 <script src="/assets/literary-portals.js?v=finish27e" defer></script>
 <script src="/assets/phone-scenes.js?v=blossom27" defer></script>
@@ -1185,6 +1146,6 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
 })();
 </script>
 <script src="/about/garden.js?v=26g1" defer></script>
-<dialog id="terra-trailer-dialog" aria-labelledby="terra-trailer-title"><header><h2 id="terra-trailer-title">TERRA — Seven Wonders</h2><button id="terra-mute" type="button" aria-label="Mute trailer">Mute</button><button id="terra-close" type="button" aria-label="Close Terra trailer">Close ×</button></header><video id="terra-trailer-film" controls playsinline webkit-playsinline preload="none" data-src="/literary/latitude/media/terra-seven-wonders.mp4" data-poster="/literary/latitude/media/terra-poster.webp"></video><p id="terra-status" role="status" hidden></p></dialog><script src="/literary/latitude/media/terra-trailer.js?v=noderra30" defer></script></body>
+<dialog id="terra-trailer-dialog" aria-labelledby="terra-trailer-title"><header><h2 id="terra-trailer-title">TERRA — Seven Wonders</h2><button id="terra-mute" type="button" aria-label="Mute trailer">Mute</button><button id="terra-close" type="button" aria-label="Close Terra trailer">Close ×</button></header><video id="terra-trailer-film" controls playsinline webkit-playsinline preload="none" data-src="/literary/latitude/media/terra-seven-wonders.mp4" data-poster="/literary/latitude/media/terra-poster.webp"></video><p id="terra-status" role="status" hidden></p></dialog><script src="/literary/latitude/media/terra-trailer.js?v=noderra30" defer></script><script src="/published/gallery/integration.js?v=28b" defer></script></body>
 </html>
 
