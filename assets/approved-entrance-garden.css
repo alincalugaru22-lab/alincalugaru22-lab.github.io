@@ -37,12 +37,12 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-pha
 #book #world-choices .bnd-petal a:hover{text-decoration:underline!important;text-underline-offset:.13em;text-decoration-thickness:1px!important}
 #book #world-choices .bnd-petal a:focus-visible{outline:2px solid #2d2119;outline-offset:-3px;border-radius:35%!important}
 #book #world-choices .bnd-petal a::before,#book #world-choices .bnd-petal a::after{display:none!important}
-#book #world-choices .bnd-motto{--x:714.5px;--y:527.3px;--angle:.24deg;--size:22px;--tw:330px;--th:74px}
+#book #world-choices .bnd-motto{--x:707px;--y:531px;--angle:.24deg;--size:19px;--tw:330px;--th:74px}
 #book #world-choices .step--library{--x:754.5px;--y:449.4px;--angle:-.16deg;--size:37px;--tw:240px;--th:58px}
 #book #world-choices .step--about{--x:775.7px;--y:386.8px;--angle:-.19deg;--size:32px;--tw:205px;--th:48px}
 #book #world-choices .step--contact{--x:814.6px;--y:332.7px;--angle:.51deg;--size:27px;--tw:170px;--th:44px}
 @media(max-aspect-ratio:4/5){
- #book #world-choices .bnd-motto{--x:311.6px;--y:937.5px;--angle:.31deg;--size:35px;--tw:470px;--th:132px}
+ #book #world-choices .bnd-motto{--x:300px;--y:947px;--angle:.31deg;--size:30px;--tw:470px;--th:132px}
  #book #world-choices .step--library{--x:366.2px;--y:798.8px;--angle:-.21deg;--size:57px;--tw:350px;--th:110px}
  #book #world-choices .step--about{--x:395.1px;--y:687.7px;--angle:-.25deg;--size:49px;--tw:270px;--th:91px}
  #book #world-choices .step--contact{--x:448px;--y:591.4px;--angle:.66deg;--size:42px;--tw:240px;--th:84px}
@@ -196,7 +196,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 
 /* New native landscape garden: all text shares the exact video crop coordinate system. */
 @media (aspect-ratio > 4/5){
- #book #world-choices .bnd-motto{--x:719px;--y:525px;--angle:0deg;--size:22px;--tw:330px;--th:74px}
+ #book #world-choices .bnd-motto{--x:707px;--y:531px;--angle:0deg;--size:19px;--tw:330px;--th:74px}
  #book #world-choices .step--library{--x:756px;--y:447px;--angle:0deg;--size:35px;--tw:265px;--th:58px}
  #book #world-choices .step--about{--x:784px;--y:386px;--angle:0deg;--size:31px;--tw:205px;--th:48px}
  #book #world-choices .step--contact{--x:818px;--y:331px;--angle:0deg;--size:27px;--tw:170px;--th:44px}
