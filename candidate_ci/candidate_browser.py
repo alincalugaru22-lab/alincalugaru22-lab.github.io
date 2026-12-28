@@ -328,10 +328,7 @@ def test_mood(page, origin, expect, mark):
     featured = dialog.locator(".bnd-mood-featured")
     read = dialog.locator(".bnd-mood-quote-open")
     another = dialog.locator("#bnd-mood-recommendation button")
-    # Wide Romance presents the reading recommendation alongside the path; compact
-    # layouts retain the accessible disclosure to preserve the background.
-    if not page.evaluate("matchMedia('(min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5)').matches"):
-        dialog.locator(".bnd-mood-quote-toggle").click(timeout=20000)
+    # The featured reading recommendation is now visible in every scene.
     expect(featured).to_be_visible(timeout=20000)
     first = featured.get_attribute("href")
     for step in range(2):

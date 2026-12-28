@@ -6,8 +6,8 @@ const chooser=dialog.querySelector('.bnd-mood-chooser'),experience=dialog.queryS
 const moods={
  calm:{label:'Calm',description:'Let the world slow down for a little while.',art:'/assets/mood/calm-waterfall-v5-poster.webp',picks:['the-spark-code','return-to-the-first-age','le-code-de-letincelle','the-last-step-the-first-trace']},
  mystery:{label:'Mystery',description:'Follow the clues. Question what you think you know.',art:'/assets/mood/mystery-v2-clean-poster.webp',picks:['veritasis','the-13th-10-03','zidarun-duat','the-death-filter','void-warrant','atlas','latitude-91-inside-or-outside','the-universe-that-died-twice']},
- adventure:{label:'Adventure',description:'Leave the familiar behind and discover an extraordinary world.',art:'/assets/mood/adventure-ruins-v2-poster.webp',picks:['latitude-91-inside-or-outside','nodia','vareth','eradyn','zirat','kryvan','thareon','herythan','karveth','atherion','elyndar','lyranth','oryndal','debris-horizon','void-warrant','the-universe-that-died-twice','atlas','zidarun-duat','fuck-earth','my-genius-partner-is-terror','overpark','utcn']},
- romance:{label:'Romance',description:'Make room for tenderness, connection and a little magic.',art:'/assets/mood/romance-bench-v1-poster.webp',picks:['the-spark-code','h2l1-happiness-formula','le-code-de-letincelle','my-angel-my-problem','christmas-uninvited','how-to-break-up-in-public','engaged-by-typo']},
+ adventure:{label:'Adventure',description:'Beyond the last map, a new world awaits.',art:'/assets/mood/adventure-ruins-v2-poster.webp',picks:['latitude-91-inside-or-outside','nodia','vareth','eradyn','zirat','kryvan','thareon','herythan','karveth','atherion','elyndar','lyranth','oryndal','debris-horizon','void-warrant','the-universe-that-died-twice','atlas','zidarun-duat','fuck-earth','my-genius-partner-is-terror','overpark','utcn']},
+ romance:{label:'Romance',description:'Somewhere between two hearts, a story begins.',art:'/assets/mood/romance-bench-v1-poster.webp',picks:['the-spark-code','h2l1-happiness-formula','le-code-de-letincelle','my-angel-my-problem','christmas-uninvited','how-to-break-up-in-public','engaged-by-typo']},
  laughter:{label:'Laughter',description:'Take life a little less seriously for a few pages.',art:'/assets/mood/laughter-robot-v1-poster.webp',picks:['pact-with-ailo','pact-with-ailo-2','love-sir','fuck-earth','my-genius-partner-is-terror','my-angel-my-problem','christmas-uninvited','how-to-break-up-in-public','engaged-by-typo']},
  children:{label:'For children',description:'Curious hearts, little adventures and stories to share.',art:'/assets/mood/children-fireflies-v1-poster.webp',picks:['moki-pip-the-carrot-map','moki-pip-the-sneezing-wood','moki-pip-the-last-christmas-light','moki-and-the-flower-on-the-hill','mufilo']}
 };
@@ -185,8 +185,9 @@ const shelfTitle=document.getElementById('bnd-mood-shelf-title');
 const defaultTitle=shelfTitle.textContent;
 const quoteToggle=dialog.querySelector('.bnd-mood-quote-toggle'),prev=dialog.querySelector('#bnd-mood-prev'),next=dialog.querySelector('#bnd-mood-next');
 let pageSize=3,shelfBooks=[],shelfPage=0;
-const pinnedQuote=()=>wideScene.matches&&['mystery','romance'].includes(active);
-const shelfPageSize=()=>wideScene.matches&&active==='mystery'?Math.max(3,shelfBooks.length):3;
+const featuredByMood={calm:'the-spark-code',mystery:'the-death-filter',adventure:'latitude-91-inside-or-outside',romance:'the-spark-code',laughter:'pact-with-ailo',children:'moki-pip-the-carrot-map'};
+const pinnedQuote=()=>!!active && dialog.dataset.screen==='experience';
+const shelfPageSize=()=>3;
 function quoteOpen(){return quoteToggle.getAttribute('aria-expanded')==='true'}
 function setQuoteOpen(open,sync=true){
  open=(!!open||pinnedQuote())&&quoteList.length>0;
@@ -256,7 +257,7 @@ async function loadQuote(books,id){
  const ticket=++quoteTicket;if(!recommendation)return;recommendation.hidden=true;
  quoteList=[];quoteIndex=0;setQuoteOpen(false);quoteToggle.hidden=true;
  const quotes=await quoteData();if(ticket!==quoteTicket||active!==id||!dialog.open)return;
- quoteList=books.filter(b=>typeof quotes[b[0]]==='string').map(b=>[b,quotes[b[0]]]);if(id==='mystery'){const pos=quoteList.findIndex(([b])=>b[0]==='the-death-filter');if(pos>0)quoteList.unshift(quoteList.splice(pos,1)[0])}quoteIndex=0;quoteToggle.hidden=!quoteList.length;if(pinnedQuote())setQuoteOpen(true);else showQuote();
+ quoteList=books.filter(b=>typeof quotes[b[0]]==='string').map(b=>[b,quotes[b[0]]]);const pos=quoteList.findIndex(([b])=>b[0]===featuredByMood[id]);if(pos>0)quoteList.unshift(quoteList.splice(pos,1)[0]);quoteIndex=0;quoteToggle.hidden=!quoteList.length;if(pinnedQuote())setQuoteOpen(true,false);else showQuote();
 }
 const curated=new Set(Object.values(moods).flatMap(m=>m.picks));
 function belongs(id,genre){
@@ -308,7 +309,7 @@ function render(id){
 wideScene.addEventListener('change',()=>{
  if(!active||!dialog.open)return;
  const start=shelfPage*pageSize;pageSize=shelfPageSize();showShelfPage(Math.floor(start/pageSize));
- if(['mystery','romance'].includes(active))setQuoteOpen(pinnedQuote(),false);
+ if(pinnedQuote())setQuoteOpen(true,false);
 });
 function refresh(){
  if(refreshPromise)return refreshPromise;
@@ -335,8 +336,8 @@ function select(choice){
  syncCalm();art.src=mood.art;experience.scrollTop=0;shelf.scrollTop=0;feeling.focus({preventScroll:true});
 }
 function showChooser(restore=true){
- origin=null;shelfBooks=[];shelfPage=0;setQuoteOpen(false);
- active=null;if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
+ origin=null;shelfBooks=[];shelfPage=0;active=null;setQuoteOpen(false);
+ if(calmSession)releaseCalm();dialog.dataset.screen='choose';delete dialog.dataset.theme;dialog.setAttribute('aria-labelledby','bnd-mood-title');
  shelfTitle.textContent=defaultTitle;
  experience.hidden=true;chooser.hidden=false;results.replaceChildren();status.textContent='';++quoteTicket;if(recommendation){recommendation.hidden=true;recommendation.replaceChildren()}
  syncPortals();if(restore)(lastChoice||title).focus({preventScroll:true});
@@ -404,8 +405,10 @@ window.addEventListener('popstate',async()=>{
  if(!dialog.open||reader?.open||active!==saved.theme||origin)return;
  const index=quoteList.findIndex(([book])=>book[0]===saved.quote);
  if(index>=0)quoteIndex=index;
- setQuoteOpen(!!saved.viaQuote||!!saved.quoteOpen);
- if(!saved.viaQuote||!quoteOpen()){const bookIndex=shelfBooks.findIndex(b=>readingLink(b[0])===saved.href);showShelfPage(bookIndex>=0?Math.floor(bookIndex/pageSize):saved.page||0)}
+ setQuoteOpen(!!saved.viaQuote||!!saved.quoteOpen,false);
+ // The feature is independent from the carousel; a reading return must restore both.
+ const bookIndex=saved.viaQuote?-1:shelfBooks.findIndex(b=>readingLink(b[0])===saved.href);
+ showShelfPage(bookIndex>=0?Math.floor(bookIndex/pageSize):saved.page||0);
  const links=saved.viaQuote
   ?recommendation.querySelectorAll(saved.viaCover?'.bnd-mood-featured':'.bnd-mood-quote-open')
   :results.querySelectorAll('a.bnd-read-choice');
