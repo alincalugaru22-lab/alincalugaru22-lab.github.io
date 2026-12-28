@@ -1141,7 +1141,15 @@ body.v6-responsive>:is(.stage,.bnd-primary-header,.site-overview,.site-directory
   watch.disconnect();window.removeEventListener('hashchange',loadFilters);
   const css=document.createElement('link'),js=document.createElement('script');
   css.rel='stylesheet';css.href='/assets/catalog-mobile.css?v=gallery3';
-  js.src='/assets/catalog-mobile.js?v=catalog42"/about/garden.js?v=26g1" defer></script>
+  js.src='/assets/catalog-mobile.js?v=catalog42';js.async=false;
+  document.head.append(css,js);
+ }
+ window.addEventListener('hashchange',loadFilters);
+ watch.observe(section,{attributes:true,attributeFilter:['inert']});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadFilters,{once:true});else loadFilters();
+})();
+</script>
+<script src="/about/garden.js?v=26g1" defer></script>
 <dialog id="terra-trailer-dialog" aria-labelledby="terra-trailer-title"><header><h2 id="terra-trailer-title">TERRA — Seven Wonders</h2><button id="terra-mute" type="button" aria-label="Mute trailer">Mute</button><button id="terra-close" type="button" aria-label="Close Terra trailer">Close ×</button></header><video id="terra-trailer-film" controls playsinline webkit-playsinline preload="none" data-src="/literary/latitude/media/terra-seven-wonders.mp4" data-poster="/literary/latitude/media/terra-poster.webp"></video><p id="terra-status" role="status" hidden></p></dialog><script src="/literary/latitude/media/terra-trailer.js?v=noderra30" defer></script><script src="/published/gallery/integration.js?v=28b" defer></script></body>
 </html>
 
