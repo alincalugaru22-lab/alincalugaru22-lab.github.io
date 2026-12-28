@@ -7,6 +7,8 @@ never created from guesses; missing publication artifacts are reported.
 import argparse
 from datetime import date, datetime
 import json
+from html import unescape
+from urllib.parse import urljoin
 import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -35,8 +37,11 @@ def schema(path):
         nodes.extend(doc.get("@graph", [doc]) if isinstance(doc, dict) else doc)
     return nodes
 
+def linked_books(html):
+    return {f"{BASE}/books/{slug}/" for slug in re.findall(r'href="(?:\./|/)?books/([a-z0-9-]+)/"', html)}
+
 def urls(path):
-    return {f"{BASE}/books/{slug}/" for slug in re.findall(r'href="(?:\./|/)?books/([a-z0-9-]+)/"', read(path))}
+    return linked_books(read(path))
 
 def book_url(slug):
     return f"{BASE}/books/{slug}/"
@@ -57,13 +62,27 @@ require(collection["publishedCount"] == series_live and len(collection["books"])
 require(len(series_slugs) == series_live and series_slugs <= slugs, "Published atlas titles missing from catalogue")
 expected = {book_url(slug) for slug in slugs}
 series_expected = {book_url(slug) for slug in series_slugs}
+image_entries = {entry.findtext("{*}loc"): {image.findtext("{*}loc") for image in entry.findall("{*}image")} for entry in ET.fromstring(read("sitemap-images.xml")).findall("{*}url")}
 for slug in sorted(slugs):
     page = f"books/{slug}/index.html"
     chapter = f"published/chapters/{slug}.json"
     require((ROOT / page).is_file(), f"Missing page: {page}")
     if (ROOT / page).is_file():
         html = read(page)
-        require(f'href="{book_url(slug)}"' in html and any(n.get("@type") == "Book" for n in schema(page)), f"Missing book canonical/schema: {slug}")
+        url = book_url(slug)
+        book = next((n for n in schema(page) if n.get("@type") == "Book" and n.get("@id") == url + "#book"), {})
+        require(f'<link rel="canonical" href="{url}">' in html and book.get("url") == url, f"Missing book canonical/schema: {slug}")
+        robots = re.search(r'<meta name="robots" content="([^"]+)">', html)
+        require(robots is not None and "noindex" not in robots[1].lower() and "index" in robots[1].lower().split(","), f"Book not explicitly indexable: {slug}")
+        require(book.get("image") in image_entries.get(url, set()), f"Cover differs from image sitemap: {slug}")
+        blocks = re.findall(r'<blockquote\b[^>]*>(.*?)</blockquote>', html, re.S)
+        paragraphs = re.findall(r'<p\b[^>]*>(.*?)</p>', blocks[0], re.S) if len(blocks) == 1 else []
+        excerpt = "\n\n".join(" ".join(unescape(re.sub(r'<[^>]+>', '', part)).split()) for part in paragraphs)
+        fragment = book.get("hasPart", {})
+        require(bool(excerpt) and fragment.get("text") == excerpt and fragment.get("isAccessibleForFree") is True, f"Opening excerpt schema differs from visible text: {slug}")
+        targets = {urljoin(BASE + "/", unescape(h)) for h in re.findall(r'href="([^"]*\?read=' + re.escape(slug) + r'(?:&[^"]*)?)"', html)}
+        action = book.get("potentialAction", {})
+        require(len(targets) == 1 and action.get("@type") == "ReadAction" and action.get("target") in targets, f"Free reader action differs from visible link: {slug}")
     require((ROOT / chapter).is_file(), f"Missing chapter: {chapter}")
     if (ROOT / chapter).is_file():
         pages = data(chapter).get("pages", [])
@@ -93,7 +112,31 @@ update("index.html", [
 update("published/gallery/index.html", [(r'(id="book-count"[^>]*>)\d+ published titles', rf'\g<1>{total} published titles', 1)])
 require('data-gallery-src="/published/gallery/"' in read("index.html"), "Homepage does not mount approved published gallery")
 require("fetch('/published/reader-data.json'" in read("published/gallery/gallery.js"), "3D gallery must read from the canonical live catalogue")
-update("books/index.html", [(r'Browse \d+ books by', f'Browse {total} books by', 1)])
+child_slugs = {b["slug"] for b in catalog if "children's" in b.get("genre", "").lower().replace("’", "'")}
+children = len(child_slugs)
+general = total - children
+update("books/index.html", [
+    (r'Browse \d+ books by', f'Browse {total} books by', 1),
+    (r'(?:Thirty-eight|\d+) titles, from', f'{total} titles, from', 1),
+    (r'(Children’s books \()\d+(\))', rf'\g<1>{children}\2', 1),
+    (r'(General readership \()\d+(\))', rf'\g<1>{general}\2', 1),
+])
+for section_id, members in [("childrens-books", child_slugs), ("general-books", slugs - child_slugs)]:
+    section = re.search(r'<section\b[^>]*id="' + section_id + r'"[^>]*>.*?</section>', read("books/index.html"), re.S)
+    require(section is not None and linked_books(section[0]) == {book_url(slug) for slug in members}, f"Catalogue section mismatch: {section_id}")
+for path, pattern, replacement in [
+    ("genres/index.html", r'Browse all \d+ books', f'Browse all {total} books'),
+    ("genres/fr/index.html", r'Voir les \d+ titres', f'Voir les {total} titres'),
+    ("genres/ro/index.html", r'Vezi toate cele \d+ de titluri', f'Vezi toate cele {total} de titluri'),
+]:
+    markers = re.findall(r'<li><a href="(/genres/[a-z-]+/)"[^>]*>[^<]+</a>\s*\(\d+\)</li>', read(path))
+    require(len(markers) == 7 and len(set(markers)) == 7, f"Genre count markers missing or duplicated: {path}")
+    changes = [(pattern, replacement, 1)]
+    for link in markers:
+        genre_books = urls(link.lstrip("/") + "index.html")
+        require(bool(genre_books) and genre_books <= expected, f"Invalid genre links: {link}")
+        changes.append((r'(<a href="' + re.escape(link) + r'"[^>]*>[^<]+</a>\s*\()\d+(\))', rf'\g<1>{len(genre_books)}\2', 1))
+    update(path, changes)
 update("coming-soon/index.html", [
     (r'Latitude 91° · \d+ published / \d+ planned', f'Latitude 91° · {series_live} published / {series_total} planned', 1),
     (r'(?:Eleven|\d+) books are published; the remaining \d+ are forthcoming', f'{series_live} books are published; the remaining {future} are forthcoming', 1),
