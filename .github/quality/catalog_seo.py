@@ -110,7 +110,7 @@ update("index.html", [
     (r'(?:Eleven|\d+) are published; \d+ are forthcoming', f'{series_live} are published; {future} are forthcoming', 1),
 ])
 update("published/gallery/index.html", [(r'(id="book-count"[^>]*>)\d+ published titles', rf'\g<1>{total} published titles', 1)])
-require('data-gallery-src="/published/gallery/"' in read("index.html"), "Homepage does not mount approved published gallery")
+require(re.search(r'data-gallery-src="/published/gallery/(?:\?[^"]*)?"', read("index.html")) is not None, "Homepage does not mount approved published gallery")
 require("fetch('/published/reader-data.json'" in read("published/gallery/gallery.js"), "3D gallery must read from the canonical live catalogue")
 child_slugs = {b["slug"] for b in catalog if "children's" in b.get("genre", "").lower().replace("’", "'")}
 children = len(child_slugs)

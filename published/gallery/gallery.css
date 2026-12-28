@@ -8,3 +8,53 @@
 .gallery-heading::before{display:none}
 
 #garden-film {pointer-events:none}
+
+/* The living garden stays unobstructed. A single five-book shelf anchors the
+   catalogue to the bottom of the viewport, on both orientations. */
+.gallery-layout{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
+.gallery-heading{position:absolute;top:clamp(74px,10vh,112px);left:max(30px,4.2vw,env(safe-area-inset-left));padding:0;max-width:calc(100% - 60px);text-shadow:0 2px 6px #10190ef5,0 1px 18px #111f13;pointer-events:auto}
+.gallery-heading h1{font-size:clamp(35px,4.1vw,66px);margin-bottom:13px}
+.gallery-heading #book-count{font-size:clamp(11px,1vw,14px)}
+.gallery-heading .motion-control{position:static;margin-top:12px;min-height:44px;font-size:13px;padding:8px 13px;background:#0d1b14a6}
+.gallery-scroll{position:absolute;left:0;right:0;bottom:0;overflow:visible;padding:clamp(22px,5vh,48px) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));mask-image:none;-webkit-mask-image:none;background:linear-gradient(180deg,transparent 0%,#09150b36 30%,#061109d1 100%);pointer-events:auto;overscroll-behavior:contain}
+.carousel-shelf{width:min(100%,850px);display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:end;gap:clamp(8px,1.3vw,20px);margin:auto}
+.carousel-center{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#gallery-range{min-height:16px;font:500 12px/1.3 system-ui,sans-serif;letter-spacing:.07em;color:#fff4db;text-align:center;text-shadow:0 1px 5px #061109,0 0 8px #061109}
+.book-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;justify-items:center;gap:clamp(10px,2.1vw,28px);width:100%;touch-action:pan-y}
+.book-grid[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));width:42%}
+.book-button{width:100%;max-width:min(128px,calc(26dvh * 2 / 3));height:auto;min-width:0}
+.book3d{filter:drop-shadow(3px 8px 7px #06120be0)}
+.carousel-arrow{display:grid;place-items:center;align-self:end;margin-bottom:clamp(16px,9vh,70px);min-width:44px;min-height:44px;border:1px solid #e8c99499;border-radius:50%;background:#102018c9;color:#fff4db;padding:9px;box-shadow:0 3px 10px #0005;transition:background .15s,opacity .15s}
+.carousel-arrow svg{width:24px;height:24px}
+.carousel-arrow:hover:not(:disabled){background:#314733}
+.carousel-arrow:disabled{opacity:.30;cursor:default}
+.carousel-arrow[hidden]{display:none}
+@media (max-width:650px) and (orientation:portrait){
+ .gallery-scene>*{object-position:37% 50%}
+ .gallery-heading{top:max(67px,calc(env(safe-area-inset-top) + 60px));left:max(15px,env(safe-area-inset-left));max-width:calc(100% - 30px)}
+ .gallery-heading h1{font-size:clamp(28px,8vw,40px);margin-bottom:8px;text-wrap:balance}
+ .gallery-heading h1 br{display:none}
+ .gallery-heading .author{font-size:14px}
+ .gallery-heading .motion-control{margin-top:8px;font-size:12px;min-height:44px}
+ .gallery-scroll{padding:18px max(13px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left))}
+ .carousel-shelf{grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:44px auto;gap:4px 8px}
+ .carousel-center{display:contents}
+ .carousel-prev{grid-area:1/1}
+ .carousel-next{grid-area:1/3}
+ .carousel-arrow{margin:0;align-self:center}
+ #gallery-range{grid-area:1/2;align-self:center;font-size:12px}
+ .book-grid,.book-grid[data-count="2"]{grid-area:2/1/3/4;gap:8px;width:100%}
+ .book-grid[data-count="2"]{width:40%;justify-self:center}
+ .book-button{max-width:100%;min-height:44px}
+ .book-button:hover .book3d,.book-button:focus-visible .book3d{transform:translateY(-3px) rotateY(-2deg)}
+}
+@media (orientation:landscape) and (max-height:550px){
+ .gallery-heading{top:60px;left:max(14px,env(safe-area-inset-left))}
+ .gallery-heading h1{font-size:clamp(27px,4.6vw,43px);margin-bottom:6px}
+ .gallery-heading .motion-control{margin-top:6px;min-height:44px;font-size:12px}
+ .gallery-scroll{padding-top:10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .carousel-shelf{width:min(100%,650px);gap:10px}
+ .book-grid{gap:16px}
+ .book-button{max-width:calc(27dvh * 2 / 3)}
+ .carousel-arrow{margin-bottom:clamp(13px,8vh,38px)}
+}
