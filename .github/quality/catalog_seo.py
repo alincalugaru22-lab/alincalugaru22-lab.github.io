@@ -84,13 +84,15 @@ def update(path, replacements):
 
 update("index.html", [
     (r'(data-bnd-catalog-total>)\d+(</span>)', rf'\g<1>{total}\2', 1),
-    (r'(id="published-count"[^>]*>1 / )\d+', rf'\g<1>{total}', 1),
     (r'(id="book-result"[^>]*>)\d+ titles', rf'\g<1>{total} titles', 1),
     (r'Browse all \d+ published titles', f'Browse all {total} published titles', 1),
     (r'Latitude 91° · \d+ published / \d+ planned', f'Latitude 91° · {series_live} published / {series_total} planned', 1),
     (r'(data-bnd-static-series>)[^<]+(</p>)', rf'\g<1>LATITUDE 91°: {series_live} published volumes of {series_total} planned; {future} forthcoming.\2', 1),
     (r'(?:Eleven|\d+) are published; \d+ are forthcoming', f'{series_live} are published; {future} are forthcoming', 1),
 ])
+update("published/gallery/index.html", [(r'(id="book-count"[^>]*>)\d+ published titles', rf'\g<1>{total} published titles', 1)])
+require('data-gallery-src="/published/gallery/"' in read("index.html"), "Homepage does not mount approved published gallery")
+require("fetch('/published/reader-data.json'" in read("published/gallery/gallery.js"), "3D gallery must read from the canonical live catalogue")
 update("books/index.html", [(r'Browse \d+ books by', f'Browse {total} books by', 1)])
 update("coming-soon/index.html", [
     (r'Latitude 91° · \d+ published / \d+ planned', f'Latitude 91° · {series_live} published / {series_total} planned', 1),
