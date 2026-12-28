@@ -48,7 +48,7 @@ for(const book of catalog){
 // Only known ASINs from the actual author catalogue: original editions remain available
 // without implying that an ASIN is stocked in every regional marketplace.
 let loaded=false;async function originalEditions(){if(loaded)return;loaded=true;try{
- const r=await fetch('/published/reader-data.json?v=series-nav-20261223');if(!r.ok)throw Error();const data=await r.json();
+ const r=await fetch('/published/reader-data.json?v=catalog42-20261228');if(!r.ok)throw Error();const data=await r.json();
  for(const b of data){const row=catalog.find(x=>x.slug===b.slug)?.row,more=row?.querySelector('.bnd-book-secondary');if(!more)continue;const url=b.editions?.[0]?.url||b.buy;if(!/^https:\/\/www\.amazon\.[a-z.]+\/dp\/[A-Z0-9]{10}(?:[/?#]|$)/i.test(url||''))continue;
  const a=make('a','bnd-original-edition',t('Original edition'));a.href=url;a.target='_blank';a.rel='noopener noreferrer sponsored';a.dataset.amazonOriginalEdition='';more.append(a);
  }

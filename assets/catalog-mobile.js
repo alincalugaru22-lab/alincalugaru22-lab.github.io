@@ -211,7 +211,7 @@
   function warmDetails() {
     if (blurbs || loading || !media.matches || !inCatalog()) return;
     loading = true;
-    fetch('/assets/phone-blurbs.json?v=gallery2').then(r => r.ok ? r.json() : null)
+    fetch('/assets/phone-blurbs.json?v=catalog42').then(r => r.ok ? r.json() : null)
       .then(data => { blurbs = data; refreshHook(); })
       .catch(() => { /* Keep the actions available if the blurb cannot load. */ })
       .finally(() => { loading = false; });

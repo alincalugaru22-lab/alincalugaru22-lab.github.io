@@ -801,6 +801,78 @@
       "label": "Volume 11",
       "number": 11,
       "prev": "atherion",
+      "next": "lyranth"
+    }
+  },
+  {
+    "title": "DEBRIS HORIZON",
+    "slug": "debris-horizon",
+    "url": "./books/debris-horizon/",
+    "genre": "English · Science fiction thriller",
+    "illustrations": [],
+    "buy": "https://www.amazon.com/dp/B0HXZRR737",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HXZRR737",
+        "format": "Paperback"
+      }
+    ]
+  },
+  {
+    "title": "VOID WARRANT",
+    "slug": "void-warrant",
+    "url": "./books/void-warrant/",
+    "genre": "English · Science fiction thriller",
+    "illustrations": [],
+    "buy": "https://www.amazon.com/dp/B0HXZPVCMQ",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HXZPVCMQ",
+        "format": "Paperback"
+      }
+    ]
+  },
+  {
+    "title": "LYRANTH",
+    "slug": "lyranth",
+    "url": "./books/lyranth/",
+    "genre": "English · Science fiction",
+    "illustrations": [],
+    "buy": "https://www.amazon.com/dp/B0HXZ3PDPF",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HXZ3PDPF",
+        "format": "Hardcover"
+      }
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 12",
+      "number": 12,
+      "prev": "elyndar",
+      "next": "oryndal"
+    }
+  },
+  {
+    "title": "ORYNDAL",
+    "slug": "oryndal",
+    "url": "./books/oryndal/",
+    "genre": "English · Science fiction",
+    "illustrations": [],
+    "buy": "https://www.amazon.com/dp/B0HY1MVJHN",
+    "editions": [
+      {
+        "url": "https://www.amazon.com/dp/B0HY1MVJHN",
+        "format": "Hardcover"
+      }
+    ],
+    "series": {
+      "name": "LATITUDE 91°",
+      "path": "/series/latitude-91/",
+      "label": "Volume 13",
+      "number": 13,
+      "prev": "lyranth",
       "next": null
     }
   }

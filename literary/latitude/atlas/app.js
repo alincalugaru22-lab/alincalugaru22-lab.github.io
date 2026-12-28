@@ -26,6 +26,8 @@ const worlds=[
 worlds[2].items[0]=publishedHardcover('Karveth','karveth',9,'B0HWFFTHRR');
 worlds[2].items[1]=publishedHardcover('Atherion','atherion',10,'B0HX4BHV63');
 worlds[2].items[2]=publishedHardcover('Elyndar','elyndar',11,'B0HX3LHQM2');
+worlds[2].items[3]=publishedHardcover('Lyranth','lyranth',12,'B0HXZ3PDPF');
+worlds[2].items[4]=publishedHardcover('Oryndal','oryndal',13,'B0HY1MVJHN');
 // Land-mass centroids from each original 768×768 terrain: Terra's geographic
 // outlines were traced on the original map; the remaining 42 centroids are
 // area-weighted from the non-water footprint of each authored elevation map.

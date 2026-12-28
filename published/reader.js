@@ -277,7 +277,7 @@ function enterHistory(slug,kind){
  history.pushState(state,'',url.pathname+url.search+url.hash);
 }
 let catalogPromise=null,selected=null,chapter=null,paragraphs=[],headings=[],page=0,pages=[],mode='chapter',busy=false,reading=false,started=false,timer,resizeTimer,zoom=false,gesture=null,motion=null,raf=0,cached=null,gen=0,lastFocus=null,handledCloses=0;
-function readCatalog(){return catalogPromise||(catalogPromise=jsonPreview(base+'reader-data.json?v=series-nav-20261223',a=>Array.isArray(a)&&a.length>0&&a.every(b=>typeof b.slug==='string'&&Array.isArray(b.illustrations))).catch(e=>{catalogPromise=null;throw e}))}
+function readCatalog(){return catalogPromise||(catalogPromise=jsonPreview(base+'reader-data.json?v=catalog42-20261228',a=>Array.isArray(a)&&a.length>0&&a.every(b=>typeof b.slug==='string'&&Array.isArray(b.illustrations))).catch(e=>{catalogPromise=null;throw e}))}
 function updateSeries(list){
  const v=selected?.series,nav=$('sr-series');nav.hidden=!v;if(!v)return;
  $('sr-series-label').textContent=v.name+' · '+(v.number==null?t('Christmas special'):window.V6I18n?.lang==='ja'?t('Volume')+v.number+'巻':window.V6I18n?.lang==='zh'?'第'+v.number+t('Volume'):t('Volume')+' '+v.number);

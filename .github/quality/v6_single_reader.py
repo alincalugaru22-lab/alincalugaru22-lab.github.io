@@ -13,7 +13,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 books=json.loads((ROOT/'published/reader-data.json').read_text())
-assert len(books)==38 and sum(bool(x.get('google_play')) for x in books)==8
+assert len(books)==42 and sum(bool(x.get('google_play')) for x in books)==8
 with sync_playwright() as pw:
  browser=pw.chromium.launch(channel='chrome',headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
  def make(w,h,reduce='reduce'):

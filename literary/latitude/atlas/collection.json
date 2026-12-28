@@ -2,7 +2,7 @@
   "volumeCount": 50,
   "continentCount": 49,
   "introductoryVolumes": 1,
-  "publishedCount": 11,
+  "publishedCount": 13,
   "terraOrderConfirmed": true,
   "books": [
     {
@@ -99,7 +99,7 @@
       "title": "Lyranth",
       "world": "Vaelora",
       "slug": "lyranth",
-      "published": false
+      "published": true
     },
     {
       "slot": 13,
@@ -107,7 +107,7 @@
       "title": "Oryndal",
       "world": "Vaelora",
       "slug": "oryndal",
-      "published": false
+      "published": true
     },
     {
       "slot": 14,

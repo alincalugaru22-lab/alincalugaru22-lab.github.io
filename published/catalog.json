@@ -226,5 +226,29 @@
     "slug": "elyndar",
     "url": "./books/elyndar/",
     "genre": "English · Science fiction"
+  },
+  {
+    "title": "DEBRIS HORIZON",
+    "slug": "debris-horizon",
+    "url": "./books/debris-horizon/",
+    "genre": "English · Science fiction thriller"
+  },
+  {
+    "title": "VOID WARRANT",
+    "slug": "void-warrant",
+    "url": "./books/void-warrant/",
+    "genre": "English · Science fiction thriller"
+  },
+  {
+    "title": "LYRANTH",
+    "slug": "lyranth",
+    "url": "./books/lyranth/",
+    "genre": "English · Science fiction"
+  },
+  {
+    "title": "ORYNDAL",
+    "slug": "oryndal",
+    "url": "./books/oryndal/",
+    "genre": "English · Science fiction"
   }
 ]

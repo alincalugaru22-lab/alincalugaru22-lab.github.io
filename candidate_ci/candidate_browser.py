@@ -526,7 +526,7 @@ def test_series_deep_link(page,origin,expect,mark):
 def test_all_readers(page,origin,expect,mark):
     # Only public catalogue slugs; no content logged, screenshots or recordings.
     data=page.request.get(origin+'/published/reader-data.json').json()
-    require(isinstance(data,list) and len(data)==38,'catalogue_38_entries')
+    require(isinstance(data,list) and len(data)==42,'catalogue_42_entries')
     for i,entry in enumerate(data):
         slug=entry.get('slug','')
         require(bool(re.fullmatch(r'[a-z0-9-]+',slug)),'catalogue_slug_valid')
@@ -647,7 +647,7 @@ def test_repeated_turn(page,origin,expect,mark):
 TESTS = {"skip_intro": test_skip, "mood": test_mood,
          "reader": test_reader, "reader_animated": test_reader, "reader_history": test_history,
          "series_history":test_series_history,"series_deep_link":test_series_deep_link,
-         "all_38_readers":test_all_readers, "discover_history":test_discover_history,
+         "all_42_readers":test_all_readers, "discover_history":test_discover_history,
          "discover_deep_link":test_discover_deep_link,"series_race":test_series_race,
          "repeated_turn":test_repeated_turn}
 
