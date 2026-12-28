@@ -902,3 +902,92 @@
 #bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-status{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip-path:none}
 #bnd-mood-dialog[data-theme][data-live-calm] .bnd-calm-motion[data-paused]::after{content:'▶';font-size:14px}
 #bnd-mood-dialog[data-theme][data-live-calm] #bnd-mood-recommendation .bnd-mood-featured{margin:0;width:66px}
+
+/* Scene-specific lettering and stage blocking. Fonts load only for the active mood. */
+@font-face{font-family:MoodPenCalm;src:url('fonts/mood-pen-calm.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:MoodPenMystery;src:url('fonts/mood-pen-mystery.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:MoodPenAdventure;src:url('fonts/mood-pen-adventure.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:MoodPenRomance;src:url('/garden/v6-calligraphy.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:MoodPenLaughter;src:url('fonts/mood-pen-laughter.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:MoodPenChildren;src:url('fonts/mood-pen-children.woff') format('woff');font-weight:700;font-display:swap}
+#bnd-mood-dialog[data-theme="calm"]{--scene-pen:MoodPenCalm;--scene-letter:#fff9e8}
+#bnd-mood-dialog[data-theme="mystery"]{--scene-pen:MoodPenMystery;--scene-letter:#e5e9f2}
+#bnd-mood-dialog[data-theme="adventure"]{--scene-pen:MoodPenAdventure;--scene-letter:#fff0d6}
+#bnd-mood-dialog[data-theme="romance"]{--scene-pen:MoodPenRomance;--scene-letter:#fff4d8;--scene-weight:400}
+#bnd-mood-dialog[data-theme="laughter"]{--scene-pen:MoodPenLaughter;--scene-letter:#ffe5b5}
+#bnd-mood-dialog[data-theme="children"]{--scene-pen:MoodPenChildren;--scene-letter:#fff5cb}
+#bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene-copy h2{
+ font-family:var(--scene-pen),Georgia,serif;font-weight:var(--scene-weight,700);font-style:normal;
+ font-size:clamp(39px,7.1dvh,75px);letter-spacing:-.025em;line-height:1.04;color:var(--scene-letter);
+ text-shadow:0 2px 6px #000b,0 1px 14px #000c;margin:0 0 4px;
+}
+#bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene-copy p{
+ font-family:var(--scene-pen),Georgia,serif;font-weight:var(--scene-weight,700);font-style:normal;
+ font-size:clamp(17px,2.4dvh,25px);line-height:1.22;letter-spacing:0;color:var(--scene-letter);
+ text-shadow:0 1px 4px #000d,0 1px 8px #000a;max-width:48ch;
+}
+#bnd-mood-dialog[data-theme="romance"][data-live-calm] .bnd-mood-scene-copy h2{font-size:clamp(43px,8.1dvh,85px);letter-spacing:0}
+#bnd-mood-dialog[data-theme="romance"][data-live-calm] .bnd-mood-scene-copy p{font-size:clamp(19px,2.7dvh,28px)}
+#bnd-mood-dialog[data-theme="children"][data-live-calm] .bnd-mood-scene-copy h2{font-size:clamp(44px,8.5dvh,83px);letter-spacing:0}
+#bnd-mood-dialog[data-theme="children"][data-live-calm] .bnd-mood-scene-copy p{font-size:clamp(20px,2.9dvh,29px)}
+@media (min-width:1000px) and (min-height:500px) and (min-aspect-ratio:6/5){
+ /* Calm: replace the stationary smaller cascade with the books themselves. */
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] .bnd-mood-shelf{
+  inset:auto auto 28% 60%;transform:translateX(-50%);width:min(28vw,370px);padding:0;gap:0;
+ }
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] #bnd-mood-results{
+  order:0;gap:clamp(10px,1.3vw,20px);padding:0 4px 3px;
+ }
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] .bnd-mood-book{width:clamp(74px,min(7.5vw,17dvh),112px)}
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] .bnd-mood-carousel-nav{order:1}
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] .bnd-mood-shelf-heading{order:2}
+ #bnd-mood-dialog[data-theme="calm"][data-live-calm] #bnd-mood-recommendation:not([hidden]){bottom:0;left:100%;transform:none;width:min(32vw,420px);max-height:calc(65dvh - 60px)}
+ /* A dark left wall, lit doorway untouched. All mystery titles live on one shelf. */
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-scene-copy{inset:calc(66px + env(safe-area-inset-top)) 54% auto 2%}
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-shelf{
+  inset:auto auto 10px 0;width:46%;max-width:720px;padding:0 20px;gap:10px;
+ }
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] :is(.bnd-mood-shelf-heading,.bnd-mood-carousel-nav){display:none}
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] #bnd-mood-results{
+  order:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;justify-items:center;gap:clamp(8px,1.6dvh,15px) clamp(10px,1.2vw,20px);
+  max-width:min(100%,500px);width:100%;padding:0;margin:0;
+ }
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-book{width:clamp(54px,min(6.7vw,12.5dvh),105px)}
+ /* Romance: all overlays sit on the path, leaving the bench, book and rose clear. */
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm] .bnd-mood-shelf{
+  inset:auto auto 12px 0;width:46%;max-width:650px;padding:0 16px;gap:6px;
+ }
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm] .bnd-mood-shelf-heading{display:none}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm] #bnd-mood-results{max-width:430px;gap:clamp(14px,2vw,27px);padding-top:2px}
+ #bnd-mood-dialog[data-theme="romance"][data-live-calm] .bnd-mood-book{width:clamp(65px,min(8.7vw,15dvh),124px)}
+ /* Visible, separate reading recommendation (not a fourth carousel card). */
+ #bnd-mood-dialog:is([data-theme="mystery"],[data-theme="romance"])[data-live-calm] #bnd-mood-recommendation:not([hidden]){
+  position:relative;inset:auto;transform:none;order:1;grid-template-columns:clamp(50px,8.8dvh,75px) minmax(0,1fr);
+  width:100%;max-width: min(100%,420px);max-height:clamp(130px,24dvh,190px);padding:10px;gap:3px 12px;
+  background:#101a1edb;box-shadow:0 8px 26px #0005;text-align:left;overflow:auto;align-content:center;justify-items:start;
+ }
+ #bnd-mood-dialog:is([data-theme="mystery"],[data-theme="romance"])[data-live-calm] #bnd-mood-recommendation .bnd-mood-featured{width:100%;max-width:75px;align-self:start;margin:0}
+ #bnd-mood-dialog:is([data-theme="mystery"],[data-theme="romance"])[data-live-calm] #bnd-mood-recommendation :is(cite,blockquote){max-width:none;line-height:1.22;font-size:clamp(12px,1.8dvh,15px);text-wrap:pretty}
+ #bnd-mood-dialog:is([data-theme="mystery"],[data-theme="romance"])[data-live-calm] .bnd-mood-quote-actions{gap:4px;justify-content:flex-start;align-items:center;margin:0}
+ #bnd-mood-dialog:is([data-theme="mystery"],[data-theme="romance"])[data-live-calm] .bnd-mood-quote-actions :is(a,button){min-height:44px;font-size:12px;padding:4px 8px}
+ /* Laughter: the left shade beneath the tree, not the robot or its dog. */
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm] .bnd-mood-shelf{
+  inset:auto auto 10px 0;width:45%;max-width:640px;padding:0 20px;
+ }
+ #bnd-mood-dialog[data-theme="laughter"][data-live-calm] #bnd-mood-results{max-width:430px}
+}
+@media (min-width:1000px) and (min-height:500px) and (max-height:650px) and (min-aspect-ratio:6/5){
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-scene-copy{inset:52px 54% auto 2%}
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-scene-copy h2{font-size:clamp(34px,6.6dvh,46px)}
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-scene-copy p{font-size:16px}
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-book{width:clamp(48px,11dvh,73px)}
+ #bnd-mood-dialog[data-theme="mystery"][data-live-calm] .bnd-mood-shelf{gap:6px}
+}
+@media(max-width:600px){
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene-copy h2{font-size:clamp(41px,10.5vw,62px)}
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene-copy p{font-size:clamp(17px,4.8vw,22px);max-width:33ch}
+}
+@media (max-height:480px) and (orientation:landscape){
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene-copy h2{font-size:clamp(28px,8.5dvh,40px)}
+ #bnd-mood-dialog[data-theme][data-live-calm] .bnd-mood-scene-copy p{font-size:clamp(13px,3.8dvh,17px)}
+}
