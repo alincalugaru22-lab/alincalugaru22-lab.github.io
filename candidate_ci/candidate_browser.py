@@ -534,9 +534,15 @@ def test_all_readers(page,origin,expect,mark):
         visit(page,origin,f'/?read={slug}&skiptrailer=1#library-index')
         dialog=ready_reader(page,expect)
         n,total=counter(page)
-        require(n==1 and total==15,'fifteen_content_pages')
-        for current in range(1,16):
+        desktop=dialog.evaluate("d=>d.hasAttribute('data-desktop-pagination')")
+        require(n==1 and (total>=15 if desktop else total==15),'fifteen_content_pages')
+        for current in range(1,total+1):
             assert_counter(page,expect,current,total)
+            if desktop:
+                require(page.evaluate("""() => {
+                    const c=document.querySelector('#sr-sheet .sr-copy');
+                    return !c || c.scrollHeight<=c.clientHeight+1;
+                }"""),'desktop_text_fits_without_scroll')
             page.wait_for_function("""() => {
                const s=document.getElementById('sr-sheet');
                const im=s.querySelector('.sr-picture img');

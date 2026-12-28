@@ -288,3 +288,8 @@
 /* Keep the scene behind every reading leaf, including on narrow screens. */
 #individual-reader[data-live-reading] #sr-reader{isolation:isolate}
 #individual-reader[data-live-reading] #sr-sheet::before,#individual-reader[data-live-reading] #sr-sheet::after{background:none!important;box-shadow:none!important}
+
+/* The measuring leaf and the visible leaf share the same type geometry. Never
+   hide overflowing text as a shortcut; the desktop engine splits at word boundaries. */
+#individual-reader[data-desktop-pagination] .sr-sheet .sr-copy.sr-preserved{justify-content:flex-start;overflow:hidden}
+#individual-reader[data-desktop-pagination] .sr-sheet .sr-copy{overscroll-behavior:contain}
