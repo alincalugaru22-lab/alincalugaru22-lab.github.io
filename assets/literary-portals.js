@@ -7,10 +7,12 @@ const camera=section.querySelector('.literary-camera'),poster=section.querySelec
  choices=section.querySelector('.literary-choices'),skip=section.querySelector('#literary-skip');
 const dir='/literary/portals/', motion=matchMedia('(prefers-reduced-motion: reduce)');
 const sources={
- latitude:{clip:dir+'latitude-portal-v3.mp4',end:dir+'latitude-handoff-v3.webp',route:'#latitude-atlas',zoomAt:5.0},
- moki:{clip:dir+'moki-portal-v3.mp4',end:dir+'moki-forest-v3.webp',route:'/series/moki-pip/',zoomAt:4.5}
+ latitude:{clip:dir+'latitude-portal-v3.mp4',route:'#latitude-atlas',zoomAt:5.0,fade:1480},
+ moki:{clip:dir+'moki-portal-v3.mp4',route:'#moki-collection',page:'/series/moki-pip/?portal=1',zoomAt:4.5,fade:1250}
 };
-let job=null, serial=0, bufferingTimer=0, handoff=null, visibleBefore=false;
+const mokiSection=document.getElementById('moki-collection'),mokiFrame=document.getElementById('moki-collection-frame'),mokiLoading=document.getElementById('moki-collection-loading');
+let job=null, serial=0, bufferingTimer=0, handoff=null, visibleBefore=false, mokiReadyAt=0;
+const mokiActive=()=>mokiSection?.getAttribute('aria-hidden')==='false'&&!mokiSection.inert;
 const active=()=>section.getAttribute('aria-hidden')==='false'&&!section.inert;
 const allowed=()=>!motion.matches&&!navigator.connection?.saveData&&!document.hidden;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -29,9 +31,15 @@ function layout(){
 function releaseVideo(v){v.pause();v.removeAttribute('data-ready');if(v.hasAttribute('src')){v.removeAttribute('src');v.load()}}
 function stopTimer(){clearTimeout(bufferingTimer);bufferingTimer=0}
 function removeHandoff(){handoff?.remove();handoff=null}
+function releaseMoki(){if(!mokiFrame||mokiActive())return;mokiReadyAt=0;mokiFrame.removeAttribute('data-ready');if(mokiFrame.hasAttribute('src'))mokiFrame.removeAttribute('src');if(mokiLoading)mokiLoading.hidden=false;}
+function prepareMoki(){if(!mokiFrame)return;if(!mokiFrame.hasAttribute('src')){mokiReadyAt=0;mokiFrame.loading='eager';mokiFrame.src=sources.moki.page;}}
+function syncMoki(){if(mokiActive()){prepareMoki();return;}if(job?.which==='moki'&&active())return;if(job?.which==='moki'&&job.finishing&&location.hash===sources.moki.route)return;releaseMoki();}
+mokiFrame?.addEventListener('load',()=>{if(!mokiFrame.hasAttribute('src'))return;try{if(mokiFrame.contentWindow.location.pathname!=='/series/moki-pip/')return;}catch{return;}mokiReadyAt=performance.now()+650;mokiFrame.setAttribute('data-ready','');if(mokiLoading)mokiLoading.hidden=true;});
+if(mokiSection)new MutationObserver(syncMoki).observe(mokiSection,{attributes:true,attributeFilter:['aria-hidden','inert']});
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===mokiFrame?.contentWindow&&mokiActive()&&e.data?.type==='bnd:moki:back'){window.v6Navigate?.('#literary-universe');}});
 function resetTransition(){
  ++serial;stopTimer();job=null;releaseVideo(film);section.removeAttribute('data-playing');section.removeAttribute('data-portal-zoom');section.removeAttribute('data-latitude-zoom');delete film.dataset.variant;
- choices.inert=false;skip.hidden=true;skip.disabled=false;
+ choices.inert=false;skip.hidden=true;skip.disabled=false;syncMoki();
 }
 function startDesk(){
  if(!active())return;
@@ -47,7 +55,7 @@ function sync(){
  else if(visibleBefore){
   visibleBefore=false;cancelIntent();releaseVideo(desk);
   if(!job?.finishing)resetTransition();
-  else releaseVideo(film);
+  // Retain the decoder during the cross-dissolve; the exact last frame is sampled into the overlay.
  }
  if(!allowed()){desk.pause();film.pause();}
 }
@@ -56,9 +64,7 @@ function armFallback(ticket,delay=4500){
 }
 function prepare(which){
  if(which==='latitude')window.BNDPrepareLatitudeAtlas?.();
- else if(!document.querySelector('link[data-moki-prefetch]')){
-  const link=document.createElement('link');link.rel='prefetch';link.href=sources.moki.route;link.dataset.mokiPrefetch='';document.head.append(link);const bg=document.createElement('link');bg.rel='prefetch';bg.href=dir+'moki-woodland-motion-v5.mp4';document.head.append(bg);
- }
+ else prepareMoki();
 }
 const canPredict=()=>active()&&allowed()&&!job&&!/^(slow-)?[23]g$/.test(navigator.connection?.effectiveType||'');
 let intentTimer=0;
@@ -85,69 +91,74 @@ function select(which){
  job={which,ticket,finishing:false,rect:null};section.setAttribute('data-playing','');
  choices.inert=true;skip.hidden=false;skip.disabled=false;
  prepare(which);
- // The destination frame is a still taken from the supplied video, not synthesized.
- const last=new Image();last.src=spec.end;job.last=last;
  film.removeAttribute('data-ready');film.dataset.variant=which;film.preload='auto';if(film.getAttribute('src')!==spec.clip||film.error){film.src=spec.clip;}else if(film.readyState>=1&&film.currentTime>0)film.currentTime=0;
  armFallback(ticket);
  film.play().catch(()=>{if(job?.ticket===ticket&&!job.finishing)finish(true)});
 }
-function makeHandoff(frameRect,still){
+// Match the exact decoded frame and its on-screen crop. No separately exported still,
+// no second zoom, and no radial wipe. Both original destinations load beneath it.
+function makeHandoff(rect){
  removeHandoff();
+ if(!film.hasAttribute('data-ready')||film.readyState<2||!film.videoWidth||!film.videoHeight)return null;
  const box=document.createElement('div');box.id='literary-handoff';box.setAttribute('aria-hidden','true');
- box.style.setProperty('--literary-w',frameRect.width+'px');box.style.setProperty('--literary-h',frameRect.height+'px');
- const img=document.createElement('img');img.alt='';img.src=still;box.append(img);
- document.body.append(box);handoff=box;return box;
+ const canvas=document.createElement('canvas');canvas.width=film.videoWidth;canvas.height=film.videoHeight;
+ const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)return null;
+ try{ctx.drawImage(film,0,0,canvas.width,canvas.height);}catch{return null;}
+ const cameraStyle=getComputedStyle(camera),sectionStyle=getComputedStyle(section);
+ for(const name of ['backgroundColor','backgroundImage','backgroundPosition','backgroundSize','backgroundRepeat'])box.style[name]=sectionStyle[name];
+ Object.assign(canvas.style,{position:'absolute',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',transform:'none'});
+ for(const name of ['maskImage','maskSize','maskPosition','maskRepeat','webkitMaskImage','webkitMaskSize','webkitMaskPosition','webkitMaskRepeat'])if(cameraStyle[name])canvas.style[name]=cameraStyle[name];
+ box.append(canvas);document.body.append(box);handoff=box;return {box,canvas,ctx};
 }
-async function waitForAtlas(){
- const frame=document.getElementById('latitude-atlas-frame'),atlas=document.getElementById('latitude-atlas');
- const until=performance.now()+2800;
- while(performance.now()<until&&(atlas?.getAttribute('aria-hidden')!=='false'||!frame?.hasAttribute('data-ready')))await wait(40);
+function destinationReady(which){
+ if(which==='moki')return !!mokiFrame?.hasAttribute('data-ready')&&performance.now()>=mokiReadyAt;
+ return !!document.getElementById('latitude-atlas-frame')?.hasAttribute('data-ready');
 }
-async function revealAtlas(box,rect,skipped){
- if(!box||!box.isConnected)return;
- if(skipped||!CSS.supports('mask-image','radial-gradient(circle,transparent,black)')&&!CSS.supports('-webkit-mask-image','radial-gradient(circle,transparent,black)')){
-  const anim=box.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease-out',fill:'forwards'});await anim.finished.catch(()=>{});return;
- }
- // The opening is now anchored in the centre of the new clip's portal.
- // Travel forward into it, rather than jumping from a still to the atlas.
- const px=.50,py=.50,x=rect.x+rect.width*px,y=rect.y+rect.height*py;
- const img=box.querySelector('img');img.style.transformOrigin=`${px*100}% ${py*100}%`;
- const target=Math.max(Math.hypot(x,y),Math.hypot(innerWidth-x,y),Math.hypot(x,innerHeight-y),Math.hypot(innerWidth-x,innerHeight-y))+180;
- const time=performance.now(),duration=1350;
+function destinationActive(which){
+ return document.getElementById(sources[which].route.slice(1))?.getAttribute('aria-hidden')==='false';
+}
+async function waitForDestination(current,limit=5000){
+ const until=performance.now()+limit;
+ while(job===current&&active()&&!destinationReady(current.which)&&performance.now()<until)await wait(40);
+ return job===current&&active()&&destinationReady(current.which);
+}
+async function dissolve(surface,current,skipped){
+ if(!surface||!surface.box.isConnected||job!==current)return;
+ const duration=motion.matches?0:skipped?260:sources[current.which].fade,start=performance.now();
  await new Promise(resolve=>{
-  function draw(now){
-   if(!box.isConnected)return resolve();
-   const t=Math.min(1,(now-time)/duration),ease=t*t*(3-2*t);
-   img.style.transform=`translate(-50%,-50%) scale(${1+ease*.35})`;
-   const q=Math.max(0,Math.min(1,(t-.10)/.90)),e=q*q*(3-2*q);
-   const radius=target*e,feather=36+120*e,alpha=Math.min(1,q*4);
-   const mask=`radial-gradient(circle at ${x}px ${y}px,rgba(0,0,0,${1-alpha}) ${Math.max(0,radius-feather)}px,#000 ${radius+feather}px)`;
-   box.style.maskImage=mask;box.style.webkitMaskImage=mask;
-   box.style.opacity=String(1-Math.max(0,(t-.88)/.12));
+  function draw(time){
+   if(job!==current||!surface.box.isConnected||location.hash!==sources[current.which].route)return resolve();
+   // During the final fraction of playback keep sampling the original frame.
+   if(film.readyState>=2&&!film.ended&&!film.paused)try{surface.ctx.drawImage(film,0,0,surface.canvas.width,surface.canvas.height);}catch{}
+   const t=duration?Math.min(1,Math.max(0,(time-start)/duration)):1,q=t*t*(3-2*t);
+   surface.box.style.opacity=String(1-q);
    if(t<1)requestAnimationFrame(draw);else resolve();
   }requestAnimationFrame(draw);
  });
 }
 async function finish(skipped=false){
  const current=job;if(!current||current.finishing)return;
- current.finishing=true;stopTimer();skip.disabled=true;desk.pause();film.pause();
- const spec=sources[current.which],rect=camera.getBoundingClientRect();
+ current.finishing=true;stopTimer();skip.disabled=true;desk.pause();current.routeStarted=false;
+ const spec=sources[current.which];
  try{
-  if(current.which==='moki'){
-   if(!skipped)try{sessionStorage.setItem('bnd-moki-portal','1')}catch{}
-   location.assign(spec.route);return;
+  // On slow connections retain the final decoded image while the real page loads.
+  const ready=destinationReady(current.which)||await waitForDestination(current,skipped?1800:5000);
+  if(job!==current||!active())return;
+  if(!ready&&current.which==='moki'){
+   // Canonical page remains the reliable no-frame fallback, preserving all links.
+   location.assign('/series/moki-pip/');return;
   }
-  let box=null;
-  if(!skipped&&current.last?.complete&&current.last.naturalWidth){
-   box=makeHandoff(rect,spec.end);
-  }else if(!motion.matches){
-   box=makeHandoff(rect,spec.end);box.setAttribute('data-wash','');
-  }
-  // The actual atlas already loads during the clip. Activate its genuine route.
+  const surface=motion.matches?null:makeHandoff(camera.getBoundingClientRect());
+  current.routeStarted=true;
   location.hash=spec.route;
-  if(box){await waitForAtlas();if(location.hash===spec.route)await revealAtlas(box,rect,skipped)}
+  if(surface){
+   const until=performance.now()+3000;
+   while(job===current&&location.hash===spec.route&&(!destinationActive(current.which)||!destinationReady(current.which))&&performance.now()<until)await wait(40);
+   if(job===current&&location.hash===spec.route)await dissolve(surface,current,skipped);
+  }
+  if(current.which==='moki'&&mokiActive())mokiFrame?.focus({preventScroll:true});
  }finally{
-  if(current.which==='latitude'&&job===current){removeHandoff();resetTransition();if(active())startDesk();}
+  if(job===current){removeHandoff();resetTransition();if(active())startDesk();}
  }
 }
 choices.addEventListener('click',e=>{
@@ -162,14 +173,14 @@ film.addEventListener('playing',()=>{
  const show=()=>{if(job?.ticket!==ticket||job.finishing||!active())return;film.setAttribute('data-ready','');desk.pause();updatePortalZoom();armFallback(ticket,3000)};
  if(film.requestVideoFrameCallback)film.requestVideoFrameCallback(show);else requestAnimationFrame(show);
 });
-film.addEventListener('timeupdate',()=>{if(job&&!job.finishing&&!film.paused){updatePortalZoom();armFallback(job.ticket,3000)}});
+film.addEventListener('timeupdate',()=>{if(job&&!job.finishing&&!film.paused){updatePortalZoom();armFallback(job.ticket,3000);if(destinationReady(job.which)&&Number.isFinite(film.duration)&&film.duration-film.currentTime<=.24)finish(false)}});
 film.addEventListener('ended',()=>finish(false));
 film.addEventListener('error',()=>{if(job&&!job.finishing)finish(true)});
 skip.addEventListener('click',()=>finish(true));
-section.querySelector('.literary-back')?.addEventListener('click',()=>{if(job&&!job.finishing){resetTransition();startDesk()}});
+section.querySelector('.literary-back')?.addEventListener('click',()=>{if(job){removeHandoff();resetTransition();startDesk()}});
 new ResizeObserver(layout).observe(section);
 new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['aria-hidden','inert']});
-window.addEventListener('hashchange',()=>{if(location.hash!=='#latitude-atlas'&&job?.which==='latitude'&&job.finishing){removeHandoff();resetTransition()}else if(handoff&&location.hash!=='#latitude-atlas')removeHandoff();sync()});
+window.addEventListener('hashchange',()=>{if(job&&location.hash!=='#literary-universe'&&(!job.routeStarted||location.hash!==sources[job.which].route)){removeHandoff();resetTransition()}else if(job?.routeStarted&&location.hash!==sources[job.which].route){removeHandoff();resetTransition()}sync();syncMoki()});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){cancelIntent();stopTimer();desk.pause();if(!job)releaseVideo(film);else film.pause();}
  else if(job&&!job.finishing&&active()&&allowed()){armFallback(job.ticket);film.play().catch(()=>finish(true))}
@@ -178,6 +189,6 @@ document.addEventListener('visibilitychange',()=>{
 motion.addEventListener('change',()=>{if(motion.matches&&job&&!job.finishing)finish(true);sync()});
 navigator.connection?.addEventListener?.('change',sync);
 window.addEventListener('pagehide',()=>{stopTimer();desk.pause();film.pause()});
-window.addEventListener('pageshow',()=>{if(active()&&job?.finishing)resetTransition();sync()});
-sync();
+window.addEventListener('pageshow',()=>{if(active()&&job?.finishing){removeHandoff();resetTransition()}sync();syncMoki()});
+sync();syncMoki();
 })();

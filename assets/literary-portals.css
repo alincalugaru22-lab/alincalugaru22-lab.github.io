@@ -113,3 +113,14 @@ body:has(#book[data-view="atlas"]) #bnd-audience-choice{display:none!important}
   transition:transform 820ms cubic-bezier(.22,.61,.36,1),mask-size 820ms cubic-bezier(.22,.61,.36,1);
  }
 }
+
+/* Approved matched-frame portal dissolve. A second page is already ready under
+   the original decoded frame; no intermediate still, iris, or forced zoom. */
+#literary-handoff{overflow:hidden;will-change:opacity;pointer-events:none;}
+#literary-handoff canvas{display:block;max-width:none;max-height:none;pointer-events:none;}
+#book #moki-collection.moki-portal-chapter{padding:0!important;overflow:hidden!important;background:#122219!important;}
+#moki-collection-frame{display:block;position:absolute;inset:0;width:100%;height:100%;border:0;background:#122219;}
+#moki-collection-loading{position:absolute;z-index:2;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:#fff4db;font:18px Georgia,serif;background:#122219;}
+#moki-collection-loading[hidden]{display:none}
+#moki-collection .moki-portal-back{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));}
+#moki-collection:has(#moki-collection-frame[data-ready]) .moki-portal-back:not(:focus-visible){display:none;}
