@@ -2,7 +2,7 @@
 (()=>{'use strict';
  const v=document.getElementById('moki-woodland-a');if(!v)return;
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- const allowed=()=>!motion.matches&&!navigator.connection?.saveData&&!document.hidden;
+ const allowed=()=>!motion.matches&&!navigator.connection?.saveData&&!document.hidden&&!document.documentElement.hasAttribute('data-portal-continuity');
  let ticket=0;
  async function sync(){const id=++ticket;
   if(!allowed()){v.pause();return}
@@ -13,7 +13,7 @@
   }catch{if(id===ticket)v.removeAttribute('data-ready')}
  }
  v.addEventListener('error',()=>v.removeAttribute('data-ready'));
- document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);
+ document.addEventListener('bnd:continuity:mode',sync);document.addEventListener('visibilitychange',sync);motion.addEventListener('change',sync);
  navigator.connection?.addEventListener?.('change',sync);
  window.addEventListener('pagehide',()=>{++ticket;v.pause()});window.addEventListener('pageshow',sync);sync();
 })();

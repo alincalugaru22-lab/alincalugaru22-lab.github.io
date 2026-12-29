@@ -1,0 +1,6 @@
+/* Standalone pages retain their own background and motion. Embedded portal
+   arrivals use the one decoded parent video, without changing content. */
+html[data-portal-continuity],html[data-portal-continuity] :is(body.living-vortex,body.moki-forest-page){background:transparent!important;color-scheme:dark!important;scrollbar-color:#adbdac69 transparent;scrollbar-width:thin}
+html[data-portal-continuity] body.living-vortex::before,html[data-portal-continuity] body.moki-forest-page::before,html[data-portal-continuity] :is(#latitude-vortex-motion,.moki-woodland-motion,#moki-portal-arrival){display:none!important}
+html[data-portal-continuity] :is(body.living-vortex .experience,body.moki-forest-page main){background:transparent!important}
+html[data-portal-continuity] :is(.moki-forest-heading,.moki-forest-top,.book-grid){animation:none!important;opacity:1!important;transform:none!important}
