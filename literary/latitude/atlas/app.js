@@ -44,8 +44,20 @@ const geographicCentres=[
 const landAnchor=(world,j)=>geographicCentres[world][j];
 const bearing=(world,j)=>{const [x,y]=landAnchor(world,j);return (Math.atan2(y,x)+TAU)%TAU};
 function projectLand(world,j,turn){const [x,y,h]=landAnchor(world,j),c=Math.cos(turn),s=Math.sin(turn);return {u:x*c-y*s,v:x*s+y*c,h}}
-// Preserve the original poster pose; subsequent selection centres the real landmass.
-const initialTurn=world=>Math.PI/2-(world===0?6.03:STEP/2);
+// The text belongs to the centre of the physical rim segment, not to the
+// interior geographic centroid (which remains the cover anchor).
+function sectorBounds(world,j){
+ if(world!==0)return [j*STEP,(j+1)*STEP];
+ const angle=bearing(world,j);
+ const deltas=worlds[world].items.map((_,k)=>(bearing(world,k)-angle+TAU)%TAU).filter(d=>d>1e-8);
+ return [angle+(Math.max(...deltas)-TAU)/2,angle+Math.min(...deltas)/2];
+}
+const sectorCentre=(world,j)=>{const [a,b]=sectorBounds(world,j);return (a+b)/2};
+const rimPoint=(world,j,turn,x,y,rx,ry,depth)=>{
+ const a=sectorCentre(world,j)+turn,front=Math.sin(a);
+ return {x:x+rx*Math.cos(a),y:y+ry*front+depth*.5,front};
+};
+const initialTurn=world=>world===0?Math.PI/2-sectorCentre(0,0):Math.PI/2-STEP/2;
 function facing(world,angle){if(world!==0)return Math.floor(((angle%TAU+TAU)%TAU)/STEP);let n=0,v=Infinity;for(let j=0;j<7;j++){const d=Math.abs(Math.atan2(Math.sin(angle-bearing(world,j)),Math.cos(angle-bearing(world,j))));if(d<v){v=d;n=j}}return n}
 const geography=[
  'The familiar continents beneath an immense Antarctic glacier rim. The last seven volumes remain undiscovered.',
@@ -146,17 +158,20 @@ function updateConeMarkers(displayState=viewport?.classList.contains('relief-rea
  for(let i=0;i<7;i++){
   const q=layouts[i],s=displayState[i],group=coneMarkers[i],scale=width/1054,depth=(32+i*4.5)*Math.sqrt(1-(q.ry/q.rx)**2);
   const candidates=[];
-  group.forEach(({m},j)=>{
+  group.forEach(({m,name},j)=>{
    const {u,v,h}=projectLand(i,j,s.turn),f=Math.sin(s.turn+bearing(i,j));
-   if(f<.12||(focused&&i!==current)){m.hidden=true;return}
-   // Project the continent's true centre vertically onto the front rim, not
-   // onto a guessed radial sector. Both cover and title share this exact X.
+   const rim=rimPoint(i,j,s.turn,q.x,q.y,q.rx,q.ry,depth);
+   const facing=j===s.idx&&rim.front>=.15;
+   if((f<.12&&!facing)||(focused&&i!==current)){m.hidden=true;return}
+   // Keep the cover on its geographic land centre. Offset only the text to
+   // the true arc midpoint, measured in the exact same 1054×1492 projection.
    const x=q.x+q.rx*u,y=q.y+q.ry*Math.sqrt(Math.max(0,1-u*u))+depth*.49;
    const coverY=q.y+q.ry*v-q.rx*.225*h*Math.sqrt(1-(q.ry/q.rx)**2);
    m.style.left=x/1054*100+'%';m.style.top=y/1492*100+'%';
    m.style.setProperty('--cover-dy',(coverY-y)*scale+'px');
+   name.style.left=(rim.x-x)*scale+'px';name.style.top=(rim.y-y)*scale+'px';
    m.classList.toggle('selected',i===current&&j===s.idx);
-   m.classList.toggle('is-facing',j===s.idx);
+   m.classList.toggle('is-facing',facing);
    candidates.push({j,m,x:x*scale,y:y*scale,f,w:markerMetrics[i][j],selected:j===s.idx,published:group[j].book.published});
   });
   // Near the tangent the real curved edge is too narrow for overlapping names.
@@ -315,12 +330,7 @@ scene.append(pieces);
 let hoverIndex=-1,ignoreClick=false;
 // Terra's landmasses are not equally spaced. Bisect adjacent bearings just
 // like facing(), keeping the editorial volume order separate from geography.
-const sectors=worlds.map((w,i)=>w.items.map((item,j)=>{
- if(i!==0)return [j*STEP,(j+1)*STEP];
- const angle=bearing(i,j);
- const deltas=w.items.map((_,k)=>(bearing(i,k)-angle+TAU)%TAU).filter(d=>d>0);
- return [angle+(Math.max(...deltas)-TAU)/2,angle+Math.min(...deltas)/2];
-}));
+const sectors=worlds.map((w,i)=>w.items.map((_,j)=>sectorBounds(i,j)));
 function sector(j){
  const [a,b]=sectors[current][j],turn=state[current].turn;
  return [a+turn,b+turn];
@@ -356,22 +366,22 @@ function updateRingCovers(){
  });
 }
 function positionNames(){
- const s=state[current],width=scene.clientWidth,height=scene.clientHeight,placed=[];
- const coverPoints=[];const points=names.map((name,j)=>{
-  const {u,v}=projectLand(current,j,s.turn),front=v>=0;
-  // Orthographic centre line: name and original cover have the identical
-  // projected horizontal coordinate. Only the vertical coordinate reaches
-  // the front wall (or the far edge), leaving the map itself unobstructed.
-  const x=cx+rx*u,edge=cy+ry*Math.sqrt(Math.max(0,1-u*u))*(front?1:-1),y=edge+(front?depth*.49:-10);
-  name.style.left=x/640*100+'%';name.style.top=y/292*100+'%';name.classList.toggle('far-rim',!front);name.classList.remove('rim-compact');
-  const button=ringCoverButtons[j].button;
-  button.style.left=x/640*100+'%';button.style.top=(cy+ry*v)/292*100+'%';
+ const s=state[current],width=scene.clientWidth,height=scene.clientHeight;
+ const coverPoints=[];
+ names.forEach((name,j)=>{
+  const {u,v}=projectLand(current,j,s.turn);
+  const label=rimPoint(current,j,s.turn,cx,cy,rx,ry,depth);
+  name.style.left=label.x/640*100+'%';name.style.top=label.y/292*100+'%';
+  const shown=j===s.idx&&label.front>=.15;
+  name.classList.toggle('is-rear',!shown);name.classList.remove('far-rim','rim-compact','is-crowded');
+  name.tabIndex=shown?0:-1;
+  const x=cx+rx*u,y=cy+ry*v,button=ringCoverButtons[j].button;
+  button.style.left=x/640*100+'%';button.style.top=y/292*100+'%';
   button.style.zIndex=String(2+Math.round((v+1)*10));
-  if(!button.hidden)coverPoints.push({button,x:x/640*width,y:(cy+ry*v)/292*height,scale:1});
-  return {name,j,x:x/640*width,y:y/292*height,edge:edge/292*height,front,v};
+  if(!button.hidden)coverPoints.push({button,x:x/640*width,y:y/292*height,scale:1});
  });
- // Keep every original cover centred while avoiding collisions as the disc
- // foreshortens. Only responsive thumbnail size changes, not its anchor.
+ // Original covers retain their measured terrain anchors; only their
+ // responsive thumbnail sizes adapt when those anchors overlap.
  const cw=width*.051,ch=cw*1.5;
  for(let i=0;i<coverPoints.length;i++)for(let j=i+1;j<coverPoints.length;j++){
   const a=coverPoints[i],b=coverPoints[j],fit=Math.max((Math.abs(a.x-b.x)-2)/cw,(Math.abs(a.y-b.y)-2)/ch),size=Math.max(.52,Math.min(1,fit));
@@ -379,28 +389,6 @@ function positionNames(){
  }
  for(const c of coverPoints)c.button.style.setProperty('--cover-scale',c.scale.toFixed(3));
  resolveCoverTargets(ringBooks.querySelectorAll('.ring-cover'));
- // The horizontal coordinate is immutable. If two projected axes coincide,
- // use a second shallow typographic lane on the rim, never shift sideways
- // to the wrong continent or put text back on the ground.
- const widths=points.map(p=>p.name.offsetWidth);
- for(const p of points){p.close=false;p.name.classList.toggle('rim-compact',p.close)}
- points.sort((a,b)=>Number(b.j===s.idx)-Number(a.j===s.idx)||Number(b.front)-Number(a.front)||Math.abs(b.v)-Math.abs(a.v));
- for(const item of points){
-  // Only continents on the visible front rim are labelled. The rear remains
-  // clear and the arrow/drag controls can rotate every continent into view.
-  const shown=item.front&&item.j===s.idx;
-  item.name.classList.toggle('is-rear',!shown);
-  item.name.tabIndex=shown?0:-1;
-  if(!shown)continue;
-  const w=item.name.offsetWidth,h=Math.min(13,Math.max(8,parseFloat(getComputedStyle(item.name).fontSize)*1.08));
-  const band=depth/292*height;
-  const neighbours=placed.filter(o=>Math.abs(item.x-o.x)<(w+o.w)/2+1);
-  const rearLanes=neighbours.map(o=>Math.min(item.y,o.y-(h+o.h)/2-1.5)).sort((a,b)=>b-a);
-  const options=item.front?(item.close?[item.edge+band*.74,item.edge+band*.23,item.y]:[item.y]):[item.y,...rearLanes];
-  const fits=y=>!neighbours.some(o=>Math.abs(y-o.y)<(h+o.h)/2+1);
-  const py=item.j===s.idx?options[0]:options.find(y=>y>=h*.55&&fits(y)),hidden=py===undefined;
-  item.name.classList.toggle('is-crowded',hidden);if(!hidden){item.name.style.top=py/height*100+'%';placed.push({...item,y:py,w,h})}
- }
  lightSector(lit,s.idx);
  if(hoverIndex!==-1)lightSector(hoverLight,hoverIndex===s.idx?-1:hoverIndex);
 }
@@ -438,7 +426,7 @@ function drawRing(){
  // The seven sector seams rotate with the texture.
  for(let j=0;j<7;j++){const [a]=sector(j);rc.beginPath();rc.moveTo(cx,cy);rc.lineTo(...pt(a));rc.lineWidth=2;rc.strokeStyle='#050e19bf';rc.stroke()}
  if(current===0){rc.beginPath();ellipseArc(rc,cx,cy,rx,ry,0,TAU);rc.strokeStyle='#526c7c';rc.lineWidth=5;rc.stroke()}
- for(let j=0;j<7;j++){const a=s.turn+bearing(current,j);if(Math.sin(a)<.16)continue;const [x,y]=pt(a);rc.beginPath();rc.arc(x,y+depth*.55,j===s.idx?5.5:3.5,0,TAU);rc.fillStyle=w.items[j].published?'#ffe0a2':'#7b8b98';rc.save();if(w.items[j].published){rc.shadowBlur=12;rc.shadowColor='#ffce7e'}rc.fill();rc.restore()}
+ for(let j=0;j<7;j++){if(j===s.idx)continue;const a=s.turn+sectorCentre(current,j);if(Math.sin(a)<.16)continue;const [x,y]=pt(a);rc.beginPath();rc.arc(x,y+depth*.55,j===s.idx?5.5:3.5,0,TAU);rc.fillStyle=w.items[j].published?'#ffe0a2':'#7b8b98';rc.save();if(w.items[j].published){rc.shadowBlur=12;rc.shadowColor='#ffce7e'}rc.fill();rc.restore()}
 }
 // The large atlas is a physical, separately rotating seven-ring perspective model.
 // In each ring the ground texture, wedge divisions, cliff sections and book covers share the same angle.
@@ -591,7 +579,7 @@ function selectWorld(i,reveal=false){
  if(reveal)revealWorldSelection();
 }
 function pick(idx,direction=0){
- startEngine();const s=state[current];idx=normal(idx);let target=Math.PI/2-bearing(current,idx);target+=Math.round((s.target-target)/TAU)*TAU;
+ startEngine();const s=state[current];idx=normal(idx);let target=Math.PI/2-sectorCentre(current,idx);target+=Math.round((s.target-target)/TAU)*TAU;
  if(direction>0&&target-s.target>=-.001)target-=TAU;if(direction<0&&target-s.target<=.001)target+=TAU;
  s.idx=idx;s.target=target;if(reduced.matches)s.turn=target;render();requestDraw();
 }
