@@ -124,3 +124,11 @@ body:has(#book[data-view="atlas"]) #bnd-audience-choice{display:none!important}
 #moki-collection-loading[hidden]{display:none}
 #moki-collection .moki-portal-back{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));}
 #moki-collection:has(#moki-collection-frame[data-ready]) .moki-portal-back:not(:focus-visible){display:none;}
+
+/* Full-viewport Moki collection: match the source portal's actual viewport. */
+html:has(body.v6-responsive > #book #moki-collection[aria-hidden="false"]){overflow:hidden!important;scrollbar-gutter:auto!important;scroll-padding-top:0}
+body.v6-responsive:has(> #book #moki-collection[aria-hidden="false"]){grid-template-rows:100svh!important;grid-template-rows:100dvh!important;place-items:stretch!important;min-height:0!important;overflow:hidden!important}
+body.v6-responsive:has(> #book #moki-collection[aria-hidden="false"])>:is(.bnd-primary-header,.site-directory,.site-overview,.v6-desktop-backdrop){display:none!important}
+body.v6-responsive > #book:has(#moki-collection[aria-hidden="false"]){width:100%!important;height:100svh!important;height:100dvh!important;min-height:0!important;max-height:none!important;max-width:none!important;margin:0!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;mask-image:none!important;-webkit-mask-image:none!important;overflow:hidden!important}
+body:has(#moki-collection[aria-hidden="false"]) #bnd-audience-choice{display:none!important}
+#book #moki-collection:has(#moki-collection-frame[data-ready]) .moki-portal-back{display:none!important}
