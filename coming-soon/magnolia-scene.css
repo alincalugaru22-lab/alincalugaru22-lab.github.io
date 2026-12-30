@@ -69,7 +69,7 @@ dialog::backdrop{background:rgba(1,8,15,.78);backdrop-filter:blur(7px)}
 }
 @media(max-width:350px){.editorial{padding-left:18px;padding-right:18px}.next-worlds{gap:6px}.next-worlds li{padding-left:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-/* Keep the entire desk and map visible on taller desktop displays. The lower
+/* Keep the entire lantern-lit desk and valley visible on taller desktop displays. The lower
    edge blends into the same colour as the editorial content, not a black bar. */
 @media(min-width:721px) and (max-aspect-ratio:5/3){
   .visual .poster,.visual video{height:auto;max-height:none;object-fit:contain;object-position:center top}
@@ -82,3 +82,6 @@ dialog::backdrop{background:rgba(1,8,15,.78);backdrop-filter:blur(7px)}
   .veil{background:linear-gradient(180deg,transparent 24%,rgba(6,24,39,.08) 40%,#061827 72%)}
   .editorial{margin-top:clamp(215px,61vw,450px);flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:max(35px,env(safe-area-inset-bottom))}
 }
+
+/* The contained landscape ends above the fold on taller screens. Fade the edge into the editorial background without hiding the desk. */
+@media(min-width:721px) and (max-aspect-ratio:5/3){.visual{background:var(--navy)}.visual:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,transparent 0,transparent calc(56.25vw - 120px),var(--navy) 56.25vw);z-index:3}}

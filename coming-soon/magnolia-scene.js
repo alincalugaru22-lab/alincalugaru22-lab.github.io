@@ -1,46 +1,26 @@
 (()=>{
 'use strict';
-const a=document.querySelector('#film-a'),b=document.querySelector('#film-b'),motion=document.querySelector('#motion'),label=document.querySelector('#motion-label'),symbol=document.querySelector('#motion-symbol');
-const media='magnolia-night.mp4',reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let enabled=!reduce.matches&&!navigator.connection?.saveData,active=a,other=b,busy=false,start=0,cycle=0,raf=0,transitionTimer=0,epoch=0;
-for(const v of [a,b]){v.muted=true;v.defaultMuted=true;v.playsInline=true}
+const video=document.querySelector('#film-a'),motion=document.querySelector('#motion'),label=document.querySelector('#motion-label'),symbol=document.querySelector('#motion-symbol');
+const media='coming-soon-valley-loop-v1.mp4',reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let enabled=!reduce.matches&&!navigator.connection?.saveData,epoch=0;
+video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
 function update(){motion.setAttribute('aria-pressed',String(!enabled));label.textContent=enabled?'Pause motion':'Play motion';symbol.textContent=enabled?'Ⅱ':'▶'}
-function pause(){cycle++;busy=false;cancelAnimationFrame(raf);clearTimeout(transitionTimer);a.pause();b.pause();if(active.readyState>=2)active.classList.add('is-visible');other.classList.remove('is-visible')}
-function frame(){cancelAnimationFrame(raf);if(!enabled||document.hidden)return;let end=Math.min(9.25,(active.duration||10.125)-.78);if(!busy&&active.currentTime>=end)swap();raf=requestAnimationFrame(frame)}
-async function swap(){
- if(busy||!enabled||document.hidden)return;
- busy=true;const ticket=++epoch;
- try{
-  if(!other.getAttribute('src')){other.src=media;other.load()}
-  if(other.readyState<1)await new Promise((ok,fail)=>{other.addEventListener('loadedmetadata',ok,{once:true});other.addEventListener('error',fail,{once:true})});
-  if(ticket!==epoch||!enabled||document.hidden){busy=false;return}
-  other.currentTime=Math.max(0,Math.min(5.15,other.duration-1.6));
-  if(other.seeking)await new Promise((ok,fail)=>{other.addEventListener('seeked',ok,{once:true});other.addEventListener('error',fail,{once:true})});
-  if(ticket!==epoch||!enabled||document.hidden){busy=false;return}
-  await other.play();
-  if(ticket!==epoch||!enabled||document.hidden){other.pause();busy=false;return}
-  let old=active;active=other;other=old;
-  active.style.zIndex='2';other.style.zIndex='1';active.classList.add('is-visible');
-  transitionTimer=setTimeout(()=>{other.classList.remove('is-visible');other.pause();busy=false},810);
- }catch(e){if(ticket===epoch){busy=false;active.pause();enabled=false;update()}}
-}
+function pause(){epoch++;video.pause()}
 async function play(){
  const ticket=++epoch;
- update();if(!enabled||document.hidden){pause();return}
+ update();if(!enabled||document.hidden){video.pause();return}
  try{
-   if(!active.getAttribute("src")){active.src=media;active.preload="auto"}
-   if(active.ended){active.currentTime=5.15}
-   await active.play();
-   if(ticket!==epoch||!enabled||document.hidden){active.pause();return}
-   active.classList.add('is-visible');other.classList.remove('is-visible');
-   frame();
- }catch{enabled=false;update()}
+   if(!video.getAttribute('src')){video.src=media;video.preload='auto'}
+   await video.play();
+   if(ticket!==epoch||!enabled||document.hidden)return;
+   video.classList.add('is-visible');
+ }catch{if(ticket===epoch){enabled=false;update()}}
 }
-motion.addEventListener('click',()=>{enabled=!enabled;epoch++;update();if(enabled)play();else pause()});
-document.addEventListener('visibilitychange',()=>{epoch++;if(document.hidden)pause();else if(enabled)play()});
-reduce.addEventListener('change',()=>{epoch++;enabled=!reduce.matches;if(enabled)play();else{pause();update()}});
-window.addEventListener('pagehide',()=>{epoch++;pause()});
-for(const v of [a,b])v.addEventListener('ended',()=>{if(v===active&&enabled&&!busy)swap()});
+video.addEventListener('error',()=>{enabled=false;pause();video.classList.remove('is-visible');update()});
+motion.addEventListener('click',()=>{enabled=!enabled;update();if(enabled)play();else pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(enabled)play()});
+reduce.addEventListener('change',()=>{enabled=!reduce.matches&&!navigator.connection?.saveData;if(enabled)play();else{pause();video.classList.remove('is-visible');update()}});
+window.addEventListener('pagehide',pause);window.addEventListener('pageshow',()=>{if(enabled&&video.paused)play()});
 update();if(enabled)play();
 const dialog=document.querySelector('#programme'),open=document.querySelector('#open-programme'),close=document.querySelector('#close-programme'),content=document.querySelector('#programme-content');
 let loaded=false;
