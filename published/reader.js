@@ -523,6 +523,9 @@ function promo(target){
   const suffix=(market.startsWith('amazon.')?' · Amazon.'+market.slice(7):'')+(e.format?' · '+t(e.format):'');
   add(e.url,original+suffix);
  }
+ if(selected?.slug&&/^[a-z0-9-]+$/.test(selected.slug)){
+  const reviewLink=el('a','sr-local',t('Reader reviews'));reviewLink.href='/books/'+selected.slug+'/#reader-reviews';reviewLink.target='_blank';reviewLink.rel='noopener noreferrer';reviewLink.setAttribute('aria-label',t('Reader reviews')+' — '+selected.title);purchase.append(reviewLink);
+ }
  p.append(title,wrap,edition,purchase);window.BNDRefinement?.renderRelated(p,selected,slug=>transitionReader(slug,true));target.append(p)
 }
 // A larger type setting can turn a leaf into a keyboard-scrollable region.
