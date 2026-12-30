@@ -255,7 +255,7 @@ def test_skip(page, origin, expect, mark):
     page.wait_for_function(
         """desktop => {const image = document.querySelector(desktop ? '#bnd-studio-plane > img' : '#entrance-fallback');
         return image?.complete && image.naturalWidth > 0 &&
-          new URL(image.currentSrc).pathname === (desktop ? '/entrance/studio-gemini.webp' : '/entrance/door-poster-planar-v43.webp');}""",
+          new URL(image.currentSrc).pathname === (desktop ? '/entrance/author-studio.webp' : '/entrance/door-poster-planar-v43.webp');}""",
         arg=studio
     )
     if not studio and page.viewport_size["width"] <= 600:

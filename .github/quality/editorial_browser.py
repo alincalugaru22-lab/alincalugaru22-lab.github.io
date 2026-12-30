@@ -99,6 +99,29 @@ def test_about_isolation(p,w,h):
  after=layers();check(after['sceneOpacity']=='1' and after['sceneVisibility']=='visible' and after['poster']>0,'garden not restored: '+str(after))
  link.click();expect(p.locator('#about')).to_have_attribute('aria-hidden','false');check(layers()['sceneOpacity']=='0','garden visible on second About entry')
  return {'about':'opaque', 'homeToEntrance':True,'gardenRestored':True,'secondEntry':True,'homeHeight':d['homeHeight']}
+def test_rotation_invitation(p,w,h):
+ navigate(p,'/')
+ hint=p.locator('#bnd-rotate-hint')
+ expect(p.locator('#book')).to_have_attribute('data-phase','intro')
+ if w>=1000:
+  expect(hint).to_be_hidden()
+  return {'desktopHidden':True}
+ expect(hint).to_be_visible()
+ expect(hint.locator('.cinematic-caption')).to_contain_text('Discover the cinematic view')
+ p.evaluate('() => document.fonts.ready.then(()=>true)')
+ bounds=hint.bounding_box()
+ check(bounds and bounds['x']>=0 and bounds['x']+bounds['width']<=w+1 and bounds['y']>=0 and bounds['y']+bounds['height']<=h+1,'rotation hint clipped')
+ check(hint.evaluate('(el)=>getComputedStyle(el).pointerEvents')=='none','optional hint intercepts taps')
+ mood=p.locator('#bnd-mood-inscription')
+ expect(mood).to_be_visible()
+ m=mood.bounding_box()
+ check(m and bounds['y']+bounds['height']<=m['y']+1,'rotation hint overlaps mood control')
+ p.screenshot(path=str(OUT/f'cinematic-hint-{w}x{h}.png'),timeout=15000)
+ p.set_viewport_size({'width':h,'height':w})
+ expect(hint).to_be_hidden()
+ p.set_viewport_size({'width':w,'height':h})
+ expect(hint).to_be_visible()
+ return {'portraitVisible':True,'landscapeHidden':True,'gapPx':round(m['y']-bounds['y']-bounds['height'],2)}
 def test_coming_soon_controls(p,w,h):
  # The direct section also opens correctly on mobile, where the studio door
  # is not the desktop navigation. The iframe's motion control must never be
@@ -133,6 +156,36 @@ def test_coming_soon_controls(p,w,h):
  standalone=p.locator('#motion').bounding_box()
  check(home and standalone and abs(home['y']-standalone['y'])<=1,'standalone top row shifted')
  return {'overlapPx':overlap,'verticalGapPx':round(m['y']-a['y']-a['height'],2),'forthcoming':37,'standaloneUnchanged':True}
+def test_awards_polish(p,w,h):
+ # Test the changes without following external store links or sending forms.
+ navigate(p,'/books/')
+ expect(p.locator('.book-card')).to_have_count(42)
+ expect(p.locator('a[href*="amazon.co.jp"]').first).to_contain_text('Amazon.co.jp')
+ check(p.locator('.book-card').filter(has_text='NODIA').first.locator('p').first.inner_text()=='English · Science fiction','wrong NODIA genre')
+ navigate(p,'/books/the-last-step-the-first-trace/')
+ select=p.locator('select[data-amazon-store]').first
+ expect(select).to_be_visible()
+ select.select_option('fr')
+ expect(p.locator('main a[href*="amazon.fr/s?k="]').first).to_contain_text('Find on Amazon.fr')
+ select.select_option('original')
+ expect(p.locator('main a[href*="amazon.co.jp/dp/"]').first).to_contain_text('Amazon.co.jp')
+ navigate(p,'/literary/latitude/terra/#visual-description')
+ expect(p.locator('#visual-description')).to_have_attribute('open','')
+ expect(p.locator('#visual-description li')).to_have_count(9)
+ p.locator('#visual-description summary').press('Enter')
+ check(p.locator('#visual-description').get_attribute('open') is None,'visual description toggle failed')
+ navigate(p,'/published/gallery/')
+ expect(p.locator('#book-count')).to_have_text('42 published titles')
+ btn=p.locator('.book-button').first
+ expect(btn).to_be_visible()
+ check(btn.locator('img').get_attribute('alt')=='','duplicate accessible cover name')
+ btn.click()
+ expect(p.locator('#buy-link')).to_be_visible()
+ p.locator('#amazon-store').select_option('jp')
+ expect(p.locator('#buy-link')).to_contain_text('Amazon.co.jp')
+ p.locator('#close-book').click()
+ check(p.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth+1'),'gallery overflow')
+ return {'catalogue':42,'marketplace':'verified','visualDescription':9,'gallery':'verified'}
 rows=[]
 def run(browser,w,h,name,fn):
  c=context(browser,w,h);p=c.new_page();row={'name':name,'viewport':f'{w}x{h}','status':'FAIL'};errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
@@ -153,6 +206,8 @@ with sync_playwright() as pw:
   for slug,start in SAMPLES.items():run(browser,w,h,'sample:'+slug,lambda p,s=slug,n=start:test_sample(p,s,n,w,h))
  for w,h in VIEWPORTS:run(browser,w,h,"about-garden-isolation",lambda p:test_about_isolation(p,w,h))
  for w,h in [*VIEWPORTS,(844,390)]:run(browser,w,h,"coming-soon-controls",lambda p:test_coming_soon_controls(p,w,h))
+ for w,h in [(360,640),(390,844),(844,390),(1440,900)]:run(browser,w,h,"awards-polish",lambda p:test_awards_polish(p,w,h))
+ for w,h in VIEWPORTS:run(browser,w,h,"cinematic-invitation",lambda p:test_rotation_invitation(p,w,h))
  browser.close()
 server.shutdown();REPORT.write_text(json.dumps(rows,indent=2));check(all(r['status']=='PASS' for r in rows),f'{sum(r["status"]!="PASS" for r in rows)} FAIL')
-print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys, 5 About garden-isolation journeys, 6 Coming Soon control-layout checks',flush=True)
+print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys, 5 About garden-isolation journeys, 6 Coming Soon control-layout checks, 4 final-polish viewport checks, 5 cinematic-invitation checks',flush=True)

@@ -162,3 +162,8 @@ body.v6-responsive:has(>#book[data-continuity-zoom])>:is(.bnd-primary-header,.si
 body.v6-responsive>#book[data-continuity-zoom]{width:100%!important;height:100svh!important;height:100dvh!important;min-height:0!important;max-height:none!important;max-width:none!important;margin:0!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important;mask-image:none!important;-webkit-mask-image:none!important;overflow:hidden!important}
 body:has(#book[data-continuity-zoom]) #bnd-audience-choice{display:none!important}
 @media(prefers-reduced-motion:reduce){#literary-continuity #literary-touch-film{transition:none}}
+
+#terra-description-link{display:inline-flex;min-height:44px;align-items:center;padding:4px 2px;color:#f6e5bb;font:14px/1.35 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+#terra-description-link[hidden]{display:none}
+#terra-description-link:focus-visible{outline:2px solid #ffdfa5;outline-offset:3px}
+#terra-trailer-dialog:has(#terra-description-link:not([hidden])) #terra-trailer-film{max-height:calc(100dvh - 158px)}

@@ -11,7 +11,7 @@
     Keep the entire studio intact until the new shot is ready to show. */
  #bnd-studio-demo[data-dissolve]{animation:studio-departure 300ms ease-in-out both;pointer-events:none}
  @keyframes studio-departure{from{opacity:1}to{opacity:0}}
- #bnd-studio-demo::before{content:"";position:absolute;inset:-30px;background:url('/entrance/studio-gemini.webp?v=finish27e') center/cover no-repeat;filter:blur(20px) brightness(.70)}
+ #bnd-studio-demo::before{content:"";position:absolute;inset:-30px;background:url('/entrance/author-studio.webp?v=finish27e') center/cover no-repeat;filter:blur(20px) brightness(.70)}
  #bnd-studio-plane{position:absolute;width:1280px;height:720px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--studio-scale,1));transform-origin:center}
  #bnd-studio-plane>img,#bnd-studio-video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
  #bnd-studio-video{opacity:0}

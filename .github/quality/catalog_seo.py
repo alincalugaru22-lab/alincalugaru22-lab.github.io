@@ -57,6 +57,26 @@ total, series_total, series_live = len(catalog), collection["volumeCount"], len(
 future = series_total - series_live
 require(total == len(slugs), "Duplicate catalogue slugs")
 require(len(reader) == total and {b["slug"] for b in reader} == slugs, "Reader catalogue differs from public catalogue")
+catalog_by_slug = {b["slug"]: b for b in catalog}
+for book in reader:
+    canonical = catalog_by_slug.get(book["slug"], {})
+    require(all(book.get(field) == canonical.get(field) for field in ("title", "url", "genre")), f"Reader metadata differs from catalogue: {book['slug']}")
+for name in series_slugs:
+    require(catalog_by_slug.get(name, {}).get("genre") == "English · Science fiction", f"Latitude 91° inconsistent genre: {name}")
+forthcoming = data("coming-soon/forthcoming.json")
+atlas_forthcoming = [b for b in collection["books"] if not b["published"]]
+require(len(forthcoming) == future and [{k: b.get(k) for k in ("slug", "title", "volume", "world", "published")} for b in forthcoming] == [{k: b.get(k) for k in ("slug", "title", "volume", "world", "published")} for b in atlas_forthcoming], "Coming Soon data differs from unpublished atlas volumes")
+
+catalog_by_slug = {b["slug"]: b for b in catalog}
+for book in reader:
+    canonical = catalog_by_slug.get(book["slug"], {})
+    require(all(book.get(field) == canonical.get(field) for field in ("title", "url", "genre")), f"Reader metadata differs from catalogue: {book['slug']}")
+for name in series_slugs:
+    require(catalog_by_slug.get(name, {}).get("genre") == "English · Science fiction", f"Latitude 91° inconsistent genre: {name}")
+forthcoming = data("coming-soon/forthcoming.json")
+atlas_forthcoming = [b for b in collection["books"] if not b["published"]]
+require(len(forthcoming) == future and [{k: b.get(k) for k in ("slug", "title", "volume", "world", "published")} for b in forthcoming] == [{k: b.get(k) for k in ("slug", "title", "volume", "world", "published")} for b in atlas_forthcoming], "Coming Soon data differs from unpublished atlas volumes")
+
 require(set(chapter_index) == slugs, "Chapter index differs from public catalogue")
 require(collection["publishedCount"] == series_live and len(collection["books"]) == series_total, "Atlas counts differ from atlas books")
 require(len(series_slugs) == series_live and series_slugs <= slugs, "Published atlas titles missing from catalogue")
@@ -75,6 +95,12 @@ for slug in sorted(slugs):
         robots = re.search(r'<meta name="robots" content="([^"]+)">', html)
         require(robots is not None and "noindex" not in robots[1].lower() and "index" in robots[1].lower().split(","), f"Book not explicitly indexable: {slug}")
         require(book.get("image") in image_entries.get(url, set()), f"Cover differs from image sitemap: {slug}")
+        if slug in series_slugs:
+            require(book.get("genre") == ["Science fiction"], f"Series book structured genre differs: {slug}")
+
+        if slug in series_slugs:
+            require(book.get("genre") == ["Science fiction"], f"Series book structured genre differs: {slug}")
+
         blocks = re.findall(r'<blockquote\b[^>]*>(.*?)</blockquote>', html, re.S)
         paragraphs = re.findall(r'<p\b[^>]*>(.*?)</p>', blocks[0], re.S) if len(blocks) == 1 else []
         excerpt = "\n\n".join(" ".join(unescape(re.sub(r'<[^>]+>', '', part)).split()) for part in paragraphs)
@@ -153,6 +179,10 @@ require(urls("books/index.html") == expected, "Static catalogue links do not mat
 require(urls("series/latitude-91/index.html") == series_expected, "English series links differ from atlas")
 require(urls("series/latitude-91/fr/index.html") == series_expected, "French series links differ from atlas")
 require({n.get("url") for n in schema("index.html") if n.get("@type") == "Book"} == expected, "Homepage Book schema differs from catalogue")
+for node in schema("index.html"):
+    if node.get("@type") == "Book" and node.get("url") in series_expected:
+        require(node.get("genre") == ["Science fiction"], f"Homepage Latitude structured genre differs: {node.get('url')}")
+
 for path, wanted in [("books/index.html", expected), ("series/latitude-91/index.html", series_expected)]:
     items = next(n["mainEntity"] for n in schema(path) if n.get("@type") == "CollectionPage")
     require(items.get("numberOfItems") == len(wanted), f"{path}: ItemList count mismatch")

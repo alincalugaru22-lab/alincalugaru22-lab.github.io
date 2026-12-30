@@ -115,7 +115,7 @@ document.addEventListener('visibilitychange',()=>{
 function selectOpeningFilm(){
  const source=opening.querySelector("source");
  const url=studioOpening.matches?"."+studyPath:"./entrance/door-v6-lettered.mp4";
- const poster=studioOpening.matches?"./entrance/studio-gemini.webp?v=finish27e":"./entrance/door-desktop-v6.webp";
+ const poster=studioOpening.matches?"./entrance/author-studio.webp?v=finish27e":"./entrance/door-desktop-v6.webp";
  if((source.getAttribute("src")||source.dataset.src)!==url){
   opening.pause();source.removeAttribute("src");source.dataset.src=url;
   opening.poster=poster;delete opening.dataset.poster;
