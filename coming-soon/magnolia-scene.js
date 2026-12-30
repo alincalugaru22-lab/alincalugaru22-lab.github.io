@@ -1,10 +1,11 @@
 (()=>{
 'use strict';
+document.documentElement.toggleAttribute('data-bnd-embedded',window.parent!==window&&new URLSearchParams(location.search).get('view')==='embedded');
 const video=document.querySelector('#film-a'),motion=document.querySelector('#motion'),label=document.querySelector('#motion-label'),symbol=document.querySelector('#motion-symbol');
 const media='coming-soon-valley-loop-v1.mp4',reduce=matchMedia('(prefers-reduced-motion: reduce)');
 let enabled=!reduce.matches&&!navigator.connection?.saveData,epoch=0;
 video.muted=true;video.defaultMuted=true;video.playsInline=true;video.loop=true;
-function update(){motion.setAttribute('aria-pressed',String(!enabled));label.textContent=enabled?'Pause motion':'Play motion';symbol.textContent=enabled?'Ⅱ':'▶'}
+function update(){label.textContent=enabled?'Pause motion':'Play motion';symbol.textContent=enabled?'Ⅱ':'▶'}
 function pause(){epoch++;video.pause()}
 async function play(){
  const ticket=++epoch;
