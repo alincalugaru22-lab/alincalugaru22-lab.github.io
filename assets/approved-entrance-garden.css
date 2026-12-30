@@ -269,7 +269,7 @@ body.v6-responsive>#book[data-view="entrance"],body.v6-responsive>#book[data-gar
 }
 #book[data-studio-take][data-phase="opening"]::before {
  content:"";position:absolute;inset:-32px;pointer-events:none;z-index:0;
- background:url(/entrance/studio-gemini.webp?v=finish27e) center/cover no-repeat;
+ background:url(/entrance/author-studio.webp?v=finish27e) center/cover no-repeat;
  filter:blur(20px) brightness(.70)
 }
 #book[data-studio-take][data-phase="opening"] .entrance-controls {

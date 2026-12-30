@@ -5,6 +5,9 @@
  const region=(navigator.language||'').split('-')[1]?.toLowerCase();
  let autoMarket=markets[region]?region:({fr:'fr',de:'de',es:'es',it:'it',ja:'jp',pt:'br',nl:'nl',pl:'pl',sv:'se',tr:'tr'}[(navigator.language||'').split('-')[0]]||'us');
  const original=new WeakMap();let scheduled=false;
+ const marketplaceSuffix=url=>url.hostname.replace(/^www\./,'').replace(/^amazon\./,'');
+ const isProduct=url=>Object.values(markets).some(([,domain])=>url.hostname==='www.amazon.'+domain||url.hostname==='amazon.'+domain)&&/^\/(?:dp|gp\/product)\//.test(url.pathname);
+ const withMarket=(label,url)=>isProduct(url)?label.replace(/\bAmazon(?:\.[a-z.]+)?(?=$|\s)/,'Amazon.'+marketplaceSuffix(url)):label;
  // A regional search is one action per book; actual edition links stay distinct.
  const suppressed=new Map();
  function restore(a){
@@ -32,7 +35,7 @@
  }
  function titleFor(a){
   if(a.closest('#individual-reader'))return document.querySelector('#ir-title')?.textContent;
-  return a.closest('li')?.querySelector('.catalog-title')?.textContent || a.closest('.card')?.querySelector('h2')?.textContent || document.querySelector('main h1')?.textContent || '';
+  return a.closest('li')?.querySelector('.catalog-title')?.textContent || a.closest('.book-card,.card')?.querySelector('h2,h3')?.textContent || document.querySelector('main h1')?.textContent || '';
  }
  function apply(){
   scheduled=false;
@@ -40,7 +43,12 @@
   const links=document.querySelectorAll('a[href*="amazon."]:not([data-amazon-original-edition]),a[href*="amzn.eu"]:not([data-amazon-original-edition])');
   links.forEach(a=>{
    const href=a.getAttribute('href');let saved=original.get(a);
-   if(!saved || href!==saved.last){saved={url:href,label:a.textContent,last:href};original.set(a,saved);}
+   if(!saved || href!==saved.last){
+    const url=new URL(href,location.href);
+    // Author profiles, contact links and pre-existing shop searches are not product links.
+    if(!isProduct(url)&&url.hostname!=='amzn.eu'){original.delete(a);restore(a);return;}
+    saved={url:href,label:withMarket(a.textContent,url),last:href};original.set(a,saved);
+   }
    let next=saved.url,label=saved.label;
    if(markets[market]){
     const host='www.amazon.'+markets[market][1];const url=new URL(saved.url,location.href);const title=titleFor(a);
@@ -53,7 +61,7 @@
    saved.last=next;if(href!==next)a.setAttribute('href',next);
    if(a.textContent!==label)a.textContent=label;
   });
-  deduplicate(links);
+  deduplicate([...links].filter(a=>original.has(a)));
   document.querySelectorAll('[data-amazon-store]').forEach(s=>{
    if(s.value!==selected)s.value=selected;
    const automatic=s.querySelector('option[value="auto"]');

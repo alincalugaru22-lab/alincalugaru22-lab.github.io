@@ -256,7 +256,7 @@
 }
 #bnd-mood-dialog[data-screen="choose"] .bnd-mood-chooser::before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
- background:linear-gradient(180deg,#0b141ac9 0%,#0b141a97 30%,#0b141ae0 100%),url('/entrance/studio-gemini.webp?v=finish27e') center/cover no-repeat;
+ background:linear-gradient(180deg,#0b141ac9 0%,#0b141a97 30%,#0b141ae0 100%),url('/entrance/author-studio.webp?v=finish27e') center/cover no-repeat;
  opacity:.54;
 }
 #bnd-mood-dialog[data-screen="choose"] .bnd-mood-heading{
