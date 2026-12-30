@@ -99,6 +99,40 @@ def test_about_isolation(p,w,h):
  after=layers();check(after['sceneOpacity']=='1' and after['sceneVisibility']=='visible' and after['poster']>0,'garden not restored: '+str(after))
  link.click();expect(p.locator('#about')).to_have_attribute('aria-hidden','false');check(layers()['sceneOpacity']=='0','garden visible on second About entry')
  return {'about':'opaque', 'homeToEntrance':True,'gardenRestored':True,'secondEntry':True,'homeHeight':d['homeHeight']}
+def test_coming_soon_controls(p,w,h):
+ # The direct section also opens correctly on mobile, where the studio door
+ # is not the desktop navigation. The iframe's motion control must never be
+ # covered by the parent's audio control.
+ navigate(p,'/#coming-soon')
+ iframe=p.locator('#coming-soon-frame-host iframe')
+ expect(iframe).to_be_visible(timeout=20000)
+ embedded=p.frame_locator('#coming-soon-frame-host iframe')
+ motion=embedded.locator('#motion')
+ sound=p.locator('#book > .chapter-sound:visible')
+ expect(motion).to_be_visible();expect(sound).to_be_visible()
+ expect(embedded.locator('html')).to_have_attribute('data-bnd-embedded','')
+ # Playwright's bounding boxes are relative to the main viewport, even
+ # for elements inside a child frame.
+ m=motion.bounding_box();a=sound.bounding_box()
+ check(m and a and m['height']>=44 and a['height']>=44,'missing/undersized control')
+ overlap=max(0,min(m['x']+m['width'],a['x']+a['width'])-max(m['x'],a['x']))*max(0,min(m['y']+m['height'],a['y']+a['height'])-max(m['y'],a['y']))
+ check(overlap==0,f'Coming Soon motion and sound overlap: {m}, {a}')
+ check(m['y']>=a['y']+a['height']+4,f'no clear vertical gap: {m}, {a}')
+ # A native click must reach the motion control, not the overlaid parent.
+ motion.click()
+ embedded.get_by_role('button',name='View all forthcoming volumes').click()
+ expect(embedded.locator('#programme')).to_be_visible()
+ expect(embedded.locator('#programme-content .world-group li')).to_have_count(37)
+ embedded.get_by_role('button',name='Close forthcoming volumes').click()
+ p.screenshot(path=str(OUT/f'coming-soon-{w}x{h}.png'),timeout=15000)
+ # Direct public landing must keep the original standalone top row.
+ navigate(p,'/coming-soon/')
+ expect(p.locator('#motion')).to_be_visible()
+ check(p.locator('html').get_attribute('data-bnd-embedded') is None,'embedded CSS leaked to standalone page')
+ home=p.get_by_role('link',name="Home on the author's website").bounding_box()
+ standalone=p.locator('#motion').bounding_box()
+ check(home and standalone and abs(home['y']-standalone['y'])<=1,'standalone top row shifted')
+ return {'overlapPx':overlap,'verticalGapPx':round(m['y']-a['y']-a['height'],2),'forthcoming':37,'standaloneUnchanged':True}
 rows=[]
 def run(browser,w,h,name,fn):
  c=context(browser,w,h);p=c.new_page();row={'name':name,'viewport':f'{w}x{h}','status':'FAIL'};errors=[];p.on('pageerror',lambda e: errors.append(str(e)))
@@ -118,6 +152,7 @@ with sync_playwright() as pw:
  for w,h in [(320,640),(390,844),(1440,900)]:
   for slug,start in SAMPLES.items():run(browser,w,h,'sample:'+slug,lambda p,s=slug,n=start:test_sample(p,s,n,w,h))
  for w,h in VIEWPORTS:run(browser,w,h,"about-garden-isolation",lambda p:test_about_isolation(p,w,h))
+ for w,h in [*VIEWPORTS,(844,390)]:run(browser,w,h,"coming-soon-controls",lambda p:test_coming_soon_controls(p,w,h))
  browser.close()
 server.shutdown();REPORT.write_text(json.dumps(rows,indent=2));check(all(r['status']=='PASS' for r in rows),f'{sum(r["status"]!="PASS" for r in rows)} FAIL')
-print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys, 5 About garden-isolation journeys',flush=True)
+print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys, 5 About garden-isolation journeys, 6 Coming Soon control-layout checks',flush=True)
