@@ -99,6 +99,29 @@ def test_about_isolation(p,w,h):
  after=layers();check(after['sceneOpacity']=='1' and after['sceneVisibility']=='visible' and after['poster']>0,'garden not restored: '+str(after))
  link.click();expect(p.locator('#about')).to_have_attribute('aria-hidden','false');check(layers()['sceneOpacity']=='0','garden visible on second About entry')
  return {'about':'opaque', 'homeToEntrance':True,'gardenRestored':True,'secondEntry':True,'homeHeight':d['homeHeight']}
+def test_rotation_invitation(p,w,h):
+ navigate(p,'/')
+ hint=p.locator('#bnd-rotate-hint')
+ expect(p.locator('#book')).to_have_attribute('data-phase','intro')
+ if w>=1000:
+  expect(hint).to_be_hidden()
+  return {'desktopHidden':True}
+ expect(hint).to_be_visible()
+ expect(hint.locator('.cinematic-caption')).to_contain_text('Discover the cinematic view')
+ p.evaluate('() => document.fonts.ready.then(()=>true)')
+ bounds=hint.bounding_box()
+ check(bounds and bounds['x']>=0 and bounds['x']+bounds['width']<=w+1 and bounds['y']>=0 and bounds['y']+bounds['height']<=h+1,'rotation hint clipped')
+ check(hint.evaluate('(el)=>getComputedStyle(el).pointerEvents')=='none','optional hint intercepts taps')
+ mood=p.locator('#bnd-mood-inscription')
+ expect(mood).to_be_visible()
+ m=mood.bounding_box()
+ check(m and bounds['y']+bounds['height']<=m['y']+1,'rotation hint overlaps mood control')
+ p.screenshot(path=str(OUT/f'cinematic-hint-{w}x{h}.png'),timeout=15000)
+ p.set_viewport_size({'width':h,'height':w})
+ expect(hint).to_be_hidden()
+ p.set_viewport_size({'width':w,'height':h})
+ expect(hint).to_be_visible()
+ return {'portraitVisible':True,'landscapeHidden':True,'gapPx':round(m['y']-bounds['y']-bounds['height'],2)}
 def test_coming_soon_controls(p,w,h):
  # The direct section also opens correctly on mobile, where the studio door
  # is not the desktop navigation. The iframe's motion control must never be
@@ -184,6 +207,7 @@ with sync_playwright() as pw:
  for w,h in VIEWPORTS:run(browser,w,h,"about-garden-isolation",lambda p:test_about_isolation(p,w,h))
  for w,h in [*VIEWPORTS,(844,390)]:run(browser,w,h,"coming-soon-controls",lambda p:test_coming_soon_controls(p,w,h))
  for w,h in [(360,640),(390,844),(844,390),(1440,900)]:run(browser,w,h,"awards-polish",lambda p:test_awards_polish(p,w,h))
+ for w,h in VIEWPORTS:run(browser,w,h,"cinematic-invitation",lambda p:test_rotation_invitation(p,w,h))
  browser.close()
 server.shutdown();REPORT.write_text(json.dumps(rows,indent=2));check(all(r['status']=='PASS' for r in rows),f'{sum(r["status"]!="PASS" for r in rows)} FAIL')
-print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys, 5 About garden-isolation journeys, 6 Coming Soon control-layout checks, 4 final-polish viewport checks',flush=True)
+print('PASS: 100 page/viewport checks, 950 card instances, 9 complete illustrated preview journeys, 5 About garden-isolation journeys, 6 Coming Soon control-layout checks, 4 final-polish viewport checks, 5 cinematic-invitation checks',flush=True)
