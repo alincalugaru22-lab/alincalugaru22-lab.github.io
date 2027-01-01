@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://alinalexcalugaru.com/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/about/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/about/fr/</loc><lastmod>2026-12-28</lastmod></url>
@@ -15,7 +15,7 @@
 <url><loc>https://alinalexcalugaru.com/books/karveth/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/kryvan/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/latitude-91-inside-or-outside/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/latitude-91-inside-or-outside/trailer/</loc><lastmod>2026-12-28</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/published/trailers/latitude-91-official-poster.jpg</video:thumbnail_loc><video:title>LATITUDE 91° — Inside or Outside? — Official Book Trailer</video:title><video:description>Watch the official 90-second cinematic trailer for LATITUDE 91° — Inside or Outside?, the first science-fiction book in Alin Alex Călugăru's literary universe. Follow four explorers beyond the known world.</video:description><video:content_loc>https://alinalexcalugaru.com/published/trailers/latitude-91-inside-or-outside.mp4?v=official-20261222</video:content_loc><video:duration>90</video:duration><video:publication_date>2026-12-22</video:publication_date></video:video></url>
+<url><loc>https://alinalexcalugaru.com/books/latitude-91-inside-or-outside/trailer/</loc><lastmod>2027-01-01</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/le-code-de-letincelle/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/love-sir/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/moki-and-the-flower-on-the-hill/</loc><lastmod>2026-12-28</lastmod></url>
@@ -26,7 +26,7 @@
 <url><loc>https://alinalexcalugaru.com/books/my-angel-my-problem/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/my-genius-partner-is-terror/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/nodia/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/nodia/trailer/</loc><lastmod>2026-12-28</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/published/trailers/nodia-gold-poster.jpg</video:thumbnail_loc><video:title>NODIA — Official Book Trailer | LATITUDE 91° UNIVERSE</video:title><video:description>Discover NODIA, the second LATITUDE 91° adventure by Alin Alex Călugăru. Journey through its cities, eternal storms and ocean depths in this one-minute cinematic book trailer.</video:description><video:content_loc>https://alinalexcalugaru.com/published/trailers/nodia.mp4?v=gold-20261222</video:content_loc><video:duration>60</video:duration><video:publication_date>2026-12-22</video:publication_date></video:video></url>
+<url><loc>https://alinalexcalugaru.com/books/nodia/trailer/</loc><lastmod>2027-01-01</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/overpark/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/pact-with-ailo-2/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/pact-with-ailo/</loc><lastmod>2026-12-28</lastmod></url>
@@ -71,11 +71,11 @@
 <url><loc>https://alinalexcalugaru.com/reading/science-fiction-about-time-and-fate/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/trailers/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/the-spark-code/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/h2l1-happiness-formula/trailer/</loc><lastmod>2026-12-28</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/published/covers/h2l1-happiness-formula.webp</video:thumbnail_loc><video:title>H2L1 — Happiness Formula — Official Book Trailer</video:title><video:description>Meet Lucy and Ryan in the 30-second cinematic romantic comedy trailer for H2L1 — Happiness Formula by Alin Alex Călugăru.</video:description><video:content_loc>https://alinalexcalugaru.com/published/trailers/h2l1-happiness-formula.mp4?v=cinematic-30s-20261228</video:content_loc><video:duration>30</video:duration><video:publication_date>2026-12-28</video:publication_date></video:video></url>
-<url><loc>https://alinalexcalugaru.com/books/fuck-earth/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/my-genius-partner-is-terror/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/veritasis/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/pact-with-ailo/trailer/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/h2l1-happiness-formula/trailer/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/fuck-earth/trailer/</loc><lastmod>2026-12-29</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/my-genius-partner-is-terror/trailer/</loc><lastmod>2026-12-29</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/veritasis/trailer/</loc><lastmod>2026-12-29</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/pact-with-ailo/trailer/</loc><lastmod>2026-12-29</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/zidarun-duat/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/the-last-step-the-first-trace/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/le-code-de-letincelle/trailer/</loc><lastmod>2026-12-28</lastmod></url>
@@ -83,10 +83,10 @@
 <url><loc>https://alinalexcalugaru.com/books/the-13th-10-03/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/return-to-the-first-age/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/mufilo/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/vareth/trailer/</loc><lastmod>2026-12-28</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/published/trailers/vareth-gold-poster.jpg</video:thumbnail_loc><video:title>VARETH — Official Book Trailer | LATITUDE 91° UNIVERSE</video:title><video:description>Discover VARETH, book three of LATITUDE 91° by Alin Alex Călugăru. Explore the futuristic city of Aerath and the mysteries beneath the ocean in this one-minute cinematic book trailer.</video:description><video:content_loc>https://alinalexcalugaru.com/published/trailers/vareth.mp4?v=echo-gold-20261222</video:content_loc><video:duration>60</video:duration><video:publication_date>2026-12-22</video:publication_date></video:video></url>
+<url><loc>https://alinalexcalugaru.com/books/vareth/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/my-angel-my-problem/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/eradyn/trailer/</loc><lastmod>2026-12-28</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/published/trailers/eradyn-echo-poster.jpg</video:thumbnail_loc><video:title>ERADYN — Official Book Trailer | LATITUDE 91° UNIVERSE</video:title><video:description>Discover ERADYN, book four of LATITUDE 91° by Alin Alex Călugăru. Discover the mysteries of Oris, its seven bridges and the ancient stone on the Empty Crown in this one-minute cinematic book trailer.</video:description><video:content_loc>https://alinalexcalugaru.com/published/trailers/eradyn.mp4?v=echo-20261222</video:content_loc><video:duration>60</video:duration><video:publication_date>2026-12-22</video:publication_date></video:video></url>
-<url><loc>https://alinalexcalugaru.com/books/zirat/trailer/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/eradyn/trailer/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/zirat/trailer/</loc><lastmod>2026-12-30</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/moki-pip-the-carrot-map/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/moki-pip-the-sneezing-wood/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/pact-with-ailo-2/trailer/</loc><lastmod>2026-12-28</lastmod></url>
@@ -94,15 +94,15 @@
 <url><loc>https://alinalexcalugaru.com/books/love-sir/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/christmas-uninvited/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/moki-pip-the-last-christmas-light/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/kryvan/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/thareon/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/herythan/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/karveth/trailer/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/kryvan/trailer/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/thareon/trailer/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/herythan/trailer/</loc><lastmod>2026-12-31</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/karveth/trailer/</loc><lastmod>2026-12-31</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/the-universe-that-died-twice/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/how-to-break-up-in-public/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/engaged-by-typo/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/the-death-filter/trailer/</loc><lastmod>2026-12-28</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/books/atherion/trailer/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/books/atherion/trailer/</loc><lastmod>2027-01-01</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/books/elyndar/trailer/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/news/</loc><lastmod>2026-12-25</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/genres/science-fiction/</loc><lastmod>2026-12-28</lastmod></url>
@@ -116,8 +116,8 @@
 <url><loc>https://alinalexcalugaru.com/genres/fr/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/genres/ro/</loc><lastmod>2026-12-28</lastmod></url>
 <url><loc>https://alinalexcalugaru.com/newsletter/</loc><lastmod>2026-12-25</lastmod></url>
-<url><loc>https://alinalexcalugaru.com/literary/latitude/terra/</loc><lastmod>2026-12-28</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/literary/latitude/media/terra-poster.webp</video:thumbnail_loc><video:title>TERRA — Seven Wonders</video:title><video:description>Watch Terra — Seven Wonders, a cinematic journey into the Terra phase of Alin Alex Călugăru’s Latitude 91° literary universe.</video:description><video:content_loc>https://alinalexcalugaru.com/literary/latitude/media/terra-seven-wonders.mp4</video:content_loc><video:duration>84</video:duration><video:publication_date>2026-12-27</video:publication_date></video:video></url>
-<url><loc>https://alinalexcalugaru.com/literary/latitude/noderra/</loc><lastmod>2026-12-28</lastmod><video:video><video:thumbnail_loc>https://alinalexcalugaru.com/literary/latitude/media/noderra-poster.webp</video:thumbnail_loc><video:title>NODERRA — Seven Wonders</video:title><video:description>Watch Noderra — Seven Wonders, a cinematic journey into the Noderra phase of Alin Alex Călugăru’s Latitude 91° literary universe.</video:description><video:content_loc>https://alinalexcalugaru.com/literary/latitude/media/noderra-seven-wonders.mp4</video:content_loc><video:duration>71</video:duration><video:publication_date>2026-12-27</video:publication_date></video:video></url>
+<url><loc>https://alinalexcalugaru.com/literary/latitude/terra/</loc><lastmod>2026-12-28</lastmod></url>
+<url><loc>https://alinalexcalugaru.com/literary/latitude/noderra/</loc><lastmod>2026-12-28</lastmod></url>
 
   <url><loc>https://alinalexcalugaru.com/books/debris-horizon/</loc><lastmod>2026-12-28</lastmod></url>
   <url><loc>https://alinalexcalugaru.com/books/void-warrant/</loc><lastmod>2026-12-28</lastmod></url>

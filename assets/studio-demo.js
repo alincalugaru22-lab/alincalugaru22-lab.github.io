@@ -11,6 +11,7 @@ const moodCovers=[...nav.querySelectorAll('.studio-calm-cover,.studio-mystery-co
 let coverTimer=0, firstTimer=0, coverBudget=0;
 // Every mood is available on touch devices too; queue just the initial decodes.
 const maxCovers=()=>moodCovers.length;
+const constrained=()=>{const c=navigator.connection;return !!c?.saveData||(/^(slow-)?[23]g$/.test(c?.effectiveType||'')||(Number.isFinite(c?.downlink)&&c.downlink>0&&c.downlink<1.25))&&matchMedia('(pointer:coarse)').matches};
 function releasePair(){
  clearTimeout(firstTimer);firstTimer=0;coverTimer=0;
  coverBudget=Math.min(coverBudget+2,maxCovers());
@@ -93,7 +94,7 @@ function sync(){
  studio.toggleAttribute('data-dissolve',blending);
  const active=entrance&&(phase==='intro'||phase==='loading'||blending);
  if(active){const poster=plane.querySelector('img');if(!poster.getAttribute('src'))poster.src=poster.dataset.studioSrc;}
- const shouldPlay=active&&!blending&&!stage.hasAttribute('data-background-paused')&&inViewport&&!reduced.matches&&!document.hidden&&!navigator.connection?.saveData&&!moodDialog?.open;
+ const shouldPlay=active&&!blending&&!stage.hasAttribute('data-background-paused')&&inViewport&&!reduced.matches&&!document.hidden&&!constrained()&&!moodDialog?.open;
  if(shouldPlay)scheduleCovers();else resetQueue();
  let index=0;
  for(const {video:coverVideo,poster} of moodCovers){
@@ -102,7 +103,7 @@ function sync(){
   if(!coverVideo)continue;
   if(shouldPlay&&index>Math.min(coverBudget,maxCovers())){coverVideo.pause();coverVideo.removeAttribute("data-ready");continue;}
   if(shouldPlay){if(!coverVideo.getAttribute('src'))coverVideo.src=coverVideo.dataset.coverSrc||'/assets/mood/calm-waterfall-v5-cover.mp4';if(coverVideo.paused)coverVideo.play().catch(()=>{});}
-  else{coverVideo.pause();if(!active||reduced.matches)coverVideo.removeAttribute('data-ready');}
+  else{coverVideo.pause();if(!active||reduced.matches||constrained())coverVideo.removeAttribute('data-ready');}
  }
  nav.inert=!(active&&stage.dataset.phase==='intro');
  if(nav.inert)nav.setAttribute('aria-hidden','true');
@@ -122,7 +123,7 @@ function sync(){
   studioOrigin=null;
  }
  if(!desktop.matches)studioOrigin=null;
- if(!shouldPlay){epoch++;video.pause();if(!active||reduced.matches)video.removeAttribute('data-ready');}
+ if(!shouldPlay){epoch++;video.pause();if(!active||reduced.matches||constrained())video.removeAttribute('data-ready');}
  else{
   if(!video.getAttribute('src'))video.src='/entrance/studio-gemini-steam30-optimized-28.mp4?v=final28a';
   if(video.paused){const ticket=++epoch;video.play().then(()=>{if(ticket!==epoch||!desktop.matches||document.hidden)video.pause();else if(video.readyState>=2)video.setAttribute('data-ready','')}).catch(()=>{});}
@@ -158,6 +159,6 @@ if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
 window.addEventListener('pageshow',e=>{if(e.persisted)sync()});
 new ResizeObserver(layout).observe(stage);
 new MutationObserver(sync).observe(stage,{attributes:true,attributeFilter:['data-phase','data-view']});
-stage.addEventListener('bnd:motion',sync);desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{resetQueue();video.pause();moodCovers.forEach(({video:coverVideo})=>coverVideo?.pause())});
+navigator.connection?.addEventListener?.('change',sync);stage.addEventListener('bnd:motion',sync);desktop.addEventListener('change',sync);reduced.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('pagehide',()=>{resetQueue();video.pause();moodCovers.forEach(({video:coverVideo})=>coverVideo?.pause())});
 sync();
 })();
